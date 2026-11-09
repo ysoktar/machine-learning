@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doğrusal modeller · Yapay Öğrenme</title>
+<meta name="description" content="En küçük kareler, gradyan inişi, lojistik regresyon, perceptron, softmax, ridge ve lasso.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w4-linear">
+<main><div class="content">
+
+<!-- gaps -->
+<!-- clarified -->
+<h1>Doğrusal modeller</h1>
+<p class="lead">Regresyondan sınıflandırmaya hepsi aynı kalıp: <span class="m">ŷ = f(wᵀx + b)</span>. En küçük kareler, gradyan inişi, lojistik regresyon, perceptron, softmax, ridge/lasso. Ara sınavın C bölümü (17 puan): <strong>bir lojistik regresyon ya da perceptron güncelleme adımı</strong>. Güncelleme kuralını ezbere bilin, her satırda z'yi açıkça yazın.</p>
+<!-- enriched -->
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Sınavda bu haftadan ne çıkar?</div>
+<p class="small"><b>Bu tablo nasıl kullanılır?</b> Sayfayı okumadan önce göz gezdir: neye odaklanacağını söyler. Terimleri henüz bilmiyorsan sorun değil; sayfanın sonunda geri dön ve her satırı kendin yapabiliyor musun diye kontrol et.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Soru tipi</th><th>Nasıl sorulur?</th><th>Puanı getiren</th></tr></thead><tbody>
+<tr><td>Perceptron epoch'u (C bölümü)</td><td>4–7 nokta, başlangıç w, b, η; her satırda z, ŷ, güncelleme; son ağırlıklarla karmaşıklık matrisi</td><td>her satırda z'yi açık yazmak; z = 0 iken +1 deme kuralı; işaret</td></tr>
+<tr><td>Lojistik regresyon adımı (C)</td><td>tek örnek, w = 0; p, kayıp, gradyan, yeni w ve b; yeni p (tablo verilir)</td><td>w ← w − η(p − y)x; kaybın düştüğünü göstermek</td></tr>
+<tr><td>En küçük kareler</td><td>4–5 nokta; w₁, w₀, ŷ, MSE, R²</td><td>x − x̄, y − ȳ sütunlarıyla tablo</td></tr>
+<tr><td>Karar sınırı / mantık kapısı</td><td>w, b verilir: doğruyu çiz, noktaları sınıfla, uzaklık; AND/OR için (w, b) bul; XOR neden olmaz</td><td>doğru denklemi x₂ = …; kısa XOR kanıtı</td></tr>
+<tr><td>Kavram</td><td>log-loss neden, MSE ↔ Gauss, batch/SGD, öğrenme oranı, ridge/lasso, OvR/softmax</td><td>iki cümlelik gerekçe</td></tr>
+</tbody></table></div><p class="small">C bölümü 17 puan: bir lojistik regresyon ya da perceptron güncelleme adımı. Güncelleme kuralını ezbere bilin.</p></div>
+<!-- taught -->
+<div class="words"><div class="words-title">Bu sayfada öğreneceğin kelimeler (tıkla: sözlük)</div><a href="sozluk.html#t-agirlik">Ağırlık</a> · <a href="sozluk.html#t-bias-yanlilik-terimi-b">Bias</a> · <a href="sozluk.html#t-gradyan-inisi">Gradyan inişi</a> · <a href="sozluk.html#t-ogrenme-orani">Öğrenme oranı</a> · <a href="sozluk.html#t-karar-siniri">Karar sınırı</a> · <a href="sozluk.html#t-sigmoid">Sigmoid</a> · <a href="sozluk.html#t-log-loss-capraz-entropi">Log-loss</a> · <a href="sozluk.html#t-lojistik-regresyon">Lojistik regresyon</a> · <a href="sozluk.html#t-perceptron-algilayici">Perceptron</a> · <a href="sozluk.html#t-softmax">Softmax</a> · <a href="sozluk.html#t-ridge">Ridge</a> · <a href="sozluk.html#t-lasso">Lasso</a></div>
+
+
+<h2>Noktalardan en iyi doğruyu geçirmek: doğrusal regresyon ve en küçük kareler</h2><p class="h-en" lang="en">Fitting the best line: linear regression and least squares</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Noktalardan geçen en iyi doğru</div><p>Evin metrekaresi ile fiyatı arasında kabaca doğrusal bir ilişki varsa, noktaların arasından bir doğru geçirip yeni bir evin fiyatını o doğrudan okuyabiliriz. Hangi doğru “en iyi”? Her noktanın doğruya dikey uzaklığı (hata) vardır; <strong>en küçük kareler</strong> bu hataların karelerinin toplamını en küçük yapan doğruyu seçer.</p><p>Formüldeki w₁ (eğim) “x bir birim artınca y ortalama ne kadar artar”, w₀ (kesişim) “x = 0 iken y”dir.</p></div>
+<p>Doğrusal regresyon modeli, her özniteliği bir ağırlıkla çarpıp toplar ve bir sabit ekler: ŷ = w₀ + w₁x₁ + … + w_dx_d. Kısaca ŷ = w·x + b da yazılır; burada w ağırlıklar, b (ya da w₀) kesişimdir. Modelin hatası ortalama kare hatayla (MSE) ölçülür. “Doğrusal” sözcüğü parametrelere göre doğrusal demektir; x², log x gibi türetilmiş öznitelikler eklenerek eğriler de uydurulabilir.</p>
+<p>MSE'yi en küçük yapan ağırlıkların kapalı bir formülü vardır. Sınavda tek değişkenli biçimi kullanılır:</p>
+<div class="formula">w* = (XᵀX)⁻¹Xᵀy &nbsp;(normal denklemler) &nbsp;·&nbsp; tek değişken: w₁ = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)², &nbsp; w₀ = ȳ − w₁x̄</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>Sınavda kullanılan tek değişkenli biçimdir: önce ortalamaları (x̄, ȳ) bul; her nokta için (x − x̄) ve (y − ȳ) farklarını yaz.</li><li><b>w₁ (eğim)</b> = Σ(x farkı × y farkı) / Σ(x farkı)². x ile y birlikte artıyorsa pay pozitif, eğim pozitif.</li><li><b>w₀ (kesişim)</b> = ȳ − w₁x̄: doğru (x̄, ȳ) noktasından geçer.</li><li>Matris biçimi (XᵀX)⁻¹Xᵀy aynı şeyin çok öznitelikli hâlidir; elle hesaplanmaz.</li></ul></div>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Hemen dene</div><p>x = (1, 2, 3), y = (1, 2, 3). w₁ ve w₀?</p><details><summary>Cevabı göster</summary><p>x̄ = ȳ = 2; Σ(x − x̄)(y − ȳ) = 1 + 0 + 1 = 2; Σ(x − x̄)² = 2 olduğundan w₁ = 2/2 = <strong>1</strong> ve w₀ = 2 − 1·2 = <strong>0</strong>. Doğru y = x: noktalar tam üstünde.</p></details></div>
+<div data-widget="lsq"></div>
+<div data-widget="fig" data-fig="residuals" data-formula="w₁ = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²   ·   w₀ = ȳ − w₁·x̄" data-caption="En küçük kareler doğrusu: kırmızı dikey çizgilerin (artıkların) karelerinin toplamını en küçük yapan doğru."></div>
+<p>Bu çözümün birkaç özelliğini bilmek işe yarar. Kesişim terimi varsa artıkların (y − ŷ) toplamı her zaman sıfırdır; bu, hesabınızı denetlemenin kolay bir yoludur. Matris biçimindeki formül, XᵀX'in tersi alınabildiği sürece çalışır; öznitelik sayısı çok büyükse bu hesap pahalılaşır ve onun yerine ridge (λI eklemek) ya da gradyan inişi kullanılır. Son olarak, neden kare hata kullandığımızın bir gerekçesi vardır: gürültünün normal (Gauss) dağıldığını varsayarsak, en küçük kareler en olası ağırlıkları verir (en büyük olabilirlik). Sınavda türetme istenmez; bu cümleyi bilmek yeter.</p>
+
+<h2>Kaybı adım adım küçültmek: gradyan inişi</h2><p class="h-en" lang="en">Minimising the loss step by step: gradient descent</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Sisli dağdan inmek</div><p>Gözleriniz bağlı bir vadide en alçak noktayı arıyorsunuz. Yapabileceğiniz tek şey ayağınızın altındaki eğime bakıp yokuş aşağı küçük bir adım atmak, sonra tekrar bakmak. Gradyan inişi budur: kaybın eğimini (türevini) hesapla, eğimin tersi yönünde η kadar adım at.</p><p>Adım çok küçükse vadiye varmak çok uzun sürer; çok büyükse vadinin karşı yamacına sıçrar, giderek daha yükseğe savrulabilirsiniz (ıraksama).</p></div>
+<div class="formula">w ← w − η ∇L(w), &nbsp;&nbsp; MSE için ∇L(w) = (2/n) Xᵀ(Xw − y)</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>“←” “yeni değeri şu olsun” demek. ∇L(w) kaybın eğimi (türevi); η (eta) adım büyüklüğü.</li><li>Eğim pozitifse (sağa gidince kayıp artıyorsa) w küçülür, negatifse büyür: hep yokuş aşağı. <b>Eksi işareti</b> bu yüzden var; sınavda en sık unutulan şey.</li></ul></div>
+<div data-widget="fig" data-fig="bowl" data-formula="w ← w − η·dL/dw" data-caption="Kayıp eğrisinde gradyan inişi: küçük η emin adımlarla iner, büyük η minimumun iki yanına savrulur."></div>
+<p>MSE gibi “kâse biçimli” (dışbükey) kayıplarda tek bir en düşük nokta vardır ve uygun bir öğrenme oranıyla gradyan inişi oraya mutlaka ulaşır. Öğrenme oranı küçükse adımlar yavaş ilerler; büyükse minimumun iki yanına savrulur ve hatta giderek uzaklaşabilir (ıraksama). Durmak için kayıptaki değişim çok küçülene ya da belirlenen adım sayısı dolana kadar beklenir.</p>
+<p>Kapalı bir formül varken neden gradyan inişi kullanırız? Çünkü öznitelik ya da örnek sayısı çok büyükken matris tersi almak çok pahalıdır ve lojistik regresyon ile sinir ağları gibi modellerin kapalı bir çözümü hiç yoktur.</p>
+<div data-widget="gdplay"></div>
+<div data-widget="gd"></div>
+<p>Gradyanı her adımda kaç örnekle hesapladığımıza göre üç çeşit gradyan inişi vardır:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th></th><th>Batch (yığın)</th><th>Stokastik (SGD)</th><th>Mini-batch</th></tr></thead>
+<tbody>
+<tr><td>Her adımda kullanılan</td><td>bütün örnekler</td><td>rastgele tek örnek</td><td>32–512 örnek</td></tr>
+<tr><td>Bir adımın maliyeti</td><td>yüksek</td><td>çok düşük</td><td>orta</td></tr>
+<tr><td>Gradyanın gürültüsü</td><td>yok, kayıp düzgün azalır</td><td>yüksek (bu, yerel minimumlardan kaçmaya da yarar)</td><td>orta</td></tr>
+<tr><td>Nerede kullanılır?</td><td>küçük veri</td><td>akan veri, çevrimiçi öğrenme</td><td>derin öğrenmenin standart yöntemi</td></tr>
+</tbody></table></div>
+<p>SGD ve mini-batch'te her epoch'tan önce veri karıştırılır. Öznitelikler ölçeklenmemişse kayıp yüzeyi uzun ince bir vadiye dönüşür ve gradyan inişi zikzak çizerek yavaşlar; bu da ölçeklemenin bir başka nedenidir.</p>
+
+<h2>Sınıfları bir doğruyla ayırmak: karar sınırı</h2><p class="h-en" lang="en">Separating classes with a line: the decision boundary</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Bir doğruyla ayırmak</div><p>İki sınıfın noktaları düzlemde dağılmış olsun. Doğrusal sınıflandırıcı aralarına bir doğru çeker: bir yanı “+”, öbür yanı “−”. Matematikte bu doğru w·x + b = 0'dır; bir nokta için w·x + b'yi hesaplayınca işareti hangi tarafta olduğunu, büyüklüğü (‖w‖'ye bölününce) doğruya ne kadar uzak olduğunu söyler.</p></div>
+<div data-widget="fig" data-fig="neuron" data-formula="ŷ = g(w·x + b) = g(w₁x₁ + w₂x₂ + … + wₙxₙ + b)" data-caption="Bütün doğrusal modeller aynı iskelettir: girdileri ağırlıklarla çarpıp topla, bias ekle, sonra bir fonksiyondan geçir."></div>
+<p>Doğrusal sınıflandırıcı, skorun işaretine bakar: ŷ = sign(w·x + b). Skorun tam sıfır olduğu noktalar <strong>karar sınırını</strong> oluşturur; iki boyutta bu bir doğru, daha çok boyutta bir düzlemdir (hiperdüzlem). w vektörü sınıra diktir ve pozitif tarafı gösterir; b sınırı kendine paralel kaydırır. Bir noktanın sınıra uzaklığı |w·x + b| / ‖w‖ ile hesaplanır.</p>
+<p>Aşağıdaki oyunda w₁, w₂ ve b'yi kaydırıcılarla değiştirerek bu üç cümleyi kendiniz görebilirsiniz.</p>
+<div data-widget="lineplay"></div>
+<h3>Tek nöronla mantık kapıları ve XOR'un neden ayrılamadığı</h3>
+<p>İkili girdilerle çalışan tek bir nöron, bazı mantık kapılarını bir doğruyla ayırarak hesaplayabilir. AND kapısı için w = (1, 1), b = −1.5 yeter: yalnız iki girdi de 1 olduğunda skor pozitif olur. OR için b = −0.5 yeterlidir; NAND için AND'in bütün işaretleri ters çevrilir. Ama XOR (girdiler farklıysa 1) hiçbir doğruyla ayrılamaz: (0, 1) ile (1, 0) bir tarafta, (0, 0) ile (1, 1) öbür tarafta olmalıdır ve bu iki çift çapraz durduğu için tek bir doğru ikisini birden ayıramaz. Bunun cebirsel kanıtı aşağıdaki problemlerde var; çözümü için gizli katmanlı bir ağ gerekir (8. hafta).</p>
+<div data-widget="gates"></div>
+
+<h2>Skordan olasılığa: lojistik regresyon</h2><p class="h-en" lang="en">From score to probability: logistic regression</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Skordan olasılığa</div><p>Doğrusal skor z = w·x + b −∞ ile +∞ arasında herhangi bir sayı olabilir; oysa “e-posta spam mi?” sorusuna 0 ile 1 arasında bir olasılık istiyoruz. Sigmoid fonksiyonu her sayıyı (0, 1) aralığına sıkıştırır: büyük pozitif bir skor 1'e yakın, büyük negatif bir skor 0'a yakın bir değere gider; skor tam 0 ise sonuç 0.5 olur.</p><p>Eğitmek için bir kayıp gerekir: <strong>log-loss</strong>, doğru sınıfa verdiğiniz olasılığın negatif logaritmasıdır. Doğruya 0.9 verdiyseniz kayıp küçük (0.105), 0.01 verdiyseniz çok büyük (4.6): emin olup yanılmak ağır cezalandırılır.</p></div>
+<div class="formula">p(y = 1 | x) = σ(wᵀx + b), &nbsp; σ(z) = 1/(1 + e⁻ᶻ)</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>p(y = 1 | x): “bu özniteliklere (x) sahip örneğin sınıfının 1 olma olasılığı”. wᵀx, w·x ile aynı: iç çarpım.</li><li>Önce doğrusal skor z = w·x + b hesaplanır, sonra σ (sigmoid) onu 0–1 arasına sıkıştırır. e⁻ᶻ değerleri sınavda tabloyla verilir.</li></ul></div>
+<div data-widget="fig" data-fig="sigmoid" data-formula="σ(z) = 1 / (1 + e⁻ᶻ)" data-caption="Sigmoid: z = 0'da 0.5, büyük z'de 1'e, küçük z'de 0'a yaklaşır."></div>
+<p>Sigmoid'in üç özelliği hesaplarda sık kullanılır: σ(0) = 0.5; σ(−z) = 1 − σ(z), yani negatif bir skorun olasılığı simetrik olarak bulunur; türevi σ(z)(1 − σ(z)) en çok 0.25'tir. Model, p ≥ 0.5 olduğunda pozitif der; bu w·x + b ≥ 0 demek olduğu için lojistik regresyonun karar sınırı yine bir doğrudur. Eşik 0.5 yerine başka bir değer seçilirse precision ile recall arasındaki denge değişir. Ağırlıklar şöyle yorumlanır: bir öznitelik bir birim artınca “olasılık oranı” (p/(1 − p)) e^w katına çıkar; bu bir ilişkidir, neden-sonuç değildir.</p>
+<p>Modeli eğitmek için log-loss (çapraz entropi) kaybı kullanılır ve gradyanı çok sade bir biçim alır:</p>
+<div class="formula">L = −(1/n) Σ [ yᵢ log pᵢ + (1 − yᵢ) log(1 − pᵢ) ] &nbsp;&nbsp;&nbsp; ∂L/∂w = (1/n) Σ (pᵢ − yᵢ) xᵢ, &nbsp; ∂L/∂b = (1/n) Σ (pᵢ − yᵢ)</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>Her örnek için yalnız bir terim çalışır: y = 1 ise −log p, y = 0 ise −log(1 − p). Yani “doğru sınıfa verdiğin olasılığın eksi logaritması”.</li><li>Gradyan (p − y)·x: tahmin hatası (p − y) çarpı girdi. p = 0.8, y = 1 ise hata −0.2: ağırlıklar x yönünde artırılır.</li></ul></div>
+<div data-widget="fig" data-fig="logloss" data-formula="L = −[ y·ln p + (1 − y)·ln(1 − p) ]" data-caption="Log-loss: doğru sınıfa verilen olasılık 0'a yaklaştıkça kayıp sonsuza gider."></div>
+<p>Neden kare hata değil de log-loss? İki nedeni var. Sigmoid'le birlikte kare hata dışbükey olmaz, yani gradyan inişi kötü bir yerde takılabilir; log-loss ise dışbükeydir. Ayrıca kare hata emin olup yanılmayı yeterince cezalandırmaz: model 0.88 dediğinde gerçek sınıf 0 ise kare hata yalnız 0.77, log-loss ise 2.12'dir. Lojistik regresyonun kapalı bir çözümü yoktur; gradyan inişiyle eğitilir.</p>
+<div data-widget="sigplay"></div>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Lojistik regresyon adımı: 6 satır</div><ol>
+<li>z = w·x + b</li>
+<li>p = σ(z) = 1/(1 + e⁻ᶻ) (tablodan; σ(0) = 0.5, σ(−z) = 1 − σ(z))</li>
+<li>kayıp = −[y ln p + (1 − y) ln(1 − p)]</li>
+<li>gradyan: ∂L/∂w = (p − y)·x, ∂L/∂b = p − y</li>
+<li>w ← w − η·(p − y)·x, b ← b − η·(p − y)  (<strong>eksi</strong>!)</li>
+<li>yeni z ve p; kayıp düştü mü? (düşmediyse η çok büyük ya da işaret hatası)</li>
+</ol></div>
+<div data-widget="logstep"></div>
+<p>Yukarıdaki araçtaki varsayılan değerler sınavda çıkan kalıptır: x = (1, 2), y = 1, w = 0, b = 0, η = 0.4. Başta z = 0 ve p = 0.5 olduğu için kayıp ln 2 = 0.693'tür. Gradyan (p − y)·x = (−0.5, −1) çıkar; bunun tersi yönünde adım atınca w = (0.2, 0.4), b = 0.2 olur. Yeni skor 1.2, yeni olasılık 0.769, yeni kayıp 0.263'tür: adım kaybı düşürdü. Adım kaybı düşürmüyorsa ya öğrenme oranı çok büyüktür ya da işaret yanlış alınmıştır.</p>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Hemen dene</div><p>z = 0 iken p kaç, y = 1 ise kayıp ne?</p><details><summary>Cevabı göster</summary><p>p = σ(0) = <strong>0.5</strong>; kayıp −ln 0.5 = ln 2 = <strong>0.693</strong>. Model kararsız; gradyan adımı p'yi 1'e doğru itecek.</p></details></div>
+<div class="callout"><div class="callout-title">Üç modelin ortak kalıbı: hata çarpı girdi</div>
+<p>Doğrusal regresyon, lojistik regresyon ve perceptron'un güncelleme kuralları aynı biçimdedir: (tahmin − gerçek) × girdi. Değişen yalnız tahminin nasıl üretildiğidir.</p>
+<div class="table-wrap"><table class="simple compact">
+<thead><tr><th></th><th>Doğrusal regresyon</th><th>Lojistik regresyon</th><th>Perceptron</th></tr></thead>
+<tbody>
+<tr><td>Çıktı</td><td>w·x + b (bir sayı)</td><td>σ(w·x + b) (olasılık)</td><td>sign(w·x + b) (±1)</td></tr>
+<tr><td>Kayıp</td><td>MSE</td><td>log-loss</td><td>yalnız yanlış örneklerde</td></tr>
+<tr><td>Güncelleme</td><td>(ŷ − y)·x</td><td>(p − y)·x</td><td>yanlışsa w += η·y·x</td></tr>
+<tr><td>Kapalı çözüm</td><td>var</td><td>yok</td><td>yok</td></tr>
+<tr><td>Olasılık verir mi?</td><td>hayır</td><td>evet</td><td>hayır</td></tr>
+</tbody></table></div></div>
+
+<h2>Hatadan öğrenen doğru: perceptron</h2><p class="h-en" lang="en">A line that learns from its mistakes: the perceptron</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Hatadan öğrenen doğru</div><p>Perceptron en basit öğrenme kuralıdır: örnekleri tek tek dolaş; doğru sınıflıyorsan hiçbir şey yapma; yanlış sınıflıyorsan doğruyu o örneğin doğru tarafa geçeceği yöne biraz çevir. “Biraz çevirmek” = ağırlıklara η·y·x eklemek: pozitif örnek kaçırıldıysa ağırlıklar örneğe doğru, negatif örneğe yanlışlıkla + dendiyse örnekten uzağa itilir.</p></div>
+<p>Algoritmanın kuralı kısa ve ezberlenmesi gereken bir kuraldır. Ağırlıklar verilen başlangıç değerleriyle (çoğu zaman sıfırla) başlar. Örnekler sırayla işlenir; her örnek için z = w·x + b hesaplanır ve <strong>z ≥ 0 ise tahmin +1</strong>, değilse −1 olur (sıfırın +1 sayıldığına dikkat edin). Tahmin doğruysa hiçbir şey değişmez. Yanlışsa ağırlıklar w ← w + η·y·x, kesişim b ← b + η·y olarak güncellenir. Verinin üzerinden bir kez geçmeye bir <strong>epoch</strong> denir; bir epoch hiç hata yapmadan tamamlanınca algoritma durur.</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Perceptron epoch'u sınavda nasıl yazılır?</div><ol>
+<li>Tablo başlığı: # · x · y · z = w·x + b · ŷ · hata? · yeni w · yeni b.</li>
+<li>Her satırda z'yi <strong>sayılarla</strong> yazın (ör. −0.5·2 + 0.5·3 − 0.7 = −0.2).</li>
+<li>ŷ = +1 eğer z ≥ 0 (sıfır dahil!), değilse −1.</li>
+<li>ŷ = y ise “hayır”, ağırlıkları aynen aşağı taşıyın. ŷ ≠ y ise w ← w + η·y·x, b ← b + η·y.</li>
+<li>Epoch sonunda son ağırlıklarla <em>bütün</em> örnekleri yeniden sınıflayıp karmaşıklık matrisi isteniyorsa onu kurun (epoch sırasındaki tahminler değil!).</li>
+</ol><p class="small">η genelde 0.4 gibi seçilir ki sayılar 0.1'in katlarında kalsın; ondalıkları dikkatle taşıyın.</p></div>
+<div data-widget="fig" data-fig="percupdate" data-formula="Yanlış sınıflanan örnekte: w ← w + η·y·x,   b ← b + η·y" data-caption="Bir güncelleme: eski sınır w = (−1, 1), b = −1.5 iken (4, 4) noktası pozitif olduğu hâlde eksi tarafta kalıyor (z = −1.5). η = 0.1 ile w ← w + 0.1·(4, 4) = (−0.6, 1.4), b ← −1.5 + 0.1 = −1.4 olur; yeni sınır dönerek bu noktayı + tarafa alır ve burada bütün noktalar doğru tarafa geçer."></div>
+<p>Aşağıdaki araçta bu süreci adım adım izleyebilirsiniz. Varsayılan veri derste çözülen örnektir: w = (−0.5, 0.5), b = −0.7, η = 0.4. İlk epoch'ta 1., 2. ve 4. örneklerde güncelleme olur ve epoch sonunda w = (−0.1, 0.5), b = −1.1 bulunur. Bu ağırlıklarla 3. örnek hâlâ yanlış sınıflanıyor; tek epoch yetmiyor.</p>
+<div data-widget="perceptron"></div>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Hemen dene</div><p>w = (0, 0), b = 0, η = 1. Örnek x = (2, 1), y = −1. Ne olur?</p><details><summary>Cevabı göster</summary><p>z = 0 ≥ 0 olduğu için tahmin ŷ = +1 olur, ama gerçek etiket y = −1; yani tahmin <strong>yanlış</strong>. w ← (0, 0) + 1·(−1)·(2, 1) = <strong>(−2, −1)</strong>, b ← 0 − 1 = <strong>−1</strong>. Güncellemeden sonra z = −4 − 1 − 1 = −6 çıkar, tahmin −1 olur ve hata düzelmiş olur.</p></details></div>
+<div class="callout"><div class="callout-title">Yakınsama ve örneklerin sırası</div><p>Veri bir doğruyla ayrılabiliyorsa perceptron sonlu sayıda güncellemeden sonra mutlaka hatasız bir epoch yapar (yakınsama teoremi). Ayrılamıyorsa hiç durmaz, bu yüzden bir epoch sınırı konur. Bulduğu sınır, ayıran sınırlardan herhangi biridir, en iyisi değildir; en geniş aralıklı sınırı SVM bulur (7. hafta). Aynı veri farklı sırayla verilirse farklı bir sınır bulunabilir; bu yüzden pratikte her epoch'tan önce örnekler karıştırılır.</p></div>
+<div class="callout exam"><div class="callout-title">İkinci soru tipi: kesişim ağırlık vektörünün içinde</div><p>Bazı sorularda girdinin başına sabit x₀ = 1 eklenir ve kesişim ağırlık vektörünün ilk elemanı (w₀) olarak yazılır. Güncelleme kuralı da wⱼ ← wⱼ + η(y − ŷ)xⱼ biçiminde verilir. Yanlış tahminde y − ŷ değeri ±2 olduğu için bu kural, bizim kuralımızda öğrenme oranını iki katına çıkarmakla aynı şeydir (η = 0.1 yazıyorsa bizim kuralla 0.2). Bu tip soruda da z = 0 iken tahminin +1 olduğunu unutmayın; çoğu zaman sonucu bu belirler.</p></div>
+
+<h2>İkiden çok sınıf: one-vs-rest ve softmax</h2><p class="h-en" lang="en">More than two classes: one-vs-rest and softmax</p>
+<p>Lojistik regresyon ve perceptron iki sınıf için tasarlanmıştır. Üç ya da daha çok sınıf varsa iki yaklaşım kullanılır.</p>
+<p><strong>Birine karşı geri kalanlar (one-vs-rest)</strong> yaklaşımında her sınıf için ayrı bir ikili model eğitilir (“bu örnek A mı, değil mi?”) ve tahmin olarak en yüksek skoru veren modelin sınıfı seçilir. Basittir ve modeller paralel eğitilebilir; ama farklı modellerin skorları birbiriyle tam karşılaştırılabilir değildir ve her ikili problem dengesizdir (bir sınıfa karşı geri kalan bütün sınıflar). Her sınıf çifti için ayrı model eğitilip oylama yapılan <strong>bire karşı bir</strong> (one-vs-one) yaklaşımı da vardır.</p>
+<p><strong>Softmax</strong> (çok terimli lojistik regresyon) ise tek bir modeldir: her sınıf için bir ağırlık vektörü vardır ve bütün sınıfların skorları toplamı 1 olan olasılıklara çevrilir:</p>
+<div class="formula">p(y = k | x) = exp(w_kᵀx) / Σⱼ exp(wⱼᵀx)</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>Her sınıfın skoru zₖ = wₖ·x hesaplanır; e^{zₖ} hepsini pozitif yapar; toplama bölmek toplamı 1 yapar.</li><li>En büyük skorlu sınıf en büyük olasılığı alır. Kayıp: doğru sınıfın olasılığının −ln'i.</li></ul></div>
+<div data-widget="fig" data-fig="softbars" data-formula="pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)" data-caption="Softmax ham skorları (2, 1, 0) toplamı 1 olan olasılıklara (0.665, 0.245, 0.090) çevirir."></div>
+<p>Kayıp olarak doğru sınıfın olasılığının eksi logaritması (çapraz entropi) kullanılır. Sinir ağlarının çok sınıflı çıktı katmanı tam olarak budur. İki sınıf olduğunda softmax sigmoid'e indirgenir.</p>
+<div data-widget="softmax"></div>
+
+<h2>Büyük ağırlıkları cezalandırmak: ridge ve lasso</h2><p class="h-en" lang="en">Penalising large weights: ridge and lasso</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Büyük ağırlık neden kötü?</div><p>Çok büyük ağırlıklar, girdideki küçük bir değişimin tahmini çok oynatması demektir: model gürültüye aşırı duyarlıdır. Ridge ağırlıkların karelerini, lasso mutlak değerlerini cezalandırır. Lasso'nun farkı: önemsiz özniteliklerin ağırlığını tam sıfıra indirip onları modelden atabilir.</p></div>
+<p><strong>Ridge</strong> düzenlileştirmesi kayba ağırlıkların karelerinin toplamını ekler (λ‖w‖²). Ağırlıkları küçültür ama sıfıra indirmez. Kapalı bir çözümü vardır, (XᵀX + λI)⁻¹Xᵀy, ve XᵀX'in tersinin alınamadığı durumları da çözer.</p>
+<p><strong>Lasso</strong> ise ağırlıkların mutlak değerlerinin toplamını ekler (λΣ|wⱼ|). Önemli farkı, bazı ağırlıkları <strong>tam olarak sıfır</strong> yapmasıdır; böylece gereksiz öznitelikleri modelden atar (öznitelik seçimi yapar) ve modeli yorumlamayı kolaylaştırır. Kapalı bir çözümü yoktur. İkisinin karışımına elastic net denir.</p>
+<div data-widget="fig" data-fig="ridgelasso" data-formula="ridge: en küçük L(w) + λ·Σ wⱼ²   ·   lasso: en küçük L(w) + λ·Σ |wⱼ|" data-caption="Kayıp eğrileri (elipsler) ile ceza bölgesinin ilk değdiği nokta çözümdür. Lasso'nun elmasının köşeleri eksenlerin üstünde olduğu için çözüm sık sık bir ağırlığı tam sıfır yapar."></div>
+<p>İki pratik not: Aynı cezalar lojistik regresyonda da kullanılır ve scikit-learn'de ceza gücü <strong>C = 1/λ</strong> ile verilir, yani büyük C daha az düzenlileştirme demektir. Cezadan önce öznitelikler mutlaka ölçeklenmelidir, çünkü ceza her ağırlığa aynı biçimde uygulanır ama bir ağırlığın büyüklüğü özniteliğin birimine bağlıdır (TL cinsinden gelirin ağırlığı doğal olarak çok küçüktür).</p>
+
+<h2>Sınav tipi problemler ve adım adım çözümleri</h2><p class="h-en" lang="en">Exam-style problems with step-by-step solutions</p>
+<p>Aşağıdaki problemler sınavdaki biçimdedir. Her birini önce kâğıtta çözmeye çalış (5–10 dakika), sonra “çözümü aç”a bas: çözümde her adımın <em>neden</em> öyle yapıldığı da yazıyor. Takılırsan sayfanın ilgili bölümüne dön.</p>
+<h3>Problem 1: perceptron, bir epoch ve yakınsama</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H4)</span></div><p>Eğitim örnekleri sırayla: P1 = (1, 1) sınıf +1, P2 = (2, 0) +1, P3 = (0, 1) −1, P4 = (−1, 0) −1, P5 = (1, −1) +1. Başlangıç w = (0, 0), b = 0, öğrenme oranı η = 1. Kural: z = w·x + b ≥ 0 ise tahmin +1, değilse −1; yanlış tahminde w ← w + η·y·x ve b ← b + η·y. (a) Bir epoch'u tablo hâlinde uygulayın. (b) Epoch sonundaki ağırlıklarla bütün örnekleri sınıflayıp karmaşıklık matrisini ve accuracy'yi bulun. (c) Veri doğrusal ayrılabilir mi, algoritma bir gün durur mu?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Perceptron örnekleri sırayla dolaşır. Her örnekte önce z'yi hesaplar ve tahmin yapar; tahmin doğruysa hiçbir şeye dokunmaz, yanlışsa ağırlıkları o örneğin doğru tarafa geçeceği yöne kaydırır.</p><p>(a) Başta bütün ağırlıklar 0 olduğu için P1 ve P2'de z = 0 çıkar; kurala göre 0 da +1 sayılır ve ikisi de doğru tahmin edilir. P3'te de z = 0 ve tahmin +1, ama gerçek sınıf −1: ilk hata. Güncelleme w ← (0, 0) + 1·(−1)·(0, 1) = (0, −1) ve b ← 0 − 1 = −1 olur. P4'te z = 0·(−1) + (−1)·0 − 1 = −1, tahmin −1, doğru. P5'te z = 0·1 + (−1)·(−1) − 1 = 0, tahmin +1, doğru.</p><div class="table-wrap"><table class="simple compact"><thead><tr><th>örnek</th><th>z</th><th>tahmin</th><th>gerçek</th><th>güncelleme</th><th>sonra w, b</th></tr></thead><tbody>
+<tr><td>P1</td><td>0</td><td>+1</td><td>+1</td><td>yok</td><td>(0, 0), 0</td></tr><tr><td>P2</td><td>0</td><td>+1</td><td>+1</td><td>yok</td><td>(0, 0), 0</td></tr>
+<tr class="hl"><td>P3</td><td>0</td><td>+1</td><td>−1</td><td>w − (0, 1), b − 1</td><td>(0, −1), −1</td></tr>
+<tr><td>P4</td><td>−1</td><td>−1</td><td>−1</td><td>yok</td><td>(0, −1), −1</td></tr><tr><td>P5</td><td>0</td><td>+1</td><td>+1</td><td>yok</td><td>(0, −1), −1</td></tr></tbody></table></div><p>(b) Epoch sonundaki w = (0, −1), b = −1 ile örnekleri yeniden sınıflarız: P1 için z = −2 (tahmin −1, ama gerçek +1: FN), P2 için z = −1 (FN), P3 için z = −2 (TN), P4 için z = −1 (TN), P5 için z = 0 (TP). Sonuç TP 1, FN 2, FP 0, TN 2; accuracy 3/5 = 0.6. Güncelleme P3'ü düzeltti ama P1 ile P2'yi bozdu; tek epoch çoğu zaman yetmez.</p><p>(c) Veri doğrusal ayrılabilir; örneğin x₁ − 0.5x₂ − 0.25 = 0 doğrusu iki sınıfı ayırır. Ayıran bir doğru varsa perceptron yakınsama teoremi, algoritmanın sonlu sayıda güncellemeden sonra hatasız bir tur yapıp duracağını garanti eder. Burada 2. epoch sonunda w = (1, −1), b = −1; 3. epoch sonunda w = (2, −1), b = −1 olur ve 4. epoch hiç hata yapmaz. Aşağıdaki araçta bunu adım adım izleyebilirsiniz.</p><div data-widget="perceptron" data-pts="1 1 +
+2 0 +
+0 1 -
+-1 0 -
+1 -1 +" data-w="0 0" data-b="0" data-eta="1" data-epochs="5"></div></div></details>
+<h3>Problem 2: lojistik regresyon, y = 0 olan bir örnek</h3>
+<div class="problem"><div class="ptitle">Soru</div><p>Ağırlıklar w = (1, −1), kesişim b = 0, öğrenme oranı η = 0.5. Tek bir eğitim örneği var: x = (2, 1), y = 0. (a) z, p ve kaybı hesaplayın. (b) Gradyanı bulun. (c) Bir gradyan adımından sonra w ve b ne olur? (d) Yeni p'yi yaklaşık bulun (e⁻¹ = 0.368).</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Lojistik regresyonda önce doğrusal skor z'yi, sonra sigmoid ile olasılık p'yi hesaplarız. Kayıp, doğru sınıfa verilen olasılığın negatif logaritmasıdır. Ağırlıkları güncellemek için (p − y)·x gradyanını kullanır ve onun tersi yönünde adım atarız.</p><p>(a) z = 1·2 + (−1)·1 + 0 = 1. p = σ(1) = 1/(1 + e⁻¹) = 1/1.368 ≈ <strong>0.731</strong>. Model bu örneğin sınıfının 1 olduğuna %73 inanıyor, ama gerçek sınıf 0. Bu yüzden kayıp büyük: −ln(1 − 0.731) = −ln 0.269 ≈ <strong>1.31</strong>.</p><p>(b) Tahmin hatası p − y = 0.731 − 0 = 0.731. Gradyan bu hatanın girdiyle çarpımıdır: ∂L/∂w = 0.731 × (2, 1) = (1.462, 0.731) ve ∂L/∂b = 0.731.</p><p>(c) Gradyanın tersi yönünde η = 0.5 kadar ilerleriz: w = (1, −1) − 0.5 × (1.462, 0.731) = <strong>(0.269, −1.366)</strong>, b = 0 − 0.5 × 0.731 = <strong>−0.366</strong>.</p><p>(d) Yeni skor z = 0.269·2 + (−1.366)·1 − 0.366 ≈ −1.19. σ(−1.19), yaklaşık 1 − σ(1.2) ≈ 0.23 eder. p 0.73'ten 0.23'e indi ve kayıp yaklaşık 0.27'ye düştü; yani adım doğru yönde atıldı. Gerçek sınıf 0 olduğunda p − y pozitif çıkar ve ağırlıklar x yönünde azalır; işaret kuralını bu örnekle sınayabilirsiniz.</p><div data-widget="logstep" data-x="2 1" data-w="1 -1" data-b="0" data-y="0" data-eta="0.5"></div></div></details>
+<h3>Problem 3: en küçük kareler</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H4)</span></div><p>x = (1, 2, 3, 4) ve y = (2, 3, 5, 6) noktalarına y = w₀ + w₁x doğrusunu uydurun; tahminleri, artıkları ve MSE'yi bulun.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Tek değişkenli en küçük karelerde önce ortalamaları buluruz, sonra her noktanın ortalamadan farkını kullanarak eğimi hesaplarız.</p><p>x'lerin ortalaması 2.5, y'lerin ortalaması 4. Her nokta için (x − 2.5)(y − 4) çarpımları 3, 0.5, 0.5 ve 3; toplamı 7. (x − 2.5)² değerleri 2.25, 0.25, 0.25, 2.25; toplamı 5. Eğim w₁ = 7/5 = <strong>1.4</strong>. Kesişim, doğrunun ortalama noktasından geçmesi şartından bulunur: w₀ = 4 − 1.4 × 2.5 = <strong>0.5</strong>.</p><p>Doğru ŷ = 0.5 + 1.4x. Tahminler 1.9, 3.3, 4.7, 6.1; artıklar (y − ŷ) 0.1, −0.3, 0.3, −0.1. Artıkların toplamının 0 çıkması hesabın doğru olduğunu gösterir. MSE = (0.01 + 0.09 + 0.09 + 0.01)/4 = <strong>0.05</strong>.</p></div></details>
+<h3>Problem 4: gradyan inişi ve öğrenme oranı</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H4)</span></div><p>Model ŷ = wx (kesişim yok), kayıp L(w) = (1/n)Σ(wxᵢ − yᵢ)², veri iki nokta: (1, 2) ve (2, 4). w = 0'dan başlayıp η = 0.1 ile iki adım atın. Minimum nerededir? η = 1.0 olsaydı ne olurdu?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Gradyan inişinde her adımda kaybın eğimini (türevini) hesaplar, eğimin tersi yönünde η kadar ilerleriz. Bu kaybın türevi ∂L/∂w = (2/n)Σ(wxᵢ − yᵢ)xᵢ'dir.</p><p>w = 0 iken türev (2/2)[(0 − 2)·1 + (0 − 4)·2] = −10'dur. Eğim negatif olduğu için w'yi artırırız: w = 0 − 0.1 × (−10) = <strong>1.0</strong>. w = 1 iken türev (1 − 2)·1 + (2 − 4)·2 = −5; yeni w = 1 − 0.1 × (−5) = <strong>1.5</strong>.</p><p>İki nokta da y = 2x doğrusunun üzerinde olduğu için kayıp w = 2'de sıfırdır; minimum <strong>w = 2</strong>. Her adım kalan uzaklığı yarıya indiriyor (w sırasıyla 0, 1, 1.5, 1.75, … değerlerini alır).</p><p>η = 1.0 olsaydı ilk adım w'yi 10'a götürürdü; orada türev 40 olduğu için sonraki adım w = −30 olurdu. Adımlar minimumun iki yanına giderek büyüyerek savrulur, yani yöntem <strong>ıraksar</strong>. Öğrenme oranı çok büyük seçilmiştir.</p></div></details>
+<h3>Problem 5: karar sınırı</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H4)</span></div><p>Bir doğrusal sınıflandırıcının ağırlıkları w = (2, −1), kesişimi b = −1. (a) Karar sınırının denklemini yazın. (b) (1, 0), (0, 2) ve (2, 3) noktalarını sınıflayın. (c) (1, 0)'ın sınıra uzaklığı nedir? (d) w ile b'yi 3'le çarparsak ne değişir?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Doğrusal sınıflandırıcı her nokta için z = w·x + b skorunu hesaplar: z ≥ 0 ise +, değilse −. Sınır, z'nin tam sıfır olduğu noktalardır.</p><p>(a) Sınır 2x₁ − x₂ − 1 = 0, yani x₂ = 2x₁ − 1 doğrusudur; örneğin (0.5, 0) ve (1, 1) noktalarından geçer. w vektörü bu doğruya diktir ve + tarafı (sağ alt) gösterir.</p><p>(b) (1, 0) için z = 2 − 0 − 1 = 1 > 0, sınıf +. (0, 2) için z = 0 − 2 − 1 = −3, sınıf −. (2, 3) için z = 4 − 3 − 1 = 0; nokta tam sınırın üzerinde, z ≥ 0 kuralına göre +.</p><p>(c) Uzaklık |z| / ‖w‖'dir. ‖w‖ = √(4 + 1) = √5 ≈ 2.236, uzaklık 1/2.236 ≈ <strong>0.45</strong>.</p><p>(d) Denklemi 3'le çarpmak aynı doğruyu verir, bu yüzden sınır yerinden oynamaz. Uzaklık formülü de ‖w‖'ye böldüğü için uzaklıklar değişmez; yalnız z skorlarının büyüklüğü üç katına çıkar.</p></div></details>
+<h3>Problem 6: mantık kapısı ve XOR</h3>
+<div class="problem"><div class="ptitle">Soru</div><p>Bir nöron, z = w₁x₁ + w₂x₂ + b ≥ 0 ise 1, değilse 0 veriyor (x₁, x₂ ∈ {0, 1}). (a) NAND kapısı için w₁, w₂ ve b verin. (b) XOR'un tek nöronla yapılamayacağını gösterin.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>(a) NAND, AND'in tersidir: yalnız iki girdi de 1 iken 0 verir. AND için w = (1, 1), b = −1.5 kullanılır; bütün işaretleri ters çevirince NAND elde edilir: w = (−1, −1), <strong>b = 1.5</strong>. Denetim: (1, 1) için z = −0.5 < 0, çıktı 0; diğer üç girdide z en az 0.5, çıktı 1.</p><p>(b) XOR'un (0, 1) ve (1, 0) için 1 vermesi gerekir; bu, w₂ + b ≥ 0 ve w₁ + b ≥ 0 demektir. (0, 0) için 0 vermesi b < 0, (1, 1) için 0 vermesi w₁ + w₂ + b < 0 demektir. İlk iki eşitsizliği toplarsak w₁ + w₂ + 2b ≥ 0, yani w₁ + w₂ + b ≥ −b elde ederiz. b negatif olduğu için −b pozitiftir; dolayısıyla w₁ + w₂ + b pozitif çıkar. Bu, son koşulla çelişir. Demek ki hiçbir w₁, w₂, b XOR'u veremez; bunun için gizli katmanlı bir ağ gerekir (8. hafta).</p></div></details>
+<h2>Sınavda sık yapılan hatalar</h2><p class="h-en" lang="en">Common mistakes in the exam</p>
+<ul class="mistakes">
+<li>Perceptron'da z = 0'ı −1 saymak (kural z ≥ 0 ise +1 demektir).</li>
+<li>Doğru sınıflanan örnekte de güncelleme yapmak.</li>
+<li>Perceptron güncellemesinde y'yi unutmak: w ← w + η<strong>y</strong>x (negatif örnekte çıkarılır).</li>
+<li>Lojistik adımda w ← w <strong>+</strong> η(p − y)x yazmak (eksi olmalı).</li>
+<li>Epoch sonundaki karmaşıklık matrisini epoch içindeki tahminlerden kurmak (son ağırlıklarla yeniden sınıflayın).</li>
+<li>Sigmoid değerini tablodan yanlış okumak: σ(z) = 1/(1 + e⁻ᶻ); e⁻ᶻ tabloda, σ değil.</li>
+<li>Lasso/ridge farkında “ikisi de sıfıra indirir” demek (yalnız lasso).</li>
+<li>scikit-learn'de C'yi λ sanmak: C = 1/λ, büyük C az düzenlileştirme.</li>
+</ul>
+
+<h2>Ayarlar değişince ne olur? (hiperparametre tablosu)</h2><p class="h-en" lang="en">What happens when a setting changes? (hyperparameter table)</p>
+<p><b>Bu tablo nasıl okunur?</b> Her satır bir ayarın (hiperparametrenin) değeri <em>artırıldığında</em> ne olduğunu söyler. <b>Yanlılık</b> “model çok mu basit, sistematik hata yapıyor mu?”, <b>varyans</b> “model veriye göre çok mu oynuyor?”, <b>aşırı uyum riski</b> “ezberleme tehlikesi”. Kural: ayar modeli daha esnek yapıyorsa yanlılık ↓, varyans ↑, risk ↑; daha katı yapıyorsa tersi. Sınavda “X artarsa ne olur, neden?” diye tam bu biçimde sorulur. <span class="down">Yeşil</span> = azalır, <span class="up">kırmızı</span> = artar.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Arttıkça</th><th>Yanlılık</th><th>Varyans</th><th>Aşırı uyum</th><th>Neden</th></tr></thead>
+<tbody>
+<tr><td>λ (ya da C azalırsa)</td><td class="up">artar</td><td class="down">azalır</td><td class="down">azalır</td><td>katsayılar küçülür</td></tr>
+<tr><td>Polinom öznitelikler (derece 2) eklemek</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>hipotez uzayı doğrulardan eğrilere büyür</td></tr>
+<tr><td>Epoch sayısı (ezberleyebilen modelde)</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>uyum sıkılaşır; erken durdurma bir düzenlileştiricidir</td></tr>
+<tr><td>Öğrenme oranı η</td><td colspan="3">yanlılık-varyans ekseninde değil, eniyileme ekseninde</td><td>büyük: ıraksar; küçük: yavaş (eksik uyum gibi görünür)</td></tr>
+</tbody></table></div>
+
+<h2>Kendini sına: kısa sorular</h2><p class="h-en" lang="en">Self-check: short questions</p>
+<div class="quiz" data-answer="2"><p>Perceptron: w = (0, 0), b = 0, η = 1; örnek (0, 1), y = −1. Ne olur?</p><ol>
+<li data-why="z = 0 ≥ 0 olduğundan tahmin +1: yanlış, güncelleme var.">z = 0, tahmin −1, güncelleme yok</li>
+<li data-why="">z = 0 olduğundan ŷ = +1 olur ve bu yanlıştır; güncellemeden sonra w = (0, −1), b = −1</li>
+<li data-why="Güncelleme w + η·y·x: y = −1 olduğu için çıkarılır.">w = (0, 1), b = 1</li>
+<li data-why="Perceptron yalnız yanlışlarda günceller ama burada yanlış var.">Perceptron doğru sınıflanan örnekte de günceller</li></ol><div class="explain">Başlangıçta w ve b sıfır olduğu için z = 0·0 + 0·1 + 0 = 0 çıkar. Kural z ≥ 0 iken +1 dediğinden tahmin +1 olur, ama gerçek etiket −1'dir; yani hata vardır ve güncelleme yapılır. Güncelleme w ← w + ηyx = (0, 0) + 1·(−1)·(0, 1) = (0, −1) ve b ← b + ηy = 0 − 1 = −1 verir.</div></div>
+
+<div class="quiz" data-answer="3"><p>Doğrusal ayrılabilir veride, düzenlileştirmesiz lojistik regresyonun ağırlıklarına ne olur?</p><ol>
+<li data-why="Perceptron'un aksine LR, bütün örnekler doğru olsa da kaybı azaltmaya devam eder.">Perceptron gibi ilk ayıran sınırda durur</li>
+<li data-why="Sınır yönü sabitlenir ama ‖w‖ büyümeye devam eder.">Sıfıra yakınsar</li>
+<li data-why="">‖w‖ sınırsız büyür (p'ler 0/1'e yaklaştıkça kayıp hep azalır); çözüm tek değildir, düzenlileştirme gerekir</li>
+<li data-why="Log-loss dışbükeydir ama burada sonlu minimum yoktur.">Tek bir sonlu optimuma yakınsar</li></ol><div class="explain">Veri doğrusal ayrılabiliyorsa, ayıran bir w bulunduğunda w'yi büyütmek bütün olasılıkları 0'a ya da 1'e daha çok yaklaştırır ve log-loss her seferinde biraz daha azalır. Kaybın ulaşılabilen bir minimumu olmadığı için ‖w‖ durmadan büyür. Düzenlileştirme büyük ağırlıkları cezalandırarak bu büyümeyi durdurur ve tek bir çözüm verir.</div></div>
+
+<div class="quiz" data-answer="1"><p>Skor z = 2 için p = σ(2) = 0.88. Gerçek etiket y = 0 ise log-loss kaçtır? (ln 0.12 = −2.12)</p><ol>
+<li data-why="">2.12</li>
+<li data-why="Bu y = 1 için: −ln 0.88.">0.13</li>
+<li data-why="Bu kare hata: 0.88².">0.77</li>
+<li data-why="−ln(1 − 0.88) = −ln 0.12.">0.88</li></ol><div class="explain">Gerçek etiket y = 0 olduğu için log-loss'un yalnızca −ln(1 − p) terimi kalır. 1 − p = 1 − 0.88 = 0.12 olduğundan kayıp −ln 0.12 = 2.12 olur. Model yanlış sınıfa yüksek olasılık verdiği için kayıp büyüktür.</div></div>
+
+<div class="quiz" data-answer="4"><p>Lasso'yu ridge'den ayıran özellik hangisi?</p><ol>
+<li data-why="Ridge'in kapalı çözümü vardır, lasso'nun yoktur.">Lasso'nun kapalı çözümü vardır</li>
+<li data-why="İkisi de ölçeklemeye duyarlıdır.">Lasso ölçeklemeye duyarsızdır</li>
+<li data-why="İkisinde de λ büyüdükçe katsayılar küçülür.">Lasso λ büyüdükçe katsayıları büyütür</li>
+<li data-why="">Bazı katsayıları tam sıfır yaparak öznitelik seçer</li></ol><div class="explain">Lasso ceza olarak katsayıların mutlak değerlerini (L1) toplar. Bu cezanın sıfırda köşesi olduğu için çözüm sıklıkla bazı katsayıları tam olarak sıfıra iter ve o öznitelikler modelden çıkar. Ridge ise kareleri (L2) cezalandırır; katsayıları küçültür ama genellikle tam sıfır yapmaz.</div></div>
+
+<div class="quiz" data-answer="2"><p>Gradyan inişinde, ŷ = wx, noktalar (1, 2) ve (2, 4), w = 0, η = 1.0. İlk adım?</p><ol>
+<li data-why="Bu η = 0.1 ile elde edilir.">w = 1.0</li>
+<li data-why="">w = 10; sonraki adım −30: ıraksar</li>
+<li data-why="Minimum 2'dir ama η = 1 ile tek adımda varılmaz.">w = 2 (minimum)</li>
+<li data-why="Gradyan −10'dur, w − η·(−10) = 10.">w = −10</li></ol>
+<div class="explain">∂L/∂w = (2/n)Σ(wx − y)x = (0 − 2)·1 + (0 − 4)·2 = −10 olduğundan w = 0 − 1·(−10) = 10 olur. İkinci adımda gradyan (8 + 32) = 40 çıkar ve w = 10 − 40 = −30 olur; öğrenme hızı çok büyük olduğu için w minimumun etrafında giderek büyüyen salınımlar yapar.</div></div>
+
+<div class="quiz" data-answer="3"><p>w = (2, −1), b = −1. (1, 0) noktasının sınıra uzaklığı? (√5 = 2.236)</p><ol>
+<li data-why="Bu z değeridir; ‖w‖'ye bölmek gerekir.">1</li>
+<li data-why="‖w‖ = √(4 + 1).">1/√3</li>
+<li data-why="">1/√5 ≈ 0.45</li>
+<li data-why="w ve b'yi 3'le çarpmak uzaklığı değiştirmez.">w'nin ölçeğine bağlı olduğu için belirsiz</li></ol><div class="explain">Bir noktanın w·x + b = 0 sınırına uzaklığı |w·x + b| / ‖w‖ formülüyle bulunur. Burada w·x + b = 2·1 + (−1)·0 − 1 = 1 ve ‖w‖ = √(4 + 1) = √5 olduğundan uzaklık 1/√5 ≈ 0.45 çıkar. Paydaya ‖w‖ girdiği için sonuç w'nin ölçeğinden bağımsızdır.</div></div>
+
+</div></main>
+</body>
+</html>

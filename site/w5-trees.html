@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karar ağaçları · Yapay Öğrenme</title>
+<meta name="description" content="Entropi, bilgi kazancı (ID3), kazanç oranı, Gini, sürekli eşik, budama.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w5-trees">
+<main><div class="content">
+
+<!-- gaps -->
+<!-- clarified -->
+<h1>Karar ağaçları</h1>
+<p class="lead">Kökten yaprağa her yol bir “eğer … ve … ise sınıf şudur” biçiminde bir kuraldır. ID3 her düğümde düzensizliği (entropiyi) en çok azaltan özniteliği seçer. Ara sınavın B bölümü (17 puan) ve örnek sınavın 1. sorusu: <strong>6–8 satırlık tabloda tam ID3 hesabı</strong>. Puanın çoğu ara adımlardadır: tabloyu düzgün kurun, log değerlerini tablodan alıp yazın, 3 ondalık taşıyın, son ağacı dallardaki değerlerle çizin.</p>
+<!-- enriched -->
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Sınavda bu haftadan ne çıkar?</div>
+<p class="small"><b>Bu tablo nasıl kullanılır?</b> Sayfayı okumadan önce göz gezdir: neye odaklanacağını söyler. Terimleri henüz bilmiyorsan sorun değil; sayfanın sonunda geri dön ve her satırı kendin yapabiliyor musun diye kontrol et.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Soru tipi</th><th>Nasıl sorulur?</th><th>Puanı getiren</th></tr></thead><tbody>
+<tr><td>Tam ID3 (ana soru, B bölümü)</td><td>6–8 satır, 2–3 kategorik öznitelik, log₂ tablosu verilir</td><td>H(D), her öznitelik için dal tablosu ve IG, kök, alt dallarda yineleme, ağacın çizimi</td></tr>
+<tr><td>Gini ile kök</td><td>aynı veri, “Gini kullanın”</td><td>ağırlıklı Gini tablosu, en küçük değer</td></tr>
+<tr><td>Sürekli eşik</td><td>5–7 sayısal değer + etiket</td><td>sıralama, aday eşikler (sınıf değişen orta noktalar), en iyi eşiğin IG'si</td></tr>
+<tr><td>Kısa kavram (4 p)</td><td>ön/sonradan budama farkı; IG neden çok değerli özniteliği kayırır; aynı öznitelik iki kez</td><td>kazanç oranıyla açıklama; 2–3 cümle</td></tr>
+</tbody></table></div><p class="small">Puanın çoğu ara adımlarda: tabloyu düzgün kurun, log değerlerini tablodan alıp yazın, 3 ondalık taşıyın, son ağacı dallardaki değerlerle çizin.</p></div>
+<!-- taught -->
+<div class="words"><div class="words-title">Bu sayfada öğreneceğin kelimeler (tıkla: sözlük)</div><a href="sozluk.html#t-entropi">Entropi</a> · <a href="sozluk.html#t-bilgi-kazanci">Bilgi kazancı</a> · <a href="sozluk.html#t-id3">ID3</a> · <a href="sozluk.html#t-gini-safsizligi">Gini safsızlığı</a> · <a href="sozluk.html#t-kazanc-orani">Kazanç oranı</a> · <a href="sozluk.html#t-esik">Eşik</a> · <a href="sozluk.html#t-budama">Budama</a> · <a href="sozluk.html#t-karar-kutugu">Karar kütüğü</a></div>
+
+
+<h2>Bir grup ne kadar karışık? Entropi ve bilgi kazancı</h2><p class="h-en" lang="en">How mixed is a group? Entropy and information gain</p>
+<div data-widget="fig" data-fig="tree" data-caption="Bir karar ağacı: her düğüm bir soru, her dal bir cevap, her yaprak bir karar."></div>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>“20 soru” oyunu</div><p>Karar ağacı, “20 soru” oyunu gibi sorular sorarak karar verir: “Acele var mı? Yoksa tatlı alır. Varsa bir soru daha: kiminle? Yalnızsa almaz…”. İyi bir oyuncu ilk soruyu öyle seçer ki cevap, olasılıkları olabildiğince “saf” gruplara ayırsın. Ağaç da böyle yapar; “saflığı” ölçmek için <strong>entropi</strong> kullanır.</p><p>Entropi bir grubun ne kadar karışık olduğunu söyler: grupta herkes aynı sınıftaysa 0 (hiç belirsizlik yok), yarı yarıyaysa 1 bit (en belirsiz). Bir soru sorup grubu bölünce dalların ortalama entropisi düşer; bu düşüş <strong>bilgi kazancıdır</strong>. En çok kazandıran soru önce sorulur.</p></div>
+<p>Bir düğümün entropisi ve bir bölmenin bilgi kazancı şöyle hesaplanır:</p>
+<div class="formula">H(D) = −Σ pᵢ log₂ pᵢ &nbsp;&nbsp;&nbsp; IG(D, A) = H(D) − Σ<sub>v</sub> (|D_v| / |D|) · H(D_v)</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>pᵢ: i. sınıfın düğümdeki oranı (örneğin düğümde 5 Evet ve 2 Hayır varsa oranlar 5/7 ve 2/7'dir). −log₂ pᵢ değerleri tablodan okunur.</li><li><b>H(D)</b>: her sınıf için “oran × (−log₂ oran)”, sonra topla.</li><li><b>IG(D, A)</b>: A özniteliğiyle bölmeden önceki entropi eksi bölmeden sonraki dalların <em>ağırlıklı ortalama</em> entropisi. |D_v|/|D| = dalın payı (o dala düşen örnek sayısı / toplam).</li></ul></div>
+<div data-widget="fig" data-fig="entropy" data-formula="H(p) = −p·log₂ p − (1 − p)·log₂(1 − p)   ·   Gini(p) = 1 − p² − (1 − p)² = 2p(1 − p)" data-caption="İki sınıfta entropi ve Gini: p = 0.5'te en büyük (en karışık), p = 0 ya da 1'de sıfır (saf)."></div>
+<p>İki sınıflı bir düğümde entropi 0 ile 1 arasındadır: bütün örnekler aynı sınıftaysa 0, sınıflar yarı yarıyaysa 1 bit. Bir sınıfın hiç bulunmadığı durumda 0·log 0 terimi 0 kabul edilir; olmayan bir sınıf belirsizliğe katkı yapmaz. Bilgi kazancı, bölmeden önceki entropiden bölmeden sonraki dalların ağırlıklı ortalama entropisini çıkarır; her dalın ağırlığı, o dala düşen örneklerin payıdır. Kazancı en büyük öznitelik kök olur.</p>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Hemen dene</div><p>Bir düğümde 2 Evet, 2 Hayır var. Entropi? 4 Evet, 0 Hayır olsaydı?</p><details><summary>Cevabı göster</summary><p>2 Evet ve 2 Hayır içeren düğüm yarı yarıya karışık olduğu için entropisi <strong>1</strong> bittir. 4 Evet ve 0 Hayır içeren düğüm saftır, entropisi <strong>0</strong>'dır. Bir soru 2/2'lik düğümü iki saf dala ayırabilseydi kazancı 1 − 0 = 1 olurdu (en iyisi).</p></details></div>
+<div data-widget="entplay"></div>
+<div class="callout tip"><div class="callout-title">Sık kullanılan değerler (sınavda tablo verilir)</div>
+<p>İki sınıflı entropi: H(1/2) = 1, H(1/3) = 0.918, H(1/4) = 0.811, H(2/5) = 0.971, H(1/5) = 0.722, H(2/7) = 0.863, H(3/7) = 0.985, H(3/8) = 0.954, H(1/6) = 0.650. Logaritmalar: −log₂ ½ = 1, −log₂ ⅓ = 1.585, −log₂ ⅔ = 0.585, −log₂ ¼ = 2, −log₂ ¾ = 0.415, −log₂ ⅖ = 1.322, −log₂ ⅗ = 0.737. <a href="cheatsheet.html#log2-tablosu">Tam tablo</a>.</p></div>
+
+<h2>Ağacı kurmak: ID3 algoritması adım adım</h2><p class="h-en" lang="en">Building the tree: the ID3 algorithm step by step</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Algoritma tek cümleyle</div><p>Bütün sorular (öznitelikler) için “bu soruyu sorsam belirsizlik ne kadar azalır?” hesapla, en çok azaltanı sor, her cevap dalında kalan örneklerle aynı şeyi tekrarla; bir dal saflaşınca (hepsi aynı sınıf) yaprak yap.</p></div>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>ID3 sorusu kâğıtta: şablon</div><ol>
+<li>Sınıf sayılarını yazın: örneğin 5 Evet ve 2 Hayır varsa H(D) = −(5/7)log₂(5/7) − (2/7)log₂(2/7) = (5/7)(0.485) + (2/7)(1.807).</li>
+<li>Her öznitelik için bir tablo: <em>dal (değer) · n · Evet/Hayır · H(dal)</em>. Saf dalın H'si 0, 50/50 dalınki 1.</li>
+<li>Ağırlıklı H = Σ (n_dal/n)·H(dal). IG = H(D) − ağırlıklı H.</li>
+<li>En büyük IG kök olur. <strong>Saf</strong> dallar yaprak (sınıfı yazın).</li>
+<li>Karışık her dalda yalnız o dalın örnekleri ve <em>kalan</em> özniteliklerle 1–4'ü tekrarlayın.</li>
+<li>Ağacı çizin: düğümde öznitelik, dalda değer (ve sayılar), yaprakta sınıf. İstenirse yeni bir örneği ağaçta yürüterek sınıflayın.</li>
+</ol><p class="small">Kısa yol: bir öznitelik bütün dalları saf yapıyorsa IG = H(D) (en büyük olası); hesaplamadan kök seçilebilir, ama tabloyu yine yazın.</p></div>
+<p>Aşağıdaki araç bu adımların her birini sınavdaki tablo biçiminde gösterir. Varsayılan veri, önceki dönemin alıştırma listesindeki Boy/Saç/Göz sorusudur.</p>
+<div data-widget="id3"></div>
+<p><b>Kökün hesabı, sınavda yazılacağı gibi.</b> Veri (8 kişi): kısa-sarı-mavi +, uzun-sarı-kahve −, uzun-kızıl-mavi +, uzun-koyu-kahve −, kısa-koyu-mavi −, uzun-koyu-mavi −, uzun-sarı-mavi +, kısa-sarı-kahve −.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Öznitelik</th><th>Dallar: kişi sayısı (+/−) ve entropi</th><th>Ağırlıklı entropi</th><th>Kazanç</th></tr></thead><tbody>
+<tr><td>Boy</td><td>kısa 3 (1/2) 0.918 · uzun 5 (2/3) 0.971</td><td>(3/8)·0.918 + (5/8)·0.971 = 0.951</td><td>0.954 − 0.951 = 0.003</td></tr>
+<tr class="hl"><td>Saç</td><td>sarı 4 (2/2) 1 · kızıl 1 (1/0) 0 · koyu 3 (0/3) 0</td><td>(4/8)·1 = 0.500</td><td><strong>0.454</strong></td></tr>
+<tr><td>Göz</td><td>mavi 5 (3/2) 0.971 · kahve 3 (0/3) 0</td><td>(5/8)·0.971 = 0.607</td><td>0.348</td></tr></tbody></table></div>
+<p>Bu verinin çözümü şöyle ilerler. 3 artı ve 5 eksi olduğu için H(D) = H(3/8) = 0.954'tür. Üç özniteliğin kazancı Boy için 0.003, Saç için 0.454, Göz için 0.348 çıkar; kök <strong>Saç</strong> olur. Saçı kızıl olanlar (hepsi +) ve koyu olanlar (hepsi −) saf dallardır ve hemen yaprak olur. Sarı saçlıların dalında iki artı iki eksi vardır; burada Göz'ün kazancı 1, Boy'unki 0'dır, bu yüzden Göz'e göre bölünür: mavi gözlüler +, kahverengi gözlüler −. Ağaçta Boy hiç kullanılmaz.</p>
+<div class="callout"><div class="callout-title">İkinci örnek: 15 kredi başvurusu</div><p>Başvuruların 9'u onaylanmış, 6'sı reddedilmiş; H(D) = 0.971. Dört özniteliğin kazancı Yaş için 0.083, İşi var için 0.324, Evi var için 0.420 ve Kredi notu için 0.363'tür; kök <strong>Evi var</strong> olur. Evi olan 6 başvurunun hepsi onaylandığı için o dal yapraktır. Evi olmayan 9 başvuruda (3 onay, 6 ret) İşi var özniteliğinin kazancı 0.918'dir ve iki dalı da saf yapar. Sonuç iki seviyeli bir ağaçtır.</p></div>
+<h3>Çok değerli öznitelik tuzağı: kazanç oranı (C4.5)</h3>
+<p>Bilgi kazancının bir zayıflığı vardır: çok sayıda farklı değeri olan öznitelikleri kayırır. Her müşteriye ayrı bir değer veren “müşteri no” sütununu düşünün: bu sütuna göre bölünce her dalda tek kişi kalır, her dal saftır ve kazanç olabilecek en büyük değeri alır; ama bu sütun yeni bir müşteri hakkında hiçbir şey söylemez. C4.5 algoritması bu yüzden kazancı <strong>bölme bilgisine</strong> böler:</p>
+<div class="formula">SplitInfo(A) = −Σ (|D_v|/|D|) log₂(|D_v|/|D|) &nbsp;&nbsp; GainRatio = IG / SplitInfo</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>SplitInfo, verinin dallara nasıl dağıldığının entropisidir (sınıflara değil, <em>dal büyüklüklerine</em> bakar). Veri çok sayıda küçük dala bölünürse SplitInfo büyük olur.</li><li>Kazancı buna bölmek, veriyi gereksiz parçalayan öznitelikleri cezalandırır.</li></ul></div>
+<p>Yedi farklı değerli bir kimlik sütununda bölme bilgisi log₂7 = 2.807'dir ve kazanç oranı 0.863/2.807 = 0.307'ye düşer; gerçekten anlamlı bir öznitelik (kazancı 0.470, bölme bilgisi 0.985) 0.477'lik oranla onu geçer. Araçta ölçütü “kazanç oranı” yaparak bunu deneyebilirsiniz.</p>
+<h3>Entropiye bir alternatif: Gini safsızlığı (CART)</h3>
+<p>CART algoritması entropi yerine Gini safsızlığını kullanır:</p>
+<div class="formula">Gini(D) = 1 − Σ pᵢ² &nbsp;&nbsp;(iki sınıfta en çok 0.5)</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>Sınıf oranlarının karelerini topla, 1'den çıkar. Saf düğüm 0, yarı yarıya düğüm 0.5. Log gerektirmediği için elle daha hızlı.</li></ul></div>
+<p>Bu kez ağırlıklı Gini'si <em>en küçük</em> olan bölme seçilir (yani safsızlığı en çok azaltan). Çoğu veride entropiyle aynı kökü seçer ve logaritma gerektirmediği için elle daha hızlıdır. CART her zaman iki dala ayırır.</p>
+
+<h2>Sayısal öznitelikte nereden bölmeli? En iyi eşik</h2><p class="h-en" lang="en">Where to split a numeric feature? The best threshold</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Sayıları nasıl sorarız?</div><p>“Rüzgâr hızı kaç?” sorusunun sonsuz cevabı var; ağaç bunun yerine evet/hayır sorusu sorar: “rüzgâr ≤ 20 mi?”. Hangi eşik? Değerleri sırala, ardışık iki değerin ortasını aday yap, her adayın kazancını hesapla. Sınıfın değişmediği yere eşik koymak hiçbir şey kazandırmaz, o yüzden yalnız sınıfın değiştiği yerlere bakmak yeter.</p></div>
+<p>Yöntem şöyledir: değerleri küçükten büyüğe sıralayın, ardışık iki değerin ortasını aday eşik olarak alın ve her aday için “x ≤ eşik” bölmesinin kazancını hesaplayın. Kısa yol olarak yalnız sınıfın değiştiği yerlerdeki orta noktalara bakmak yeter, çünkü en iyi eşik her zaman bunlardan biridir.</p>
+<div data-widget="threshold"></div>
+<div data-widget="fig" data-fig="threshline" data-formula="aday eşik = (aᵢ + aᵢ₊₁) / 2" data-caption="Hesap tutarları sayı doğrusunda. Aday eşikler ardışık değerlerin ortaları; yalnız sınıfın değiştiği iki aday (4 ve 7.5) denenmeye değer."></div>
+<p>Varsayılan örnekte hesap tutarları 2, 3, 5, 7, 8 ve bahşiş durumu Evet, Evet, Hayır, Hayır, Evet. Sınıf 3 ile 5 arasında (eşik 4) ve 7 ile 8 arasında (eşik 7.5) değişiyor. Eşik 4'te sol dal (2 ve 3) saftır, sağ dal (5, 7, 8) bir Evet iki Hayır içerir ve entropisi 0.918'dir; ağırlıklı entropi 0.551, kazanç 0.420 olur. Eşik 7.5'in kazancı yalnız 0.171'dir. En iyi bölme “tutar ≤ 4”tür.</p>
+<div class="callout exam"><div class="callout-title">Aynı öznitelik bir yolda iki kez kullanılabilir mi?</div><p>Kategorik bir öznitelik (her değerine bir dal açılan) aynı yolda ikinci kez kullanılmaz: o dalda özniteliğin zaten tek bir değeri kalmıştır ve kazancı sıfırdır. Sayısal bir öznitelik ise kullanılabilir, çünkü her bölme yalnız bir eşiktir: “x ≤ 5” dalında “x ≤ 2.5” diye yeniden bölmek aralığı daha da daraltır.</p></div>
+
+<h2>Sayı tahmin eden ağaçlar: regresyon ağaçları</h2><p class="h-en" lang="en">Trees that predict numbers: regression trees</p>
+<p>Tahmin edilen şey bir sayıysa ağaç yine aynı biçimde kurulur, ama iki şey değişir. Her yaprak, o yapraktaki örneklerin ortalamasını tahmin eder. Bölme ölçütü olarak entropi yerine kareler toplamındaki (SSE) azalma kullanılır: en iyi bölme, iki tarafı kendi içinde en tutarlı yapan bölmedir. Çok derin bir regresyon ağacı her yaprakta tek örnek bırakarak eğitim noktalarından (gürültüleriyle birlikte) geçen bir merdiven fonksiyonuna dönüşür; bu da aşırı uyumdur.</p>
+<div data-widget="fig" data-fig="regstep" data-formula="yaprak tahmini = ȳ (yapraktaki ortalama)   ·   bölme ölçütü: en küçük Σ(y − ȳ_sol)² + Σ(y − ȳ_sağ)²" data-caption="Altı nokta ve tek bölmeli bir regresyon ağacı: x ≤ 3.5 ise sol yaprağın ortalaması (1.67), değilse sağınki (10.33) tahmin edilir."></div>
+<div data-widget="regtree"></div>
+
+<h2>Ağacın ezberlemesini önlemek: budama</h2><p class="h-en" lang="en">Stopping the tree from memorising: pruning</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Çok soru sormanın tehlikesi</div><p>Yeterince soru sorarsanız her örneği ayrı bir yaprağa koyabilirsiniz: eğitim hatası 0. Ama son sorular genelde gürültüye göre sorulmuştur (“bu müşteri salı günü geldi”); yeni müşteride işe yaramaz. Budama, ağacı genellemeye yetecek kadar küçük tutmaktır.</p></div>
+<p>Ağacın büyümesini sınırlamanın iki yolu vardır. <strong>Ön budama</strong>, ağaç büyürken bir koşulla durmaktır: en büyük derinlik, bir yaprakta en az kaç örnek olacağı ya da bir bölmenin en az ne kadar kazanç getirmesi gerektiği. Ucuzdur, çünkü ağaç hiç büyümez. Ama bir tuzağı vardır: XOR benzeri verilerde tek başına hiçbir bölme kazanç getirmez (her bölme yarı yarıya dallar bırakır), bu yüzden “en az şu kadar kazanç” kuralı ilk bölmeyi reddeder; oysa iki bölme birlikte veriyi kusursuz ayırırdı.</p>
+<p><strong>Sonradan budama</strong> önce ağacı tam büyütür, sonra işe yaramayan dalları keser. Daha sonra işe yarayacak bir bölmeyi kaçırmaz. En yaygın biçimi maliyet-karmaşıklık budamasıdır: ağacın hatasına yaprak sayısıyla orantılı bir ceza eklenir, R_α(T) = R(T) + α·|T|, ve α çapraz doğrulamayla seçilir. Örneğin α = 0 (40 yaprak) doğrulamada 0.82, α = 0.03 (7 yaprak) 0.90, α = 0.1 (3 yaprak) 0.85 veriyorsa α = 0.03 seçilir.</p>
+<div data-widget="fig" data-fig="prune" data-formula="R_α(T) = R(T) + α·|T|   (|T| = yaprak sayısı)" data-caption="Yaprak sayısı arttıkça eğitim doğruluğu hep artar; doğrulama doğruluğu bir noktadan sonra düşer. Budama, doğrulamanın en yüksek olduğu boyutu seçer."></div>
+<div class="two-col">
+<div class="card"><h3>Güçlü yönleri</h3><p>Ağaçlar kurallar hâlinde okunabildiği için yorumlanabilir. Ölçekleme gerektirmezler, kategorik ve sayısal veriyi birlikte işlerler, öznitelikler arasındaki etkileşimleri yakalarlar ve hızlıdırlar.</p></div>
+<div class="card"><h3>Zayıf yönleri</h3><p>En önemli zayıflıkları kararsızlıktır (yüksek varyans): tek bir etiket değişince bambaşka bir ağaç çıkabilir. Sınırları eksenlere paraleldir, bu yüzden çapraz bir doğruyu ancak çok sayıda basamakla taklit edebilirler. Çaresi birçok ağacın ortalamasını almaktır (6. hafta).</p></div>
+</div>
+<p>Bir veride ağaç çok iyi, doğrusal model çok kötü olabilir mi? Evet: XOR ya da “içi pozitif bir kare” gibi eksenlere hizalı ama doğrusal olmayan bir yapıda ağaç birkaç bölmeyle kusursuz sonuç verir, doğrusal model ise rastgele düzeyde kalır. Tersi de olabilir: sınıfları ayıran sınır çapraz bir doğruysa doğrusal model tek doğruyla çözer, ağaç ise onu çok sayıda basamakla taklit etmek zorunda kalır ve az veride kötü genelleşir.</p>
+
+<h2>Sınav tipi problemler ve adım adım çözümleri</h2><p class="h-en" lang="en">Exam-style problems with step-by-step solutions</p>
+<p>Aşağıdaki problemler sınavdaki biçimdedir. Her birini önce kâğıtta çözmeye çalış (5–10 dakika), sonra “çözümü aç”a bas: çözümde her adımın <em>neden</em> öyle yapıldığı da yazıyor. Takılırsan sayfanın ilgili bölümüne dön.</p>
+<h3>Problem 1: kafe verisi, tam ID3</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H5)</span></div><p>Bir kafe müşterinin tatlı sipariş edip etmediğini kaydediyor:</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>#</th><th>Kiminle</th><th>Zaman</th><th>Acelesi var mı?</th><th>Tatlı?</th></tr></thead><tbody>
+<tr><td>1</td><td>yalnız</td><td>öğle</td><td>hayır</td><td>Evet</td></tr><tr><td>2</td><td>yalnız</td><td>öğle</td><td>evet</td><td>Hayır</td></tr><tr><td>3</td><td>yalnız</td><td>akşam</td><td>hayır</td><td>Evet</td></tr><tr><td>4</td><td>yalnız</td><td>akşam</td><td>evet</td><td>Hayır</td></tr><tr><td>5</td><td>arkadaşlarla</td><td>öğle</td><td>hayır</td><td>Evet</td></tr><tr><td>6</td><td>arkadaşlarla</td><td>öğle</td><td>evet</td><td>Evet</td></tr><tr><td>7</td><td>arkadaşlarla</td><td>akşam</td><td>hayır</td><td>Evet</td></tr></tbody></table></div>
+<p>(a) H(D). (b) Her öznitelik için kazanç; kök. (c) Ağacı tamamlayın. (d) (arkadaşlarla, akşam, acelesi var) için tahmin.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p><strong>(a)</strong> 5 Evet / 2 Hayır: H(D) = H(2/7) = <strong>0.863</strong>.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Öznitelik</th><th>Dallar: n (E/H) H</th><th>Ağırlıklı H</th><th>IG</th></tr></thead><tbody>
+<tr><td>Kiminle</td><td>yalnız 4 (2/2) 1.000 · arkadaşlarla 3 (3/0) 0</td><td>(4/7)·1 = 0.571</td><td>0.292</td></tr>
+<tr><td>Zaman</td><td>öğle 4 (3/1) 0.811 · akşam 3 (2/1) 0.918</td><td>0.464 + 0.393 = 0.857</td><td>0.006</td></tr>
+<tr class="hl"><td>Acele</td><td>hayır 4 (4/0) 0 · evet 3 (1/2) 0.918</td><td>(3/7)·0.918 = 0.393</td><td><strong>0.470</strong></td></tr></tbody></table></div>
+<p><strong>(b)</strong> Kök: <strong>Acele</strong>. Zaman neredeyse işe yaramaz (0.006).</p>
+<p><strong>(c)</strong> “Hayır” dalındaki {1, 3, 5, 7} örneklerinin hepsi Evet olduğu için bu dal bir yaprak olur. “Evet” dalında {2, 4, 6} örnekleri vardır: 1 Evet ve 2 Hayır, entropi H = 0.918. Kiminle özniteliğine bakalım: yalnız dalı {2, 4} iki Hayır içerir, entropisi 0; arkadaşlarla dalı {6} bir Evet içerir, entropisi 0; bu yüzden kazanç IG = 0.918. Zaman özniteliğine bakalım: öğle dalı {2, 6} bir Evet bir Hayır içerir, entropisi 1; akşam dalı {4} saftır, entropisi 0; ağırlıklı entropi 0.667 ve kazanç IG = 0.251. Kazancı büyük olan Kiminle seçilir.</p>
+<div class="tree">Acele? [5/2]
+    hayır: → Evet [4/0]
+    evet: Kiminle? [1/2]
+        yalnız: → Hayır [0/2]
+        arkadaşlarla: → Evet [1/0]</div>
+<p><strong>(d)</strong> Acele evet olduğu için Kiminle düğümüne gideriz; Kiminle arkadaşlarla olduğu için karar <strong>Evet</strong> olur. (Zaman hiç kullanılmadı.)</p></div></details>
+<h3>Problem 2: aynı veride Gini</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H5)</span></div><p>Problem 1'deki kafe verisinde Gini(D)'yi ve her özniteliğin ağırlıklı Gini değerini bulun. Gini aynı kökü seçer mi?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Gini, entropi gibi bir karışıklık ölçüsüdür ama log gerektirmez: sınıf oranlarının karelerini toplayıp 1'den çıkarırız. En küçük ağırlıklı Gini'yi veren öznitelik seçilir.</p><p>Bütün veride 5 Evet ve 2 Hayır var: Gini(D) = 1 − (5/7)² − (2/7)² = 1 − 0.510 − 0.082 = <strong>0.408</strong>.</p><p>Acele özniteliğinde “hayır” dalı (4 Evet) saf olduğu için Gini'si 0; “evet” dalı (1 Evet, 2 Hayır) için 1 − 1/9 − 4/9 = 0.444. Dalların büyüklüğüyle ağırlıklandırınca (4/7)·0 + (3/7)·0.444 = <strong>0.190</strong>. Kiminle özniteliğinde “yalnız” dalı (2/2) 0.5, “arkadaşlarla” dalı saf: (4/7)·0.5 = 0.286. Zaman özniteliğinde öğle dalı (3/1) 0.375, akşam dalı (2/1) 0.444: (4/7)·0.375 + (3/7)·0.444 = 0.405.</p><p>En küçük değer Acele'de olduğu için Gini de <strong>Acele</strong>'yi kök seçer; entropiyle aynı sonuç.</p></div></details>
+<h3>Problem 3: kimlik sütunu ve kazanç oranı</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H5)</span></div><p>Kafe verisine her müşteriye farklı bir değer veren “müşteri no” sütunu ekleniyor (7 farklı değer). (a) Bu sütunun bilgi kazancı nedir? (b) Bölme bilgisi ve kazanç oranı nedir (log₂7 = 2.807)? (c) C4.5 neden kazanç oranını kullanır?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>(a) Müşteri numarasına göre bölersek her dalda tek bir müşteri kalır; tek kişilik her dal saftır, yani dalların entropisi 0'dır. Kazanç, bölmeden önceki entropinin tamamına eşit olur: IG = H(D) = <strong>0.863</strong>. Bu, alınabilecek en büyük kazançtır; oysa müşteri numarası yeni bir müşteri hakkında hiçbir şey söylemez.</p><p>(b) Bölme bilgisi, verinin dallara nasıl dağıldığının entropisidir. 7 eşit dal olduğu için SplitInfo = log₂7 = 2.807. Kazanç oranı 0.863/2.807 ≈ <strong>0.307</strong>. Karşılaştırma için Acele'nin bölme bilgisi (dallar 4 ve 3 kişilik) H(3/7) = 0.985, kazanç oranı 0.470/0.985 ≈ 0.477. Kazanç oranına göre Acele kazanır.</p><p>(c) Bilgi kazancı, veriyi çok sayıda küçük parçaya bölen öznitelikleri kayırır; bu parçalar saf görünür ama genellemez. Kazancı bölme bilgisine bölmek, dal sayısı fazla olan öznitelikleri cezalandırır.</p></div></details>
+<h3>Problem 4: tek bir etiket değişince</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H5)</span></div><p>Kafe verisinde 6. müşterinin etiketini “Hayır” yapın. Kökü yeniden hesaplayın (Acele ve Kiminle yeter). Ne değişti? Bu, karar ağaçlarının hangi özelliğini gösterir?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Artık veride 4 Evet ve 3 Hayır var, H(D) = H(3/7) = 0.985.</p><p>Acele'ye göre bölünce “hayır” dalında 4 Evet, “evet” dalında 3 Hayır kalır: iki dal da saf. Kazanç H(D)'nin tamamı, 0.985. Kiminle'ye göre bölünce “yalnız” dalı 2/2 (entropi 1), “arkadaşlarla” dalı 2/1 (entropi 0.918): ağırlıklı entropi 0.965, kazanç yalnız 0.020.</p><p>Tek bir etiketin değişmesi ağacı iki seviyeden tek seviyeye indirdi ve (arkadaşlarla, akşam, acele var) müşterisi için tahmini Evet'ten Hayır'a çevirdi. Karar ağaçları <strong>kararsızdır</strong>, yani yüksek varyanslıdır: verideki küçük bir değişiklik bambaşka bir ağaç üretebilir. Bunun çaresi birçok ağacın ortalamasını almaktır (bagging, rastgele orman, 6. hafta).</p></div></details>
+<h3>Problem 5: cep bankası (iki öznitelik, üçer değer)</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(5. hafta derste)</span></div><p>Sekiz müşteri, Bakiye (düşük/orta/yüksek) ve Yaş (genç/orta yaşlı/yaşlı) öznitelikleriyle kayıtlı; vadeli mevduat alıp almadıkları: A düşük-genç Hayır, B düşük-orta yaşlı Hayır, C düşük-yaşlı Evet, D orta-genç Hayır, E orta-orta yaşlı Evet, F orta-yaşlı Evet, G yüksek-orta yaşlı Evet, H yüksek-yaşlı Evet. Kökü seçin, ağacı kurun ve (yüksek bakiye, genç) müşteri için karar verin.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Veride 5 Evet ve 3 Hayır var: H(D) = H(3/8) ≈ 0.954. Kök için iki özniteliğin kazancını karşılaştırıyoruz.</p><p>Yaş'a göre bölersek genç dalında A ve D (ikisi de Hayır, saf), yaşlı dalında C, F ve H (hepsi Evet, saf), orta yaşlı dalında B, E ve G (2 Evet, 1 Hayır, entropi 0.918) kalır. Ağırlıklı entropi (3/8)·0.918 ≈ 0.344, kazanç ≈ <strong>0.610</strong>.</p><p>Bakiye'ye göre bölersek düşük dalı A, B, C (1 Evet, 2 Hayır), orta dalı D, E, F (2 Evet, 1 Hayır) ikisi de karışık (0.918), yüksek dalı G, H saf. Ağırlıklı entropi ≈ 0.689, kazanç ≈ 0.266. Kök <strong>Yaş</strong> olur.</p><p>Tek karışık dal orta yaşlılar dalıdır ve orada yalnız Bakiye kalır: düşük bakiyeli B Hayır, orta ve yüksek bakiyeli E ile G Evet; iki dal da saf. Ağaç: Yaş genç ise Hayır, yaşlı ise Evet, orta yaşlı ise Bakiye'ye bak (bakiye düşükse Hayır, değilse Evet). (yüksek, genç) müşteri genç dalına düşer: karar <strong>Hayır</strong>; bakiye hiç sorulmaz.</p></div></details>
+<h2>Sınavda sık yapılan hatalar</h2><p class="h-en" lang="en">Common mistakes in the exam</p>
+<ul class="mistakes">
+<li>Ağırlıklı entropide n_dal/n çarpanını unutmak.</li>
+<li>Alt dalda bütün verinin entropisiyle (H(D)) hesap yapmak: o dalın kendi H'si kullanılır.</li>
+<li>Bilgi kazancında en küçüğü seçmek (en büyük seçilir); Gini'de ise <em>ağırlıklı Gini</em> en küçük olan seçilir.</li>
+<li>Kökte kullanılan kategorik özniteliği alt dalda yeniden aday yapmak.</li>
+<li>log₂ değerlerini tablodan almayıp ezberden yanlış yazmak; 0·log 0 için “tanımsız” demek (0'dır).</li>
+<li>Sürekli eşiği değerin kendisine koymak (orta nokta alınır).</li>
+<li>Ağacı çizerken dal değerlerini ya da yaprak sınıflarını yazmamak.</li>
+</ul>
+
+<h2>Ayarlar değişince ne olur? (hiperparametre tablosu)</h2><p class="h-en" lang="en">What happens when a setting changes? (hyperparameter table)</p>
+<p><b>Bu tablo nasıl okunur?</b> Her satır bir ayarın (hiperparametrenin) değeri <em>artırıldığında</em> ne olduğunu söyler. <b>Yanlılık</b> “model çok mu basit, sistematik hata yapıyor mu?”, <b>varyans</b> “model veriye göre çok mu oynuyor?”, <b>aşırı uyum riski</b> “ezberleme tehlikesi”. Kural: ayar modeli daha esnek yapıyorsa yanlılık ↓, varyans ↑, risk ↑; daha katı yapıyorsa tersi. Sınavda “X artarsa ne olur, neden?” diye tam bu biçimde sorulur. <span class="down">Yeşil</span> = azalır, <span class="up">kırmızı</span> = artar.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Arttıkça</th><th>Yanlılık</th><th>Varyans</th><th>Aşırı uyum</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>max_depth</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>derinlik 1 = karar kütüğü (stump)</td></tr>
+<tr><td>min_samples_leaf / split</td><td class="up">artar</td><td class="down">azalır</td><td class="down">azalır</td><td>daha basık, kararlı ağaç</td></tr>
+<tr><td>ccp_alpha (α)</td><td class="up">artar</td><td class="down">azalır</td><td class="down">azalır</td><td>yaprak sayısı cezalandırılır</td></tr>
+<tr><td>Yaprak sayısı |T|</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>α'nın ters yönü</td></tr>
+<tr><td>min_impurity_decrease</td><td class="up">artar</td><td class="down">azalır</td><td class="down">azalır</td><td>az kazançlı bölmeyi keser; XOR tuzağı</td></tr>
+<tr><td>criterion (gini / entropy)</td><td colspan="3">çoğunlukla aynı ağaç</td><td>genelleme düğmesi değil</td></tr>
+</tbody></table></div>
+
+<h2>Kendini sına: kısa sorular</h2><p class="h-en" lang="en">Self-check: short questions</p>
+<div class="quiz" data-answer="3"><p>Bir düğümde 6 Evet / 0 Hayır var. Entropi?</p><ol>
+<li data-why="1 bit 50/50 düğümdür.">1</li>
+<li data-why="Saf düğümün belirsizliği yoktur.">0.5</li>
+<li data-why="">0</li>
+<li data-why="0·log 0 = 0 kabul edilir.">Tanımsız (log 0)</li></ol><div class="explain">Düğümdeki bütün örnekler aynı sınıftan olduğunda düğüm tamamen saftır ve hiç belirsizlik yoktur. Formülde p = 1 için −1·log₂1 = 0 olur; p = 0 olan terim ise kural olarak 0 sayılır (0·log 0 = 0). Bu yüzden entropi 0'dır.</div></div>
+
+<div class="quiz" data-answer="1"><p>7 örnekli bir tabloya her satırda farklı olan “müşteri no” sütunu eklendi. Bilgi kazancı ne olur ve neden sorun?</p><ol>
+<li data-why="">IG = H(D), en büyük olası değer; ama hiç genellenmez; kazanç oranı bu yüzden onu SplitInfo = log₂7 ile bölerek cezalandırır</li>
+<li data-why="Her dal tek örnekli ve saf: ağırlıklı entropi 0.">IG = 0, çünkü sütun anlamsızdır</li>
+<li data-why="Gini de aynı yanlılığa sahiptir.">Gini kullanılırsa sorun yoktur</li>
+<li data-why="ID3 öznitelik türüne bakmaz.">ID3 bu sütunu kendiliğinden atar</li></ol><div class="explain">Her satırda farklı olan bir sütuna göre bölünce her dalda tek bir örnek kalır; bütün dallar saf olduğu için kalan entropi 0 ve kazanç başlangıç entropisinin tamamıdır. Ama bu bölme yeni bir müşteri için hiçbir şey söylemez, sadece ezberler. Kazanç oranı, kazancı dalların dağılımının entropisine (burada log₂7) bölerek bu tür çok dallı bölmeleri cezalandırır.</div></div>
+
+<div class="quiz" data-answer="2"><p>Sayısal öznitelik değerleri 2, 3, 5, 7, 8; sınıflar E, E, H, H, E. Hangi eşikler aday olarak yeterlidir?</p><ol>
+<li data-why="Sınıfın değişmediği bir eşik en iyi olamaz.">Bütün orta noktalar: 2.5, 4, 6, 7.5 (hepsine bakmak zorunlu)</li>
+<li data-why="">Sınıfın değiştiği orta noktalar: 4 ve 7.5</li>
+<li data-why="Eşikler orta noktalardan seçilir.">Değerlerin kendisi: 2, 3, 5, 7, 8</li>
+<li data-why="Medyan eşiği özel bir aday değildir.">Yalnız medyan: 5</li></ol><div class="explain">Sınıfın değişmediği iki değerin arasından bölmek, aynı sınıftaki örnekleri birbirinden ayırır ve kazancı hiçbir zaman artırmaz. Bu yüzden en iyi eşik her zaman sınıfın değiştiği bir yerdedir. Sıralı dizide sınıf 3 ile 5 arasında (E'den H'ye) ve 7 ile 8 arasında (H'den E'ye) değişir; aday eşikler bu noktaların ortaları olan 4 ve 7.5'tir.</div></div>
+
+<div class="quiz" data-answer="4"><p>Ön budamanın (min_impurity_decrease) başarısız olduğu klasik durum?</p><ol>
+<li data-why="Saf veride zaten bölme gerekmez.">Bütün örnekler aynı sınıftaysa</li>
+<li data-why="Çok öznitelik ön budamayı bozmaz.">Öznitelik sayısı çok fazlaysa</li>
+<li data-why="Sürekli öznitelikler eşikle bölünür.">Öznitelikler sayısalsa</li>
+<li data-why="">XOR benzeri veride: tek başına hiçbir bölmenin kazancı yok, ama iki bölme birlikte kusursuz</li></ol><div class="explain">Ön budama, kazancı küçük olan bir bölmeyi hemen reddeder. XOR benzeri veride her öznitelik tek başına sınıfları yarı yarıya bıraktığı için ilk bölmenin kazancı sıfırdır ve ağaç hiç büyümez. Oysa iki öznitelik art arda kullanılsa veri kusursuz ayrılırdı. Sonradan budama bu durumda daha iyidir, çünkü önce ağacı tam büyütür.</div></div>
+
+<div class="quiz" data-answer="3"><p>max_depth artırılırsa?</p><ol>
+<li data-why="Ters yön.">Yanlılık artar, varyans azalır</li>
+<li data-why="Derinlik doğrudan karmaşıklıktır.">Hiçbiri değişmez</li>
+<li data-why="">Yanlılık azalır, varyans ve aşırı uyum riski artar</li>
+<li data-why="Varyans artar.">İkisi de azalır</li></ol><div class="explain">Derinlik arttıkça ağaç veriyi daha küçük gruplara ayırabilir ve daha karmaşık sınırlar çizebilir. Bu, eğitim verisine daha iyi uyması (yanlılığın azalması) demektir; ama aynı zamanda verideki rastlantısal ayrıntıları da öğrenmeye başlar, yani varyans ve aşırı uyum riski artar.</div></div>
+
+</div></main>
+</body>
+</html>

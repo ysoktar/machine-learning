@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veri, öznitelik ve değerlendirme · Yapay Öğrenme</title>
+<meta name="description" content="Kodlama, ölçekleme, PCA, çapraz doğrulama, karmaşıklık matrisi, ROC-AUC, regresyon ölçütleri.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w2-data">
+<main><div class="content">
+
+<!-- gaps -->
+<!-- clarified -->
+<h1>Veri, öznitelik ve değerlendirme</h1>
+<p class="lead">Modelden önce veri, modelden sonra ölçüm. Bu hafta: veri türleri ve kodlama, ölçekleme, öznitelik seçimi/çıkarımı ve PCA, eğitim/doğrulama/test ve çapraz doğrulama, karmaşıklık matrisinden F1'e, ROC-AUC ve regresyon ölçütleri. Ara sınavın “kNN ve ölçütler” bölümü (17 puan) büyük ölçüde buradan.</p>
+<!-- enriched -->
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Sınavda bu haftadan ne çıkar?</div>
+<p class="small"><b>Bu tablo nasıl kullanılır?</b> Sayfayı okumadan önce göz gezdir: neye odaklanacağını söyler. Terimleri henüz bilmiyorsan sorun değil; sayfanın sonunda geri dön ve her satırı kendin yapabiliyor musun diye kontrol et.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Soru tipi</th><th>Nasıl sorulur?</th><th>Puanı getiren</th></tr></thead><tbody>
+<tr><td>Karmaşıklık matrisi + ölçütler</td><td>tahmin/gerçek dizisi ya da 4 sayı verilir; accuracy, precision, recall, specificity, F1</td><td>önce her örneğe TP/FN/FP/TN etiketi, sonra formül + yerine koyma</td></tr>
+<tr><td>ROC tablosu ve AUC</td><td>skora göre sıralı + / − dizisi; her eşik için TP, FP, TPR, FPR; köşe noktaları; AUC</td><td>tabloyu eksiksiz doldurmak; AUC'yi çift sayarak denetlemek</td></tr>
+<tr><td>Ölçekleme</td><td>min-max / z-score, test değerinin eğitim parametreleriyle dönüştürülmesi</td><td>σ'yı n'ye bölmek; testte eğitimin min/μ'sünü kullanmak</td></tr>
+<tr><td>PCA (2B)</td><td>4–6 nokta: merkezle, kovaryans, özdeğer, PC1 yönü, açıklanan varyans</td><td>ara tabloyu kurmak; iz/determinant denetimi</td></tr>
+<tr><td>Kavram</td><td>kodlama seçimi, sızıntı, CV, metrik seçimi (recall mı precision mı?)</td><td>gerekçeyi maliyetle bağlamak (FN mi FP mi pahalı?)</td></tr>
+</tbody></table></div><p class="small">Ara sınavın D bölümü (kNN ve ölçütler, 17 p) ve kısa soruların bir kısmı bu haftadan.</p></div>
+<!-- taught -->
+<div class="words"><div class="words-title">Bu sayfada öğreneceğin kelimeler (tıkla: sözlük)</div><a href="sozluk.html#t-oznitelik">Öznitelik</a> · <a href="sozluk.html#t-one-hot-kodlama">One-hot kodlama</a> · <a href="sozluk.html#t-normallestirme">Normalleştirme</a> · <a href="sozluk.html#t-z-score">z-score</a> · <a href="sozluk.html#t-pca">PCA</a> · <a href="sozluk.html#t-capraz-dogrulama">Çapraz doğrulama</a> · <a href="sozluk.html#t-test-kumesi">Test kümesi</a> · <a href="sozluk.html#t-karmasiklik-matrisi">Karmaşıklık matrisi</a> · <a href="sozluk.html#t-precision-kesinlik">Precision</a> · <a href="sozluk.html#t-recall-duyarlilik-tpr">Recall</a> · <a href="sozluk.html#t-f1">F1</a> · <a href="sozluk.html#t-auc">AUC</a> · <a href="sozluk.html#t-veri-sizintisi">Veri sızıntısı</a></div>
+
+
+<h2>Veri türleri ve kategorileri sayıya çevirmek (kodlama)</h2><p class="h-en" lang="en">Data types and turning categories into numbers (encoding)</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Model yalnız sayı anlar</div><p>Bir modelin gördüğü şey bir sayılar tablosudur: her satır bir <span data-gl="t-ornek-gozlem">örnek</span> (bir müşteri), her sütun bir öznitelik (yaş, gelir, şehir). “Ankara” gibi bir kelimeyi modele verebilmek için önce sayıya çevirmeliyiz; bunun yolu kelimenin türüne bağlıdır.</p><p>Kural basit: değerler arasında <em>sıra</em> yoksa (şehir, renk) her değere ayrı bir 0/1 sütunu açılır (one-hot); sıra varsa (S &lt; M &lt; L) sıra numarası kullanılabilir; zaten sayıysa (yaş) olduğu gibi kalır ama ölçeklenir.</p></div>
+<p>Bir veri tablosunda her sütunun bir <strong>türü</strong> vardır ve sayıya nasıl çevrileceğini bu tür belirler. Üç temel tür vardır.</p>
+<p><strong>Sayısal</strong> öznitelikler (yaş, gelir, sıcaklık) zaten sayıdır; onlarla toplama ve ortalama gibi işlemler anlamlıdır. Bunlar olduğu gibi kullanılır, yalnız ölçeklenmeleri gerekebilir (bir sonraki bölüm).</p>
+<p><strong>Nominal</strong> (sırasız kategorik) öznitelikler şehir, renk ya da ürün kodu gibi etiketlerdir. Değerler arasında bir sıra yoktur, yalnız “aynı mı, farklı mı?” sorulabilir. Bunlar <strong>one-hot</strong> kodlanır: her değer için ayrı bir 0/1 sütunu açılır ve örneğin şehri Ankara olan bir satırda yalnız “Ankara” sütunu 1 olur. Bunun yerine “Ankara = 1, İzmir = 2, İstanbul = 3” yazmak, modele olmayan bir sıra ve uzaklık öğretir: İstanbul'un Ankara'ya İzmir'den “daha uzak” olduğunu sanır.</p>
+<div data-widget="fig" data-fig="onehot" data-caption="One-hot kodlama: şehir sütunu üç 0/1 sütununa dönüşür."></div>
+<p><strong>Sıralı</strong> (ordinal) öznitelikler, beden (S, M, L, XL) ya da 1–5 memnuniyet puanı gibi sırası olan kategorilerdir. Sıra anlamlı olduğu için 1, 2, 3… diye tam sayıyla kodlanabilirler; yalnız aradaki adımların eşit olmadığını unutmamak gerekir.</p>
+<p>İki durum ayrıca dikkat ister. <strong>Zaman serisi</strong> gibi sıralı verilerde ardışık örnekler birbirine bağlıdır; bu yüzden veriyi bölerken rastgele karıştırmak yerine zamana göre bölmek gerekir (geçmişle eğit, gelecekle sına). Görüntü, ses ve metin gibi <strong>yapısız</strong> veriler ise önce sayısal bir vektöre çevrilir; derin öğrenme bu çeviriyi kendisi öğrenir. Çok sayıda değeri olan bir sütun (örneğin 10.000 farklı ürün kodu) için one-hot 10.000 sütun demektir; böyle durumlarda hedef kodlaması ya da gömme (embedding) kullanılır.</p>
+<div class="callout"><div class="callout-title">One-hot ile ikili (binary) kodlamanın farkı</div><p>One-hot'ta her kategori ayrı bir sütundur ve bir satırda tam olarak bir sütun 1'dir. İkili kodlamada ise kategorinin sıra numarası ikili sayıyla yazılır; k kategori için yalnız ⌈log₂k⌉ sütun yeter ama bu sütunların tek başına bir anlamı yoktur. Sinir ağlarında one-hot hem girdide (kategorik öznitelikler) hem de çıktıda (çok sınıflı etiket, softmax'la karşılaştırılır) kullanılır.</p></div>
+
+<h2>Öznitelikleri aynı ölçeğe getirmek (min-max ve z-score)</h2><p class="h-en" lang="en">Bringing features to the same scale (min-max and z-score)</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Neden ölçeklemeliyiz?</div><p>İki müşteriyi karşılaştırıyoruz: yaşları 30 ve 60, gelirleri 40.000 ve 41.000 TL. Ham sayılarla uzaklık hesaplarsak gelirdeki 1000 TL'lik fark, yaştaki 30 yıllık farkı ezer: model yaşı hiç görmez. Ölçekleme bütün öznitelikleri aynı “birime” getirir.</p><p><strong>min-max</strong>: en küçüğü 0, en büyüğü 1 yap. <strong>z-score</strong>: “ortalamadan kaç standart sapma uzakta?” (z = 2: ortalamanın 2 standart sapma üstü).</p></div>
+<p>En sık kullanılan iki yöntem şunlardır:</p>
+<div class="formula">min-max: x′ = (x − min) / (max − min) ∈ [0, 1]&nbsp;&nbsp;&nbsp;&nbsp; z-score: z = (x − μ) / σ</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li><b>min-max</b>: değerden en küçük değeri çıkar, aralığa (en büyük − en küçük) böl. En küçük değer 0'a, en büyük 1'e gider. Örneğin değerler 2 ile 9 arasındaysa 5 değeri (5 − 2)/7 = 0.43 olur.</li><li><b>z-score</b>: değerden ortalamayı (μ) çıkar, standart sapmaya (σ) böl. Sonuç “ortalamadan kaç standart sapma uzakta?” sorusunun cevabı: z = 0 tam ortalama, z = 1 bir sapma yukarıda, z = −2 iki sapma aşağıda.</li></ul></div>
+<p><b>Elle bir örnek.</b> x = (2, 4, 4, 4, 5, 5, 7, 9) dizisini ölçekleyelim. En küçük değer 2, en büyük 9, aralık 7. Ortalama μ = 40/8 = 5. Ortalamadan farkların kareleri 9, 1, 1, 1, 0, 0, 4, 16; toplamı 32, varyans 32/8 = 4, standart sapma σ = 2.</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>x</th><th>2</th><th>4</th><th>4</th><th>4</th><th>5</th><th>5</th><th>7</th><th>9</th></tr></thead><tbody>
+<tr><td>min-max: (x − 2)/7</td><td>0</td><td>0.29</td><td>0.29</td><td>0.29</td><td>0.43</td><td>0.43</td><td>0.71</td><td>1</td></tr>
+<tr><td>z-score: (x − 5)/2</td><td>−1.5</td><td>−0.5</td><td>−0.5</td><td>−0.5</td><td>0</td><td>0</td><td>1</td><td>2</td></tr></tbody></table></div>
+<p>Sınavda σ (standart sapma) <strong>n'ye bölünerek</strong> hesaplanır. İki yöntemin farkı aykırı değerlerde ortaya çıkar: min-max'ta tek bir uç değer en büyük değer olduğu için bütün ölçeği belirler ve diğer değerleri küçük bir aralığa sıkıştırır; z-score bundan daha az etkilenir. Gelir ya da sözcük sıklığı gibi sağa çarpık (çok sayıda küçük, az sayıda dev değer içeren) verilerde önce logaritma almak iyi bir ilk adımdır.</p>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Hemen dene</div><p>Eğitim verisi 10, 20, 30. Test değeri 40'ın min-max değeri nedir?</p><details><summary>Cevabı göster</summary><p>(40 − 10)/(30 − 10) = <strong>1.5</strong>. Eğitim aralığının dışına taştı: sorun değil, eğitimin min/max'ı kullanılır; testin değerleriyle yeniden hesaplanmaz.</p></details></div>
+<p>Aşağıdaki araçla bir dizi için iki ölçeklemeyi de sınavdaki ara sütunlarla birlikte görebilirsiniz.</p>
+<div data-widget="scaling"></div>
+<p>Ölçeklemeye kimlerin ihtiyacı var? Uzaklık hesaplayan yöntemler (kNN, k-ortalamalar, SVM), gradyan inişiyle eğitilen modeller (lojistik regresyon, sinir ağları) ve PCA ölçeğe duyarlıdır. Karar ağaçları ise duyarsızdır, çünkü yalnız “x eşikten büyük mü?” diye sorarlar ve bu sıralama ölçeklemeyle değişmez.</p>
+<div class="callout warn"><div class="callout-title">Altın kural: test verisini ön işlemede asla kullanmayın</div>
+<p>Ölçekleme için gereken sayılar (min, max, μ, σ), PCA'nın eksenleri, one-hot'un kategori listesi ya da eksik değerleri doldurmak için kullanılan ortalama yalnız <strong>eğitim verisinden</strong> hesaplanır ve test verisine aynen uygulanır. Test verisini bu hesaplara katmak, modelin “geleceği” görmesi demektir; buna <strong>veri sızıntısı</strong> denir ve test sonucu olduğundan iyi çıkar. Çapraz doğrulamada da aynı kural geçerlidir: ölçekleyici bir <code>Pipeline</code> içinde her katın yalnız eğitim kısmına uydurulmalıdır.</p></div>
+
+<h2>Öznitelik sayısını azaltmak: seçim mi, çıkarım mı?</h2><p class="h-en" lang="en">Reducing the number of features: selection or extraction?</p>
+<p>Çok sayıda öznitelik hem eğitimi yavaşlatır hem de aşırı uyum riskini artırır. Sayıyı azaltmanın iki yolu vardır ve sınavda farkları sorulur.</p>
+<p><strong>Öznitelik seçimi</strong>, var olan sütunların bir kısmını tutup gerisini atmaktır. Sütunlar değişmediği için model yorumlanabilir kalır (“gelir önemli, şehir değil” diyebiliriz). Seçim üç yolla yapılabilir: her sütunu tek başına bir ölçütle puanlayan <em>filtre</em> yöntemleri (korelasyon, karşılıklı bilgi), sütun alt kümelerini bir modelle deneyen <em>sarmalayıcı</em> yöntemler (ileri/geri seçim, RFE) ve seçimi eğitim sırasında kendiliğinden yapan <em>gömülü</em> yöntemler (lasso katsayıları, ağaçların öznitelik önemleri).</p>
+<p><strong>Öznitelik çıkarımı</strong> ise eski sütunlardan yeni sütunlar türetmektir; örneğin PCA, ilişkili birçok sütunu birkaç yeni eksende özetler. Bilgi daha az sütunda toplanır ama yeni sütunlar eski sütunların karışımı olduğu için yorumlamak zorlaşır. Doğrusal olmayan çıkarım yöntemleri (t-SNE, UMAP, otokodlayıcılar) daha çok görselleştirme ve derin öğrenmede kullanılır.</p>
+
+<h2>Veriyi az sayıda yönle özetlemek: temel bileşen analizi (PCA)</h2><p class="h-en" lang="en">Summarising data with a few directions: principal component analysis (PCA)</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>PCA ne yapar?</div><p>Bir yemek tarifini 20 malzemeyle anlatmak yerine “ne kadar tatlı, ne kadar acı” diye iki sayıyla özetlediğinizi düşünün: bilgi kaybı az, anlatım çok daha kısa. PCA bunu sayılarla yapar: veride en çok değişkenlik (yayılma) olan yönü bulur (PC1), sonra ona dik ikinci yönü (PC2)… İlk birkaç yön çoğu bilgiyi taşıyorsa gerisini atarız.</p><p>Hesap: (1) her sütunun ortalamasını çıkar (merkezle), (2) sütunların birlikte nasıl değiştiğini gösteren kovaryans matrisini kur, (3) bu matrisin özdeğerleri “o yöndeki yayılma miktarı”, özvektörleri “yön”dür.</p></div>
+<p>PCA'nın adımları her zaman aynıdır. Önce her sütunun ortalaması çıkarılarak veri merkezlenir. Sonra sütunların ne kadar yayıldığını ve birlikte nasıl değiştiğini gösteren <strong>kovaryans matrisi</strong> kurulur (sınavda n − 1'e bölünür). Bu matrisin <strong>özdeğerleri</strong> her yöndeki yayılmanın büyüklüğünü, <strong>özvektörleri</strong> o yönleri verir. En büyük özdeğerin yönü PC1'dir, PC2 ona diktir. Bir bileşenin açıkladığı varyans oranı, kendi özdeğerinin bütün özdeğerlerin toplamına oranıdır.</p>
+<div data-widget="fig" data-fig="pcaaxes" data-formula="S = (1/(n − 1))·Σ (xᵢ − x̄)(xᵢ − x̄)ᵀ   ·   açıklanan varyans = λ₁ / (λ₁ + λ₂)" data-caption="Altı nokta, ortalamaları ve iki temel bileşen. Noktaların PC1 üzerine izdüşümü (kesikli çizgiler) verinin çoğunu korur."></div>
+<p>İki boyutta özdeğerler λ² − (s₁₁ + s₂₂)λ + (s₁₁s₂₂ − s₁₂²) = 0 denkleminden bulunur. Sınavda işinize yarayacak bir kısa yol var: köşegendeki iki sayı eşitse (a, a) ve köşegen dışı c ise özdeğerler a + c ve a − c, yönler de (1, 1) ve (1, −1) olur. PCA etiketleri kullanmaz (denetimsizdir) ve ölçeğe duyarlıdır; bu yüzden önce z-score uygulanır.</p>
+<div data-widget="pca"></div>
+<p>Kaç bileşen tutulmalı? Yaygın kural, birikimli açıklanan varyansın %90–95'e ulaştığı yerde durmaktır; sınıflandırma için kullanılıyorsa bileşen sayısı çapraz doğrulamayla da seçilebilir. Boyut azaltmanın bir nedeni de <strong>boyut lanetidir</strong>: öznitelik sayısı arttıkça uzay o kadar hızlı büyür ki veri noktaları seyrekleşir ve uzaklıklar birbirine benzer. Örneğin 10 boyutlu bir birim küpün hacminin yalnız %10'unu kaplamak için küpün her kenarının %79'unu almak gerekir.</p>
+
+<h2>Veriyi bölmek: eğitim, doğrulama, test ve çapraz doğrulama</h2><p class="h-en" lang="en">Splitting the data: training, validation, test and cross-validation</p>
+<div data-widget="fig" data-fig="split" data-caption="Veri üçe bölünür: model eğitimde öğrenir, ayarlar doğrulamada seçilir, test yalnız en sonda bir kez kullanılır."></div>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Neden üç parça?</div><p>Test kümesi “final sınavı”dır. Ayarları (k kaç olsun?) test sonuçlarına bakarak seçersek, final sorularına bakıp çalışmış oluruz: not şişer ama gerçek başarıyı göstermez. Bu yüzden ayarlar için ayrı bir “deneme sınavı” (doğrulama kümesi) kullanırız.</p><p>Veri azsa tek bir deneme sınavı şansa bağlı olur; <strong>çapraz doğrulama</strong> veriyi k parçaya bölüp her parçayı bir kez deneme sınavı yapar ve sonuçların ortalamasını alır.</p></div>
+<p>Veri genelde üç parçaya bölünür. <strong>Eğitim kümesi</strong> (%60–80) modelin parametrelerini, örneğin ağırlıklarını ya da ağacın bölmelerini öğrenmek için kullanılır. <strong>Doğrulama kümesi</strong> (%10–20) hiperparametreleri seçmek ve modelleri karşılaştırmak içindir: kNN'de k kaç olsun, ağaç ne kadar derin olsun gibi. <strong>Test kümesi</strong> (%10–20) ise yalnız en sonda, bir kez, modelin gerçek başarısını tahmin etmek için kullanılır. k'yı test sonucuna bakarak seçmek ya da beş denemenin en iyi test sonucunu raporlamak, test kümesini karar vermek için kullanmaktır; bu durumda raporlanan sayı olduğundan iyi çıkar.</p>
+<div data-widget="fig" data-fig="cv" data-formula="CV skoru = (1/k)·Σ skorᵢ  ±  standart sapma" data-caption="5 katlı çapraz doğrulama: her tur farklı bir kat doğrulama kümesidir."></div>
+<p><strong>k-katlı çapraz doğrulamada</strong> eğitim verisi k parçaya bölünür. Her turda bir parça doğrulama, kalanı eğitim olarak kullanılır; k model eğitilir ve her örnek tam bir kez doğrulamada yer alır. Sonuç, k skorun <strong>ortalaması ± standart sapması</strong> olarak raporlanır. Örneğin 1000 örnekle 5 katlı çapraz doğrulamada 5 model eğitilir; her biri 800 örnekle eğitilip 200 örnekle sınanır. Katmanlı (stratified) çapraz doğrulama her katta sınıf oranlarını korur; k = n olduğunda yönteme birini dışarıda bırakma (LOO) denir.</p>
+<p>Çapraz doğrulamayla ayar seçildikten sonra kat modelleri atılır ve son model <strong>bütün eğitim verisiyle</strong> yeniden eğitilir. Standart sapma büyükse model veriye göre kararsızdır; iki modelin ortalamaları arasındaki fark standart sapmalardan küçükse, aralarında gerçek bir fark olduğunu söylemek zordur. Zaman serisinde katlar da zamana göre oluşturulmalıdır: geçmişle eğitip sonraki dönemle doğrulamak gerekir.</p>
+
+<h2>Sınıflandırıcıyı ölçmek: karmaşıklık matrisi, precision, recall, F1</h2><p class="h-en" lang="en">Evaluating a classifier: confusion matrix, precision, recall, F1</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Dört kutu</div><p>Bir hastalık testi düşünün. Hasta birine “hasta” derse <strong>TP</strong> (doğru pozitif), sağlıklıya “sağlıklı” derse <strong>TN</strong>. Sağlıklıya “hasta” derse <strong>FP</strong> (yanlış alarm), hastaya “sağlıklı” derse <strong>FN</strong> (kaçırılan hasta). İsimlerin okunuşu: ikinci harf tahmin (Positive/Negative), birinci harf tahminin doğru (True) mu yanlış (False) mı olduğu.</p><p><strong>Precision</strong> “alarm verdiklerimin kaçı gerçekten hasta?”; <strong>recall</strong> “hastaların kaçını yakaladım?”. Bir test herkese “hasta” derse recall 1 olur ama precision düşer; çok temkinli olursa precision yükselir, recall düşer.</p></div>
+<p>Karmaşıklık matrisinde satırlar gerçek sınıfı, sütunlar tahmini gösterir (scikit-learn'ün kuralı budur; bazı kaynaklarda tersi olabilir). Bütün sınıflandırma ölçütleri bu dört sayıdan hesaplanır:</p>
+<div data-widget="fig" data-fig="cm" data-caption="Karmaşıklık matrisi: satırlar gerçek sınıf, sütunlar tahmin. Köşegen doğru, köşegen dışı yanlış tahminlerdir."></div><p><b>Elle bir örnek.</b> 10 test örneğinin gerçek sınıfları ve modelin tahminleri aşağıda. Her örneğe önce gerçek sınıfına (pozitif mi?), sonra tahmine bakarak bir etiket yazıyoruz:</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>örnek</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody>
+<tr><td>gerçek</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>tahmin</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>etiket</td><td><span class="tag TP">TP</span></td><td><span class="tag TP">TP</span></td><td><span class="tag TP">TP</span></td><td><span class="tag TP">TP</span></td><td><span class="tag FN">FN</span></td><td><span class="tag FN">FN</span></td><td><span class="tag FP">FP</span></td><td><span class="tag TN">TN</span></td><td><span class="tag TN">TN</span></td><td><span class="tag TN">TN</span></td></tr></tbody></table></div>
+<p>Saydığımızda TP = 4, FN = 2, FP = 1, TN = 3 çıkar ve matris şöyle olur (denetim: 4 + 2 = 6 gerçek pozitif, 1 + 3 = 4 gerçek negatif):</p>
+<table class="cm"><tr><th></th><th>Tahmin +</th><th>Tahmin −</th></tr><tr><th>Gerçek +</th><td class="d">TP = 4</td><td class="o">FN = 2</td></tr><tr><th>Gerçek −</th><td class="o">FP = 1</td><td class="d">TN = 3</td></tr></table>
+<p>Bu dört sayıdan bütün ölçütler hesaplanır. Aşağıdaki çizim, her ölçütün matrisin hangi hücrelerini kullandığını gösteriyor:</p><div data-widget="fig" data-fig="cmread" data-formula="precision = TP / (TP + FP)   ·   recall = TP / (TP + FN)   ·   accuracy = (TP + TN) / n" data-caption="Precision tahmin sütununa, recall gerçek satırına, accuracy köşegene bakar (yukarıdaki örneğin sayılarıyla)."></div>
+<div class="formula">Accuracy = (TP+TN)/n &nbsp;·&nbsp; Precision = TP/(TP+FP) &nbsp;·&nbsp; Recall = TP/(TP+FN) &nbsp;·&nbsp; F1 = 2PR/(P+R) = 2TP/(2TP+FP+FN)</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li><b>Accuracy</b>: doğru tahminler (TP + TN) bölü bütün örnekler.</li><li><b>Precision</b>: paydada <em>pozitif dediklerim</em> (TP + FP) var: “dediklerimin kaçı doğru?”</li><li><b>Recall</b>: paydada <em>gerçek pozitifler</em> (TP + FN) var: “gerçek pozitiflerin kaçını yakaladım?”</li><li><b>F1</b>: ikisinin harmonik ortalaması; biri küçükse F1 de küçük olur. Elle hesapta 2TP/(2TP + FP + FN) biçimi daha kolay.</li></ul></div>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Sınavda karmaşıklık matrisi sorusu: 5 adım</div><ol>
+<li>Pozitif sınıfı yazın (soru belirtir; çoğu zaman 1 ya da “Evet”).</li>
+<li>Her örneğin altına <strong>TP / FN / FP / TN</strong> yazın: önce <em>gerçek</em>e bakın (pozitifse TP ya da FN), sonra tahmine.</li>
+<li>Sayın ve 2×2 tabloyu çizin (satır = gerçek, sütun = tahmin).</li>
+<li><strong>Denetim</strong>: TP + FN = pozitif sayısı, FP + TN = negatif sayısı, toplam = n.</li>
+<li>Her ölçütü önce formülüyle yazın, sonra sayıları yerleştirin, en son sonucu verin; ara adımlar da puan getirir.</li>
+</ol><p class="small">Hatırlatıcı: <em>Precision</em> “tahmin ettiğim pozitifler” (sütun), <em>Recall</em> “gerçek pozitifler” (satır) üzerinden.</p></div>
+<div data-widget="confusion"></div>
+<p>Precision ile recall genelde ters yönde hareket eder. Modelin “pozitif” deme eşiğini yükseltirseniz daha az ama daha emin pozitif dersiniz: yanlış alarmlar azalır, precision artar; ama bazı gerçek pozitifler kaçar, recall düşer. Specificity aynı soruyu negatifler için sorar (gerçek negatiflerin kaçı doğru bırakıldı?); 1 − specificity de yanlış alarm oranıdır (FPR). F1 bir harmonik ortalamadır, bu yüzden ikisinden küçük olanı öne çıkarır: precision 1 ve recall 0.1 olan bir modelin aritmetik ortalaması 0.55 iken F1'i yalnız 0.18'dir.</p>
+<div class="callout warn"><div class="callout-title">%98 accuracy tuzağı</div><p>1000 kredi kartı işleminin 20'si sahte olsun. Her işleme “normal” diyen A modeli %98 accuracy alır, ama hiçbir sahteyi yakalamaz: recall 0, F1 0. Sahtelerin 15'ini yakalayıp 30 yanlış alarm veren B modelinin accuracy'si biraz daha düşüktür (%96.5), ama recall'u 0.75, F1'i 0.46'dır ve işe yarayan modeldir. Sınıflar dengesizse accuracy yerine precision, recall ve F1'e bakılmalı; her zaman çoğunluk sınıfını tahmin etmenin (taban çizgisinin) sonucu da raporlanmalıdır.</p></div>
+<p>Hangi ölçütün önemli olduğunu, hangi hatanın daha pahalı olduğu belirler. Kanser taramasında ya da acil triyajda bir hastayı kaçırmak (FN) çok pahalıdır, bu yüzden recall önemlidir. İş e-postasındaki bir spam filtresinde önemli bir e-postayı silmek (FP) pahalıdır, bu yüzden precision önemlidir. Müşterileri sıralayıp en üsttekileri aramak gibi sıralama problemlerinde ise eşikten bağımsız olan ROC-AUC uygundur.</p>
+
+<h2>Bütün eşikleri birden değerlendirmek: ROC eğrisi ve AUC</h2><p class="h-en" lang="en">Evaluating all thresholds at once: ROC curve and AUC</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Eşik ve sıralama</div><p>Model çoğu zaman doğrudan “evet/hayır” değil bir skor (0.9, 0.4…) verir; biz bir eşik seçeriz (≥ 0.5 ise evet). Eşiği düşürdükçe daha çok örneğe “evet” deriz: daha çok hastayı yakalarız (TPR ↑) ama daha çok yanlış alarm veririz (FPR ↑). ROC eğrisi bütün eşikleri tek resimde gösterir.</p><p>AUC tek bir sayıyla “model pozitifleri negatiflerin önüne ne kadar iyi diziyor?” sorusunu cevaplar.</p></div>
+<p>ROC eğrisini çizmek için örnekleri skora göre büyükten küçüğe sıralar ve eşiği yukarıdan aşağı kaydırırız. Her eşikte yakalanan pozitiflerin oranı (TPR, recall) ile yanlış alarm oranını (FPR) hesaplar ve (FPR, TPR) noktasını işaretleriz. Eğri sol üst köşeye ne kadar yakınsa model o kadar iyidir; köşegen çizgi rastgele tahmini gösterir.</p>
+<div data-widget="fig" data-fig="rocex" data-formula="TPR = TP / P   ·   FPR = FP / N   ·   AUC = doğru sıralı (+, −) çift sayısı / (P·N)" data-caption="8 örnekli bir modelin ROC eğrisi: sıralı sınıflar + + − + − + − −. Her + yukarı, her − sağa bir adım."></div>
+<p><strong>AUC</strong> (eğrinin altındaki alan) tek bir sayıdır ve şöyle yorumlanır: rastgele seçilmiş bir pozitif örneğe, rastgele seçilmiş bir negatif örnekten daha yüksek skor verme olasılığı. Bu yorum elle hesap için de en kolay yolu verir: her negatif örneğin önünde kaç pozitif olduğunu sayıp toplar, toplamı pozitif sayısı × negatif sayısına böleriz. AUC = 0.5 rastgele, 1 kusursuz sıralama demektir.</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>ROC sorusu: tablo ve AUC</div><ol>
+<li>P (pozitif sayısı) ve N'yi sayın.</li>
+<li>“İlk k örnek pozitif” eşiği için k = 0…n: + gördükçe TP, − gördükçe FP bir artar.</li>
+<li>TPR = TP/P, FPR = FP/N. Noktaları (FPR, TPR) olarak çizin: + yukarı, − sağa adımdır.</li>
+<li>AUC: her negatifin <em>önünde</em> kaç pozitif var, topla, P·N'ye böl. (Yamuk alanı aynı sonucu verir.)</li>
+</ol></div>
+<p>Aşağıdaki araçta eşiği kendiniz kaydırarak karmaşıklık matrisinin, ölçütlerin ve ROC noktasının birlikte nasıl değiştiğini görebilirsiniz.</p>
+<div data-widget="threshplay"></div>
+<p>Aynı hesabı sınavdaki gibi, sıralı bir diziden tablo kurarak yapan araç:</p>
+<div data-widget="roc"></div>
+<p class="small muted">İlgili bir kavram olan <strong>lift</strong>, skorlara göre sıralanmış listenin en üstündeki dilimde pozitiflerin oranının genel orana bölümüdür. Örneğin alıcıların %42'si en üstteki %10'da toplanmışsa lift 4.2'dir; yani rastgele postalamaya göre 4.2 kat daha verimlidir.</p>
+
+<h2>Sayı tahminini ölçmek: MSE, RMSE, MAE ve R²</h2><p class="h-en" lang="en">Evaluating regression: MSE, RMSE, MAE and R²</p>
+<p>Tahmin edilen şey bir sayıysa (fiyat, sıcaklık), hatayı doğrudan gerçek değer ile tahmin arasındaki farktan ölçeriz:</p>
+<div class="formula">MSE = (1/n)Σ(y − ŷ)² &nbsp;·&nbsp; RMSE = √MSE &nbsp;·&nbsp; MAE = (1/n)Σ|y − ŷ| &nbsp;·&nbsp; R² = 1 − Σ(y − ŷ)² / Σ(y − ȳ)²</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>y gerçek değer, ŷ (“y şapka”) tahmin; y − ŷ hata. Σ (“toplam”) bütün örnekler üzerinden toplar, (1/n) ortalamasını alır.</li><li><b>MSE</b>: hataların karelerinin ortalaması (büyük hatayı çok cezalandırır). <b>RMSE</b>: onun karekökü (birimi y'nin birimiyle aynı). <b>MAE</b>: hataların mutlak değerlerinin ortalaması.</li><li><b>R²</b>: 1 − (modelin hata kareleri toplamı) / (her şeye ortalamayı söyleseydik hata kareleri toplamı). 1 kusursuz, 0 ortalama kadar iyi.</li></ul></div>
+<div data-widget="regmetrics"></div>
+<div data-widget="fig" data-fig="residuals" data-formula="MSE = (1/n)·Σ (yᵢ − ŷᵢ)²   ·   RMSE = √MSE" data-caption="Her noktanın doğruya dikey uzaklığı (kırmızı) bir hatadır; MSE bu hataların karelerinin ortalamasıdır."></div>
+<p>MSE hataların karesini aldığı için tek bir büyük hatadan çok etkilenir; MAE ise aykırı değerlere karşı daha dayanıklıdır. R² modeli “her örneğe ortalamayı söylemek” ile karşılaştırır: 1 kusursuz uyum, 0 ortalama kadar iyi demektir; test verisinde negatif bile çıkabilir, bu da modelin ortalamadan kötü olduğunu gösterir.</p>
+
+<h2>Sınav tipi problemler ve adım adım çözümleri</h2><p class="h-en" lang="en">Exam-style problems with step-by-step solutions</p>
+<p>Aşağıdaki problemler sınavdaki biçimdedir. Her birini önce kâğıtta çözmeye çalış (5–10 dakika), sonra “çözümü aç”a bas: çözümde her adımın <em>neden</em> öyle yapıldığı da yazıyor. Takılırsan sayfanın ilgili bölümüne dön.</p>
+<h3>Problem 1: dört sayıdan bütün ölçütler</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(2. hafta derste)</span></div><p>Bir sınıflandırıcının test sonuçları: TN = 120, TP = 60, FN = 60, FP = 40 (toplam 280 örnek). Karmaşıklık matrisini çizin; accuracy, precision, recall, specificity, F1 ve dengeli accuracy değerlerini hesaplayın.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Önce dört sayıyı doğru kutulara yerleştiriyoruz: satırlar gerçek sınıfı, sütunlar tahmini gösterir. Gerçekte pozitif olan 60 + 60 = 120 örnek, negatif olan 40 + 120 = 160 örnek var.</p><table class="cm"><tr><th></th><th>Tahmin +</th><th>Tahmin −</th></tr><tr><th>Gerçek +</th><td class="d">TP 60</td><td class="o">FN 60</td></tr><tr><th>Gerçek −</th><td class="o">FP 40</td><td class="d">TN 120</td></tr></table><p>Accuracy, bütün doğru tahminlerin oranıdır: (60 + 120)/280 = <strong>0.643</strong>. Precision, “pozitif dediklerimizin kaçı gerçekten pozitif?” sorusunun cevabıdır: 60/(60 + 40) = <strong>0.60</strong>. Recall, “gerçek pozitiflerin kaçını yakaladık?” sorusunun cevabıdır: 60/(60 + 60) = <strong>0.50</strong>. Specificity aynı soruyu negatifler için sorar: 120/(120 + 40) = <strong>0.75</strong>.</p><p>F1, precision ile recall'u birleştirir; elle en kolay biçimi 2TP/(2TP + FP + FN) = 120/220 = <strong>0.545</strong>. Dengeli accuracy, recall ile specificity'nin ortalamasıdır: (0.50 + 0.75)/2 = <strong>0.625</strong>.</p><p>Yorum: model gerçek pozitiflerin yarısını kaçırıyor. Accuracy (0.64) bunu pek göstermiyor, recall (0.50) ise açıkça gösteriyor.</p></div></details>
+<h3>Problem 2: ROC eğrisini sıralı 10 örnekten çiz</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(2. hafta derste)</span></div><p>Bir model 10 test örneğine skor vermiş. Örnekler skora göre büyükten küçüğe sıralandığında gerçek sınıfları şöyle: + + − − + − − + − − (4 pozitif, 6 negatif). Her eşik için TP, FP, TPR ve FPR değerlerini bulun; ROC eğrisinin köşe noktalarını ve AUC'yi hesaplayın.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Eşiği en yüksekten başlatıp her adımda bir örneği daha “pozitif” sayıyoruz. Sıradaki örnek gerçekten pozitifse TP bir artar, negatifse FP bir artar. TPR = TP/4 (yakalanan pozitiflerin oranı), FPR = FP/6 (yanlış alarm oranı).</p><div class="table-wrap"><table class="simple compact center"><thead><tr><th>pozitif sayılan</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody>
+<tr><td>TP</td><td>0</td><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>FP</td><td>0</td><td>0</td><td>0</td><td>1</td><td>2</td><td>2</td><td>3</td><td>4</td><td>4</td><td>5</td><td>6</td></tr>
+<tr><td>TPR</td><td>0</td><td>.25</td><td>.5</td><td>.5</td><td>.5</td><td>.75</td><td>.75</td><td>.75</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>FPR</td><td>0</td><td>0</td><td>0</td><td>.17</td><td>.33</td><td>.33</td><td>.5</td><td>.67</td><td>.67</td><td>.83</td><td>1</td></tr></tbody></table></div><p>Eğriyi çizerken her pozitif örnek bizi yukarı, her negatif örnek sağa götürür. Yönün değiştiği köşe noktaları (FPR, TPR) olarak: (0, 0), (0, 0.5), (0.33, 0.5), (0.33, 0.75), (0.67, 0.75), (0.67, 1), (1, 1).</p><p>AUC'yi en kolay, “her negatif örneğin önünde kaç pozitif var?” diye sayarak buluruz. Altı negatifin önündeki pozitif sayıları 2, 2, 3, 3, 4, 4; toplam 18. Bunu bütün (pozitif, negatif) çiftlerinin sayısına (4 × 6 = 24) böleriz: AUC = 18/24 = <strong>0.75</strong>. Yani rastgele bir pozitif, rastgele bir negatiften %75 olasılıkla daha yüksek skor alıyor.</p><div data-widget="roc" data-seq="+ + − − + − − + − −"></div></div></details>
+<h3>Problem 3: dört noktada PCA</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H2)</span></div><p>Noktalar (0, 0), (2, 2), (1, 3) ve (3, 1). (a) Veriyi merkezleyin. (b) Kovaryans matrisini n − 1 ile hesaplayın. (c) Özdeğerleri ve PC1'in yönünü bulun. (d) PC1 varyansın ne kadarını açıklar; veriyi tek boyuta indirir miydiniz?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>PCA'da önce verinin merkezini sıfıra taşırız, sonra iki değişkenin ne kadar yayıldığını ve birlikte nasıl değiştiğini kovaryans matrisiyle özetleriz. Bu matrisin özdeğerleri her yöndeki yayılmayı, özvektörleri de yönleri verir.</p><p>(a) x₁'lerin ortalaması (0 + 2 + 1 + 3)/4 = 1.5, x₂'lerinki de 1.5. Her noktadan (1.5, 1.5) çıkarınca merkezlenmiş noktalar (−1.5, −1.5), (0.5, 0.5), (−0.5, 1.5) ve (1.5, −0.5) olur.</p><p>(b) s₁₁, x₁ farklarının kareleri toplamının 3'e bölümüdür: (2.25 + 0.25 + 0.25 + 2.25)/3 = 5/3. Aynı hesap x₂ için de 5/3 verir. s₁₂, iki farkın çarpımlarının toplamının 3'e bölümüdür: (2.25 + 0.25 − 0.75 − 0.75)/3 = 1/3. Böylece S = [[5/3, 1/3], [1/3, 5/3]].</p><p>(c) Köşegendeki iki sayı eşit olduğunda (burada a = 5/3, köşegen dışı c = 1/3) özdeğerler a + c ve a − c olur: <strong>2</strong> ve <strong>4/3</strong>. Büyük özdeğerin yönü (1, 1), yani PC1 köşegen boyuncadır. Denetim olarak özdeğerlerin toplamı köşegenlerin toplamına eşit olmalı: 2 + 4/3 = 10/3 ✓.</p><p>(d) PC1'in payı 2/(10/3) = <strong>%60</strong>. Geriye kalan %40 küçümsenemeyecek kadar büyük olduğu için bu veriyi tek boyuta indirmek çok bilgi kaybettirir (genelde %90–95 hedeflenir).</p></div></details>
+<h3>Problem 4: regresyon ölçütleri</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H2)</span></div><p>Gerçek değerler y = (2, 4, 6, 8), tahminler ŷ = (3, 4, 5, 9). MSE, RMSE, MAE ve R² nedir? Tek bir büyük hataya hangisi daha duyarlıdır?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Önce her örnekteki hatayı (y − ŷ) yazıyoruz: −1, 0, 1, −1. Bütün ölçütler bu hatalardan hesaplanır.</p><p>MSE, hataların karelerinin ortalamasıdır: (1 + 0 + 1 + 1)/4 = <strong>0.75</strong>. RMSE bunun kareköküdür: √0.75 ≈ <strong>0.87</strong>. MAE, hataların mutlak değerlerinin ortalamasıdır: (1 + 0 + 1 + 1)/4 = <strong>0.75</strong>.</p><p>R² için modelin hatasını, “her şeye ortalamayı söylemek” ile karşılaştırırız. y'nin ortalaması 5; ortalamaya göre kareler toplamı 9 + 1 + 1 + 9 = 20, modelin hata kareleri toplamı 3. R² = 1 − 3/20 = <strong>0.85</strong>: model, ortalamaya göre hatanın %85'ini açıklıyor.</p><p>MSE hataların karesini aldığı için tek bir büyük hatadan çok etkilenir; MAE hata büyüdükçe yalnız doğrusal olarak artar.</p></div></details>
+<h3>Problem 5: metriği seç</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H2)</span></div><p>Aşağıdaki durumlarda recall, precision ve ROC-AUC'den hangisine bakardınız? (a) Acil serviste hastayı hemen doktora gönderme kararı, (b) iş e-postasında spam filtresi, (c) bütün müşterileri satın alma olasılığına göre sıralayıp en üstteki %10'u aramak.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Metrik seçerken önce “hangi hata daha pahalı?” sorusunu cevaplarız; doğru metrik oradan çıkar.</p><p>(a) Acil bir hastayı kaçırmak (FN) çok pahalıdır, gereksiz yere doktora göndermek (FP) ise ucuzdur. Bu yüzden kaçırılanları cezalandıran <strong>recall</strong> önemlidir.</p><p>(b) Gerçek bir iş e-postasını spam diye silmek (FP) pahalıdır, birkaç spamin gelen kutusuna düşmesi kabul edilebilir. Bu yüzden yanlış alarmları cezalandıran <strong>precision</strong> önemlidir.</p><p>(c) Burada tek bir eşik değil, bir sıralama kararı veriyoruz. Modelin pozitifleri negatiflerin önüne ne kadar iyi dizdiğini ölçen <strong>ROC-AUC</strong> (ya da en üstteki %10'daki precision) uygundur.</p></div></details>
+<h2>Sınavda sık yapılan hatalar</h2><p class="h-en" lang="en">Common mistakes in the exam</p>
+<ul class="mistakes">
+<li>FP ile FN'yi karıştırmak: FN = <em>gerçekte pozitif</em> ama negatif denmiş (kaçırılan).</li>
+<li>Precision'ı satırdan (TP/(TP+FN)) hesaplamak: o recall'dır.</li>
+<li>z-score'da σ'yı n − 1'e bölmek (ders n'ye böler); PCA kovaryansında ise n − 1 kullanılır.</li>
+<li>Test değerini ölçeklerken test verisinin min/max/μ'sünü kullanmak (sızıntı).</li>
+<li>AUC'yi accuracy ile karıştırmak; AUC eşikten bağımsızdır.</li>
+<li>Dengesiz veride yalnız accuracy raporlamak; çoğunluk sınıfı taban çizgisini unutmak.</li>
+<li>CV'den sonra kat modellerinden birini seçmek: son model <em>bütün</em> eğitim verisiyle yeniden eğitilir.</li>
+</ul>
+
+<h2>Ayarlar değişince ne olur? (hiperparametre tablosu)</h2><p class="h-en" lang="en">What happens when a setting changes? (hyperparameter table)</p>
+<p><b>Bu tablo nasıl okunur?</b> Her satır bir ayarın (hiperparametrenin) değeri <em>artırıldığında</em> ne olduğunu söyler. <b>Yanlılık</b> “model çok mu basit, sistematik hata yapıyor mu?”, <b>varyans</b> “model veriye göre çok mu oynuyor?”, <b>aşırı uyum riski</b> “ezberleme tehlikesi”. Kural: ayar modeli daha esnek yapıyorsa yanlılık ↓, varyans ↑, risk ↑; daha katı yapıyorsa tersi. Sınavda “X artarsa ne olur, neden?” diye tam bu biçimde sorulur. <span class="down">Yeşil</span> = azalır, <span class="up">kırmızı</span> = artar.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Arttıkça</th><th>Yanlılık</th><th>Varyans</th><th>Aşırı uyum</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>kNN: k</td><td class="up">artar</td><td class="down">azalır</td><td class="down">azalır</td><td>k = 1 ezber, k = n çoğunluk sınıfı</td></tr>
+<tr><td>PCA bileşen sayısı</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>çok az = bilgi kaybı; %90–95 kuralı ya da CV</td></tr>
+<tr><td>Öznitelik sayısı</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>ilgisiz öznitelikler kNN'i bozar</td></tr>
+<tr><td>Eğitim örneği n</td><td>değişmez</td><td class="down">azalır</td><td class="down">azalır</td><td>veri varyansı düşürür, yanlılığı değil</td></tr>
+<tr><td>CV kat sayısı k</td><td colspan="2">puan <em>kestiriminin</em> yanlılığı azalır, varyansı artar</td><td>—</td><td>modelin değil, kestirimin özelliği; k = 5–10</td></tr>
+</tbody></table></div>
+
+<h2>Kendini sına: kısa sorular</h2><p class="h-en" lang="en">Self-check: short questions</p>
+<div class="quiz" data-answer="2"><p>x = (1, 2, 2, 4, 5, 10) eğitim verisi. Test değeri 7'nin z-skoru nedir? (σ: n'ye bölünen)</p><ol>
+<li data-why="Bu min-max değeri: (7 − 1)/9.">0.67</li>
+<li data-why="">1.0</li>
+<li data-why="μ'yü test değeriyle birlikte yeniden hesaplamak sızıntıdır.">μ ve σ, 7 eklenerek yeniden hesaplanır</li>
+<li data-why="σ = √(54/6) = 3, n − 1 değil.">0.93</li></ol>
+<div class="explain">μ = 24/6 = 4, sapmaların kareleri 9, 4, 4, 0, 1, 36 olup toplamları 54'tür; σ² = 54/6 = 9, σ = 3. z = (7 − 4)/3 = 1.0.</div></div>
+
+<div class="quiz" data-answer="4"><p>Hangisi veri sızıntısı <em>değildir</em>?</p><ol>
+<li data-why="Ölçekleyici test satırlarını görmüş olur.">Bütün veride <code>scaler.fit</code>, sonra bölmek</li>
+<li data-why="Test satırları doldurma ortalamasına katkı yapar.">Eksik değerleri bütün verinin ortalamasıyla doldurup sonra bölmek</li>
+<li data-why="Test kümesi bir karar için kullanıldı; raporlanan sayı iyimser.">k'yı test başarımına göre seçip o başarımı raporlamak</li>
+<li data-why="">Önce bölmek, <code>scaler.fit(X_train)</code>, sonra <code>scaler.transform(X_test)</code></li></ol><div class="explain">Sızıntı, test verisinden gelen bir bilginin eğitime karışmasıdır. Dördüncü şıkta ölçekleyicinin en küçük, en büyük ya da ortalama değerleri yalnızca eğitim kümesinden öğrenilir ve test kümesine aynen uygulanır. Test verisi hiçbir hesaba katılmadığı için sızıntı yoktur. Diğer üç şıkta ise test verisi ya ön işlemeye ya da model seçimine karışıyor.</div></div>
+
+<div class="quiz" data-answer="1"><p>TP = 8, FN = 2, FP = 20, TN = 470. F1 kaçtır?</p><ol>
+<li data-why="">16/38 ≈ 0.42</li>
+<li data-why="Bu recall: 8/10.">0.80</li>
+<li data-why="Bu accuracy: 478/500.">0.956</li>
+<li data-why="Bu precision: 8/28.">0.29</li></ol>
+<div class="explain">F1 = 2TP/(2TP + FP + FN) = 16/(16 + 20 + 2) = 16/38 ≈ 0.42.</div></div>
+
+<div class="quiz" data-answer="3"><p>Skora göre sıralı sınıflar: + + − + − −. AUC?</p><ol>
+<li data-why="Bu, ilk üçün doğruluğu gibi bir şey; AUC çift sayımıdır.">0.67</li>
+<li data-why="Yamuk ya da çift sayma 0.89 verir.">0.75</li>
+<li data-why="">8/9 ≈ 0.89</li>
+<li data-why="Bir (pozitif, negatif) çifti ters sıralı: 3. sıradaki negatif 4. sıradaki pozitifin önünde.">1.0</li></ol>
+<div class="explain">3 pozitif × 3 negatif = 9 çift. 1. negatifin (3. sıra) önünde 2, diğer iki negatifin önünde 3'er pozitif: toplam 2 + 3 + 3 = 8 çift doğru sıralıdır, dolayısıyla AUC = 8/9.</div></div>
+
+<div class="quiz" data-answer="2"><p>5 katlı CV: A modeli F1 = 0.81 ± 0.09, B modeli 0.79 ± 0.01. En makul yorum?</p><ol>
+<li data-why="Fark A'nın std'sinden küçük; A kararsız.">A açıkça daha iyi, A seçilir</li>
+<li data-why="">Ortalamalar arasındaki fark A'nın std'sinden küçük; kararlılık önemliyse B daha güvenli</li>
+<li data-why="Std, katlar arası dalgalanmayı ölçer; görmezden gelinmez.">Std önemsizdir, yalnız ortalamaya bakılır</li>
+<li data-why="Test kümesi model seçmek için kullanılmaz.">Kararı test kümesinde ikisini deneyip verin</li></ol><div class="explain">A'nın ortalaması yalnızca 0.02 daha yüksek, ama katlar arasındaki dalgalanması (0.09) bu farktan çok daha büyük. Yani farkın şanstan gelmiş olması çok olası. B ise her katta neredeyse aynı sonucu veriyor. Bu yüzden A'nın açıkça daha iyi olduğu söylenemez; tutarlılık isteniyorsa B daha güvenli bir seçimdir. Test kümesi ise model seçiminde kullanılmaz.</div></div>
+
+<div class="quiz" data-answer="3"><p>4 noktada PCA: kovaryans S = [[5/3, 4/3], [4/3, 5/3]]. PC1'in açıkladığı varyans oranı?</p><ol>
+<li data-why="Bu λ₂/iz: (1/3)/(10/3).">%10</li>
+<li data-why="Özdeğerler a ± c = 3 ve 1/3.">%60</li>
+<li data-why="">%90</li>
+<li data-why="İz 10/3, λ₁ = 3.">%100</li></ol>
+<div class="explain">Köşegenler eşit (a = 5/3), c = 4/3 olduğundan özdeğerler λ = 3 ve 1/3 çıkar. Oran 3/(10/3) = 0.90; PC1 yönü (1, 1)/√2.</div></div>
+
+</div></main>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kNN ve model seçimi · Yapay Öğrenme</title>
+<meta name="description" content="Kayıp ve risk, kNN, yanlılık-varyans, düzenlileştirme, veri sızıntısı.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w3-knn">
+<main><div class="content">
+
+<!-- gaps -->
+<!-- clarified -->
+<h1>Gözetimli öğrenme, kNN ve model seçimi</h1>
+<p class="lead">Veriden fonksiyona: neyi, hangi ölçüte göre, hangi varsayım altında öğreniyoruz? Kayıp ve risk, i.i.d. varsayımı, taban çizgisi, k en yakın komşu, yanlılık-varyans ayrışımı, düzenlileştirme ve veri sızıntısı. Ara sınavda kNN elle hesap (kare uzaklıklarla sıralama) ve “k artarsa?” sorusu kesin gibi.</p>
+<!-- enriched -->
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Sınavda bu haftadan ne çıkar?</div>
+<p class="small"><b>Bu tablo nasıl kullanılır?</b> Sayfayı okumadan önce göz gezdir: neye odaklanacağını söyler. Terimleri henüz bilmiyorsan sorun değil; sayfanın sonunda geri dön ve her satırı kendin yapabiliyor musun diye kontrol et.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Soru tipi</th><th>Nasıl sorulur?</th><th>Puanı getiren</th></tr></thead><tbody>
+<tr><td>kNN elle</td><td>6–8 nokta ve bir sorgu; k = 1, 3, 5 kararları; bazen Manhattan ya da z-score sonrası</td><td>d² tablosu + sıralama + beraberliği fark etmek</td></tr>
+<tr><td>LOO ile k seçimi</td><td>küçük veri; her noktayı dışarıda bırakıp k = 1 ve 3 için tahmin</td><td>her satırın komşularını yazmak; doğruluk oranını hesaplamak</td></tr>
+<tr><td>Rejim tanısı</td><td>eğitim/doğrulama hataları verilir: yetersiz, aşırı, makul?</td><td>rejim + ne değiştirilir</td></tr>
+<tr><td>Kavram (4 p)</td><td>k artarsa yanlılık/varyans; k = 1 ve k = n; sızıntı örneği; i.i.d.; 0-1 kaybı</td><td>tek cümlelik gerekçe</td></tr>
+</tbody></table></div></div>
+<!-- taught -->
+<div class="words"><div class="words-title">Bu sayfada öğreneceğin kelimeler (tıkla: sözlük)</div><a href="sozluk.html#t-kayip-fonksiyonu">Kayıp</a> · <a href="sozluk.html#t-knn">kNN</a> · <a href="sozluk.html#t-boyut-laneti">Boyut laneti</a> · <a href="sozluk.html#t-yanlilik-model">Yanlılık</a> · <a href="sozluk.html#t-varyans-model">Varyans</a> · <a href="sozluk.html#t-yanlilik-varyans-ayrisimi">Yanlılık-varyans ayrışımı</a> · <a href="sozluk.html#t-duzenlilestirme">Düzenlileştirme</a> · <a href="sozluk.html#t-veri-sizintisi">Veri sızıntısı</a> · <a href="sozluk.html#t-i-i-d">i.i.d.</a> · <a href="sozluk.html#t-cogunluk-sinifi-taban-cizgisi">Çoğunluk sınıfı</a></div>
+
+
+<h2>Gözetimli öğrenmede neyi küçültürüz? Kayıp, risk ve i.i.d. varsayımı</h2><p class="h-en" lang="en">What do we minimise in supervised learning? Loss, risk and the i.i.d. assumption</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Neyi küçültmeye çalışıyoruz?</div><p>Her tahminin bir “bedeli” vardır: yanlış sınıflamanın bedeli 1, doğrunun 0 (0-1 kaybı) ya da fiyat tahmininde hatanın karesi. Asıl istediğimiz, <em>gelecekteki bütün</em> örneklerde ortalama bedelin (gerçek risk) küçük olması. Ama geleceği bilmiyoruz; elimizde yalnız eğitim verisi var. Bu yüzden eğitim verisindeki ortalama bedeli (ampirik risk) küçültüp bunun geleceğe taşınmasını umarız.</p><p>Bu umut ancak eğitim ve test verisi aynı kaynaktan geliyorsa (i.i.d.) ve model veriyi ezberleyecek kadar serbest değilse tutar.</p></div>
+<p>Bu çerçeveyi dört kavramla anlatabiliriz. <strong>Veri</strong>, bilinmeyen bir dağılımdan çekilmiş (girdi, etiket) çiftleridir. <strong>Hipotez uzayı</strong>, modelin ifade edebildiği fonksiyonların kümesidir (doğrular, ağaçlar…). <strong>Kayıp</strong>, tek bir tahminin ne kadar kötü olduğunu ölçen sayıdır. <strong>Risk</strong> ise bütün olası örnekler üzerindeki ortalama kayıptır; gerçek dağılımı bilmediğimiz için hesaplayamayız. Elimizdeki eğitim verisindeki ortalama kayba <strong>ampirik risk</strong> (eğitim hatası) denir ve öğrenme çoğu zaman bunu küçültmek (ERM) demektir. Gerçek risk ile ampirik risk arasındaki farka genelleme açığı denir. Hipotez uzayı çok zenginse eğitim hatası sıfıra inerken gerçek hata büyük kalabilir: bu ezberdir.</p>
+<p>Farklı problemlerde farklı kayıplar kullanılır:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Kayıp</th><th>Formül</th><th>Kim kullanır?</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>0-1</td><td>yanlışsa 1, doğruysa 0</td><td>“hata oranı”</td><td>basamak biçiminde olduğu için türevi hemen her yerde 0; gradyanla doğrudan küçültülemez</td></tr>
+<tr><td>Kare</td><td>(y − ŷ)²</td><td>doğrusal regresyon</td><td>aykırı değerlere duyarlı</td></tr>
+<tr><td>Mutlak</td><td>|y − ŷ|</td><td>gürbüz regresyon</td><td>MAE'nin temeli</td></tr>
+<tr><td>Log-loss</td><td>−[y log p + (1−y) log(1−p)]</td><td>lojistik regresyon, sinir ağları</td><td>olasılık tahminlerini cezalandırır</td></tr>
+<tr><td>Menteşe</td><td>max(0, 1 − y·f(x))</td><td>SVM</td><td>marj tabanlı</td></tr>
+</tbody></table></div>
+<p>Bütün bu yaklaşımın dayandığı varsayım, eğitim ve test örneklerinin aynı dağılımdan, birbirinden bağımsız gelmesidir (<strong>i.i.d.</strong>). Bu varsayım bozulursa skorlar yanıltıcı olur: 2019 verisiyle eğitilen bir talep modelinin 2020'de kullanılması, internet fotoğraflarıyla eğitilen bir modelin klinik kamerasında çalıştırılması ya da aynı hastanın görüntülerinin hem eğitimde hem testte bulunması buna örnektir. Bu yüzden test kümesi gerçek kullanımı taklit edecek şekilde (gerekirse zamana ya da gruba göre) ayrılmalıdır.</p>
+<div class="callout tip"><div class="callout-title">Önce taban çizgisi</div><p>Bir model kurmadan önce “hiç öğrenmeden ne kadar iyi olurduk?” sorusunu cevaplayın. 15 kredi başvurusunun 9'u onaylanmışsa, herkese “onay” demek %60 doğruluk verir. Bir modelin doğruluğu %58 ise model hiçbir şey öğrenmemiştir (ya da bir yerde hata vardır).</p></div>
+
+<h2>En yakın komşulara bakarak tahmin: kNN</h2><p class="h-en" lang="en">Predicting from the nearest neighbours: kNN</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Komşuna bak</div><p>Yeni taşındığınız mahallede bir evin fiyatını tahmin etmek için ne yaparsınız? En yakındaki benzer evlerin fiyatlarına bakarsınız. kNN de böyledir: yeni bir örneğin sınıfını, ona en çok benzeyen (en yakın) k eğitim örneğinin çoğunluğuna göre verir. Eğitimde hiçbir şey öğrenmez; bütün iş tahmin anındadır.</p><p>Tek bir komşuya bakmak (k = 1) riskli: o komşu yanlış etiketliyse yanılırsınız. Çok komşuya bakmak (k büyük) da yerel farkları siler. k bu dengenin düğmesidir.</p></div>
+<p>kNN dört adımda çalışır. Eğitimde hiçbir şey öğrenmez, yalnız veriyi saklar (bu yüzden “tembel öğrenme” denir). Yeni bir örnek geldiğinde ona her eğitim örneğinin uzaklığını hesaplar, en yakın k örneği seçer ve sınıflandırmada bu k örneğin çoğunluk sınıfını, regresyonda değerlerinin ortalamasını verir. İki sınıflı problemlerde k genelde tek seçilir ki oylar eşit çıkmasın.</p>
+<p>Uzaklığı ölçmenin birden çok yolu vardır. En yaygını <strong>Öklid</strong> uzaklığıdır: farkların karelerinin toplamının karekökü. <strong>Manhattan</strong> uzaklığı farkların mutlak değerlerini toplar (şehir bloklarında yürümek gibi) ve aykırı değerlere daha dayanıklıdır. Metin gibi verilerde vektörlerin büyüklüğü değil yönü önemli olduğu için <strong>kosinüs</strong> benzerliği, kategorik verilerde farklı olan öznitelikleri sayan <strong>Hamming</strong> uzaklığı kullanılır.</p>
+<div data-widget="fig" data-fig="knnidea" data-formula="d(x, z) = √( Σⱼ (xⱼ − zⱼ)² )" data-caption="Sorgu q için k = 1 en yakın tek komşuya, k = 3 dairenin içindeki üç komşunun çoğunluğuna bakar: karar değişebilir."></div>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>kNN sorusu: 4 adım</div><ol>
+<li>Öznitelikler farklı ölçekteyse ve μ, σ verilmişse <strong>önce z-score</strong> (sorgu dahil, eğitimin μ, σ'sıyla).</li>
+<li>Her nokta için d² = Σ(xⱼ − qⱼ)² (Öklid) ya da L1 = Σ|xⱼ − qⱼ| tablosu.</li>
+<li>Küçükten büyüğe sırala; k. sırada eşitlik varsa yaz ve kuralını belirt.</li>
+<li>İlk k komşunun etiketlerini sayın; çoğunlukta olan etiket kararı verir. Her k değeri için ayrı bir satır yazın.</li>
+</ol><p class="small">Karekök almayın: Öklid'de d² ile sıralama aynıdır.</p></div>
+<p><b>Elle bir örnek.</b> Sekiz eğitim noktası ve bir sorgu q = (4, 3) olsun. Her noktanın q'ya kare uzaklığını hesaplayıp sıralıyoruz:</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>sıra</th><th>nokta</th><th>d² = (x₁ − 4)² + (x₂ − 3)²</th><th>sınıf</th></tr></thead><tbody>
+<tr class="hl"><td>1</td><td>E (4, 4)</td><td>0 + 1 = 1</td><td>−</td></tr><tr class="hl"><td>2</td><td>D (3, 2)</td><td>1 + 1 = 2</td><td>+</td></tr><tr class="hl"><td>3</td><td>C (2, 3)</td><td>4 + 0 = 4</td><td>+</td></tr>
+<tr><td>4</td><td>F (6, 4)</td><td>4 + 1 = 5</td><td>−</td></tr><tr><td>5</td><td>B (2, 1)</td><td>4 + 4 = 8</td><td>+</td></tr><tr><td>6</td><td>A (1, 2)</td><td>9 + 1 = 10</td><td>+</td></tr><tr><td>7</td><td>G (7, 1)</td><td>9 + 4 = 13</td><td>−</td></tr><tr><td>8</td><td>H (7, 6)</td><td>9 + 9 = 18</td><td>−</td></tr></tbody></table></div>
+<p>k = 1'de yalnız en yakın nokta E sayılır ve karar −'dir. k = 3'te E, D ve C sayılır: iki artı, bir eksi, karar +'dır. k = 5'te ilk beş noktada üç artı, iki eksi var, karar yine +'dır. Aynı sorgu için k'ya göre kararın değişebildiğine dikkat edin.</p>
+<p>Aşağıdaki araçta sorguyu sürükleyip k'yı değiştirerek kararın nasıl oluştuğunu izleyebilirsiniz. Varsayılan veride q = (4, 3) için k = 1'de en yakın tek komşu E (−) olduğu için karar −'dir; k = 3'te E, D ve C'ye bakılır ve iki artıya karşı bir eksiyle karar +'ya döner.</p>
+<div data-widget="knn"></div>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Hemen dene</div><p>Komşular (d² ile) sıralı: A(+), B(−), C(−), D(+), E(+). k = 1, 3, 5 kararları?</p><details><summary>Cevabı göster</summary><p>k = 1 iken tek komşu A olduğundan karar <strong>+</strong> olur. k = 3 iken komşular A, B, C'dir; içlerinde 1 artı ve 2 eksi bulunduğu için karar <strong>−</strong> olur. k = 5 iken 3 artı ve 2 eksi vardır, karar yine <strong>+</strong> olur. k değiştikçe karar değişebilir: k'yı doğrulamayla seçeriz.</p></details></div>
+<h3>Ölçekleme, kimin “en yakın” olduğunu değiştirir</h3>
+<p>kNN uzaklığa dayandığı için ölçeğe çok duyarlıdır. Yaş onlarla, gelir on binlerle ölçülüyorsa, ham uzaklıkta gelirdeki küçük bir fark yaştaki büyük bir farkı yutar ve en yakın komşu yanlış seçilir. z-score ile ölçekledikten sonra iki öznitelik eşit söz sahibi olur ve karar değişebilir. Sınavda ortalama ve standart sapma verilir; z değerlerini iki ondalıkla hesaplayıp kare uzaklığa göre sıralamak yeter.</p>
+<h3>Kaç komşuya bakmalı? k'yı seçmek</h3>
+<p>k = 1'de eğitim doğruluğu her zaman %100'dür, çünkü her eğitim noktası kendi en yakın komşusudur; bu yüzden eğitim doğruluğu k seçmek için kullanılamaz. Öbür uçta k = n'de model her sorguya çoğunluk sınıfını söyler. Doğru k, ayrı bir doğrulama kümesiyle ya da veri azsa birini dışarıda bırakma (LOO) veya k-katlı çapraz doğrulamayla seçilir; başlangıç için k ≈ √n iyi bir tahmindir.</p>
+<div data-widget="loo"></div>
+<p><strong>Boyut laneti</strong> kNN'i özellikle etkiler: öznitelik sayısı arttıkça rastgele noktalar arasındaki uzaklıklar birbirine yaklaşır, en yakın komşu ile en uzak komşu arasındaki fark kaybolur. İlgisiz özniteliklerle dolu yüksek boyutlu veride kNN çöker; çare öznitelik seçimi, PCA ya da başka bir model ailesidir.</p>
+
+<h2>Basit mi, karmaşık mı? Ockham'ın usturası ve model seçimi</h2><p class="h-en" lang="en">Simple or complex? Occam's razor and model selection</p>
+<p><strong>Ockham'ın usturası</strong>, veriyi eşit derecede iyi açıklayan iki açıklamadan basit olanının tercih edilmesi gerektiğini söyler. Aynı eğitim hatasına sahip bir düz çizgi ile üç noktanın etrafından dolanan kıvrımlı bir sınır düşünün: eğitim verisi hangisinin doğru olduğunu söyleyemez, ama basit olanın yeni veride daha iyi olma olasılığı yüksektir. Kıvrımlı sınır düşük yanlılıklı ama yüksek varyanslıdır (biraz farklı bir veri kümesinde bambaşka olurdu); düz çizgi biraz yanlılığa karşılık düşük varyans sunar.</p>
+<p>Öte yandan problem gerçekten karmaşık olabilir: doğrusal bir model XOR'u çözemez, görüntü tanıma milyonlarca parametre ister. Doğru model, karmaşıklığı problemin karmaşıklığına ve eldeki veri miktarına uyan modeldir. Her model ailesinin bu karmaşıklığı ayarlayan bir düğmesi vardır:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Model</th><th>Karmaşıklık düğmesi</th><th>Basit uç</th><th>Karmaşık uç</th></tr></thead>
+<tbody>
+<tr><td>kNN</td><td>k</td><td>büyük k</td><td>k = 1</td></tr>
+<tr><td>Polinom regresyon</td><td>derece</td><td>1 (doğru)</td><td>n − 1 ve üstü (her noktadan geçer)</td></tr>
+<tr><td>Karar ağacı</td><td>derinlik, yaprak sayısı</td><td>tek bölme (kütük)</td><td>bütün yapraklar saf</td></tr>
+<tr><td>Doğrusal / lojistik</td><td>düzenlileştirme λ</td><td>büyük λ</td><td>λ = 0</td></tr>
+<tr><td>Sinir ağı</td><td>katman, nöron, epoch</td><td>küçük ağ</td><td>derin ağ, uzun eğitim</td></tr>
+</tbody></table></div>
+
+<h2>Hatanın iki kaynağı: yanlılık ve varyans (aşırı ve yetersiz uyum)</h2><p class="h-en" lang="en">Two sources of error: bias and variance (overfitting and underfitting)</p>
+<div data-widget="fig" data-fig="dartboard" data-caption="Hedefin ortası doğru cevap. Yanlılık (Bias): atışların ortalaması merkezden ne kadar uzak. Varyans (Var): atışlar ne kadar dağınık."></div>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Hedef tahtası</div><p>Aynı modeli farklı eğitim kümeleriyle defalarca eğittiğimizi düşünün; her eğitim tahtaya bir atış. <strong>Yanlılık</strong> (Bias) atışların ortalamasının merkezden uzaklığıdır: model sistematik olarak yanılıyor (çok basit model, örneğin eğriye doğru uydurmak). <strong>Varyans</strong> (Var) atışların dağınıklığıdır: model veriye göre çok oynuyor (çok esnek model). İkisini birden küçük tutmak isteriz ama genelde biri azalırken öteki artar.</p></div>
+<div data-widget="fig" data-fig="fitpanels" data-caption="Yetersiz uyumda model deseni kaçırır (yüksek yanlılık); aşırı uyumda gürültüyü de ezberler (yüksek varyans)."></div><div data-widget="fig" data-fig="bvcurve" data-formula="Beklenen test hatası = yanlılık² + varyans + gürültü   ·   E[(y − ĥ(x))²] = Bias[ĥ(x)]² + Var[ĥ(x)] + σ²" data-caption="Karmaşıklık arttıkça yanlılık düşer, varyans artar; toplam hata önce düşer sonra yükselir."></div>
+<p>Bu fikrin matematiksel ifadesi, beklenen test hatasının üç parçaya ayrılmasıdır:</p>
+<div class="formula">E[(y − ĥ(x))²] = (E[ĥ(x)] − f(x))² + E[(ĥ(x) − E[ĥ(x)])²] + σ² &nbsp;=&nbsp; Bias[ĥ(x)]² + Var[ĥ(x)] + σ² &nbsp;=&nbsp; yanlılık² + varyans + gürültü</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>Sol taraf: beklenen (ortalama) test hatası. E[…] “farklı eğitim kümeleriyle defalarca eğitseydik ortalaması” demek; ĥ öğrenilen model, f gerçek fonksiyon.</li><li><b>Yanlılık</b> (Bias[ĥ(x)] = E[ĥ(x)] − f(x)): modellerin ortalaması gerçek f'ten ne kadar uzak? Formülde karesi alınır. <b>Varyans</b> (Var[ĥ(x)] = E[(ĥ(x) − E[ĥ(x)])²]): modeller kendi ortalamalarının etrafında ne kadar dağınık? <b>σ²</b>: etiketlerdeki rastgele gürültü; hiçbir model azaltamaz.</li><li>Sınavda türetme istenmez; üç terimin adını ve anlamını bilmek yeter.</li></ul></div>
+<p>Pratikte hangi durumda olduğumuzu eğitim ve doğrulama hatalarına bakarak anlarız:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Eğitim hatası</th><th>Doğrulama hatası</th><th>Tanı</th><th>Ne yapmalı?</th></tr></thead>
+<tbody>
+<tr><td>yüksek (0.30)</td><td>yüksek ve yakın (0.31)</td><td><strong>yetersiz uyum</strong>: yanlılık baskın</td><td>modeli esnekleştir (k küçült, derece artır, λ azalt), daha iyi öznitelik ekle; daha çok veri işe yaramaz</td></tr>
+<tr><td>düşük (0.05)</td><td>yüksek (0.28)</td><td><strong>aşırı uyum</strong>: varyans baskın</td><td>modeli sadeleştir (k büyüt, λ artır, buda), daha çok veri topla</td></tr>
+<tr><td>düşük (0.12)</td><td>düşük ve yakın (0.14)</td><td>makul</td><td>—</td></tr>
+</tbody></table></div>
+<p>İki grafik bu tanıyı kolaylaştırır. <strong>Doğrulama eğrisinde</strong> yatay eksende bir hiperparametre (örneğin k) vardır; doğrulama hatasının en düşük olduğu nokta seçilir, eğitim ile doğrulama arasındaki açık aşırı uyumu gösterir. <strong>Öğrenme eğrisinde</strong> yatay eksende eğitim verisinin miktarı vardır; iki eğri henüz birleşmediyse daha çok veri işe yarar (varyans sorunu), erken birleşip yüksekte kalıyorsa gereken şey daha çok veri değil, daha esnek bir modeldir (yanlılık sorunu).</p>
+
+<h2>Modeli sade tutmak: düzenlileştirme</h2><p class="h-en" lang="en">Keeping the model simple: regularization</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Basitliği ödüllendirmek</div><p>Bir modele “veriye uy ama gereksiz karmaşık olma” demenin matematiksel yolu, kayba bir ceza terimi eklemektir. Ceza büyük ağırlıklara (ridge, lasso), çok yaprağa (ağaç budaması) ya da çok uzun eğitime (erken durdurma) verilebilir. λ cezanın gücüdür: 0 ise ceza yok, çok büyükse model hiçbir şey öğrenmez.</p></div>
+<p>Genel biçimi şudur:</p>
+<div class="formula">min<sub>h</sub> R̂(h) + λ·Ω(h)</div>
+<div class="read-formula"><b>Nasıl okunur?</b><ul><li>R̂(h): eğitim hatası (veriye uyum). Ω(h): modelin karmaşıklığı (ceza). λ: cezanın ağırlığı.</li><li>“Eğitim hatası + λ × karmaşıklık”ı en küçük yapan modeli seç: λ = 0 ise yalnız uyuma bakılır (ezber riski), λ çok büyükse yalnız basitliğe (hiçbir şey öğrenmez).</li></ul></div>
+<p>Bu fikir her model ailesinde farklı bir kılıkta karşımıza çıkar: doğrusal modellerde ağırlıkların kareler toplamı (ridge) ya da mutlak değerler toplamı (lasso), karar ağaçlarında yaprak sayısı (budama), sinir ağlarında ağırlık sönümü, dropout ve erken durdurma. kNN'de k'yı büyütmek de bir tür düzenlileştirmedir. λ bir hiperparametredir: logaritmik bir ızgarada (0.001, 0.01, 0.1, 1…) çapraz doğrulamayla seçilir ve seçilen değerle model bütün eğitim verisinde yeniden eğitilir.</p>
+
+<h2>Modelin kopya çekmesi: veri sızıntısı</h2><p class="h-en" lang="en">When the model cheats: data leakage</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Kopya çekmek</div><p>Sızıntı, modelin eğitim sırasında gerçekte göremeyeceği bir bilgiyi görmesidir: sınavdan önce cevap anahtarının bir kısmını görmek gibi. Sonuç şaşırtıcı derecede iyi bir skor ama gerçek kullanımda hayal kırıklığıdır.</p></div>
+<p>Sızıntı dört biçimde ortaya çıkar:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Tür</th><th>Örnek</th><th>Çözüm</th></tr></thead>
+<tbody>
+<tr><td>Ön işleme sızıntısı</td><td>ölçekleme, PCA, öznitelik seçimi ya da eksik değer doldurmayı bütün veride yapıp sonra bölmek</td><td>bu adımları bir Pipeline içinde yalnız eğitim kısmına uydurmak</td></tr>
+<tr><td>Hedef sızıntısı</td><td>etiketi dolaylı olarak içeren bir öznitelik: müşteri kaybını “hesap kapanış tarihi” ile tahmin etmek</td><td>yalnız tahmin anında gerçekten bilinen öznitelikleri kullanmak</td></tr>
+<tr><td>Bölme sızıntısı</td><td>aynı hastanın görüntülerinin hem eğitimde hem testte olması; zaman serisinde gelecekle eğitmek; yinelenen satırlar</td><td>gruba (GroupKFold) ya da zamana göre bölmek, yinelenenleri temizlemek</td></tr>
+<tr><td>Test kümesine aşırı uyum</td><td>ayar yaparken aynı test kümesine tekrar tekrar bakmak</td><td>ayarı doğrulama ya da çapraz doğrulamayla yapıp teste bir kez bakmak</td></tr>
+</tbody></table></div>
+<p>Sızıntının belirtisi “gerçek olamayacak kadar iyi” bir skor ve tek başına baskın görünen şüpheli bir özniteliktir. Güvenilir bir protokol şöyledir: test kümesini en başta ayırıp kilitleyin; ön işlemeyi ve modeli bir Pipeline içinde birleştirin; hiperparametreleri çapraz doğrulamayla seçin (ortalama ± standart sapma); seçilen ayarla bütün eğitim verisinde yeniden eğitin; test sonucunu yalnız bir kez raporlayın. Rapor da bu biçimde yazılır: “5 katlı CV F1 = 0.84 ± 0.03; test F1 = 0.82.”</p>
+<div class="callout exam"><div class="callout-title">Örnek sınav sorusu: çapraz doğrulamada iyi, testte kötü</div><p>5 katlı çapraz doğrulamayla seçilen bir model ayrı test kümesinde çok daha kötü sonuç verdiyse üç olası neden vardır. Birincisi sızıntıdır: ön işleme çapraz doğrulamanın dışında yapılmış ya da aynı grup veya dönem katların iki tarafına dağılmış olabilir. İkincisi, çok sayıda ayar denenip çapraz doğrulamanın kendisine aşırı uyulmuş olabilir (bunu önlemek için iç içe çapraz doğrulama kullanılır). Üçüncüsü, test kümesi farklı bir dağılımdan geliyor ya da çok küçük ve gürültülü olabilir.</p></div>
+
+<h2>Sınav tipi problemler ve adım adım çözümleri</h2><p class="h-en" lang="en">Exam-style problems with step-by-step solutions</p>
+<p>Aşağıdaki problemler sınavdaki biçimdedir. Her birini önce kâğıtta çözmeye çalış (5–10 dakika), sonra “çözümü aç”a bas: çözümde her adımın <em>neden</em> öyle yapıldığı da yazıyor. Takılırsan sayfanın ilgili bölümüne dön.</p>
+<h3>Problem 1: kNN, iki farklı uzaklık</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H3)</span></div><p>Eğitim noktaları A(1, 1)+, B(2, 2)+, C(1, 3)+, D(5, 4)−, E(6, 2)−, F(4, 5)−; sorgu q = (3, 3). (a) Her noktanın q'ya kare uzaklığını hesaplayıp sıralayın. (b) k = 1, 3 ve 5 için kararı verin. (c) Manhattan uzaklığıyla sıralamayı tekrarlayın; k = 3 kararı değişir mi?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>kNN'de sorguya en yakın k noktanın sınıflarına bakarız. Öklid uzaklığında sıralama yapmak için karekök almaya gerek yoktur; kare uzaklık (d²) aynı sırayı verir.</p><p>(a) Her nokta için d² = (x₁ − 3)² + (x₂ − 3)²: A için 4 + 4 = 8, B için 1 + 1 = 2, C için 4 + 0 = 4, D için 4 + 1 = 5, E için 9 + 1 = 10, F için 1 + 4 = 5. Küçükten büyüğe sıralama: B (2), C (4), D ve F (5, eşit), A (8), E (10).</p><p>(b) k = 1'de en yakın nokta B'dir ve + sınıfındadır, karar <strong>+</strong>. k = 3'te B, C ve D ile F'den biri alınır; D ile F eşit uzaklıkta ama ikisi de − olduğu için hangisini aldığımız sonucu değiştirmez: iki artı, bir eksi, karar <strong>+</strong>. k = 5'te B, C, D, F ve A alınır: üç artı, iki eksi, karar yine <strong>+</strong>.</p><p>(c) Manhattan uzaklığı |x₁ − 3| + |x₂ − 3|'tür: A 4, B 2, C 2, D 3, E 4, F 3. Sıralama B ve C (2), D ve F (3), A ve E (4). k = 3'te B, C ve D ile F'den biri alınır; karar yine <strong>+</strong>. Karar değişmedi ama her düzeyde eşitlik var; sınavda bir eşitlik kuralı (örneğin alfabede önce gelen) yazılmalıdır.</p></div></details>
+<h3>Problem 2: ölçekleme kararı değiştirir</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H3)</span></div><p>Üç müşteri: P (yaş 30, gelir 40.000), R (yaş 60, gelir 41.000), S (yaş 32, gelir 70.000). Yeni müşteri q (yaş 31, gelir 42.000). (a) Ham Öklid uzaklığıyla q'ya en yakın kim? (b) z-score ile ölçekledikten sonra (yaş için μ = 40, σ = 12; gelir için μ = 50.000, σ = 15.000) en yakın kim? (c) Sonuçlar neden farklı?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Bu soru, ölçeklemenin neden gerekli olduğunu gösteriyor: öznitelikler çok farklı büyüklükteyse büyük olan uzaklığı tek başına belirler.</p><p>(a) Ham d²: P için 1² + 2000² ≈ 4.000.000, R için 29² + 1000² ≈ 1.000.000, S için 1² + 28000². En yakın <strong>R</strong> çıkıyor; oysa R, q'dan 29 yaş büyük. Gelirdeki farklar binlerle ölçüldüğü için yaş farkı hesapta neredeyse görünmüyor.</p><p>(b) Her değeri z = (x − μ)/σ ile dönüştürüyoruz. q = (−0.75, −0.53), P = (−0.83, −0.67), R = (1.67, −0.60), S = (−0.67, 1.33). Kare uzaklıklar P için yaklaşık 0.03, R için 5.85, S için 3.49. Şimdi en yakın <strong>P</strong>.</p><p>(c) z-score iki özniteliği aynı ölçeğe getirdi; böylece yaş da gelir kadar söz sahibi oldu ve R'nin 29 yaşlık farkı ortaya çıktı.</p></div></details>
+<h3>Problem 3: LOO ile k seçmek</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(3. hafta derste)</span></div><p>Noktalar A(1, 2)+, B(2, 2)+, C(1, 4)+, D(6, 3)+, E(4, 2)−, F(4, 5)−, G(5, 3)−, H(4, 4)−. Ayrı bir doğrulama kümesi yok. Birini dışarıda bırakma (LOO) yöntemiyle k = 1 ve k = 3'ün doğruluğunu bulun ve k'yı seçin.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Doğrulama kümesi olmadığında her noktayı sırayla “test” yaparız: o noktayı bir kenara koyup kalan 7 noktayla tahmin ederiz ve tahminin doğru olup olmadığına bakarız. Böylece her nokta bir kez test edilmiş olur. Tablonun her satırında önce o noktanın en yakın komşularını, sonra bu komşuların çoğunluk oyuyla verilen tahmini, en son da tahminin gerçek etiketle uyuşup uyuşmadığını görüyorsunuz.</p><div class="table-wrap"><table class="simple compact"><thead><tr><th>Dışarıda bırakılan</th><th>k = 1 (en yakın komşu)</th><th>k = 3 (üç komşu)</th></tr></thead><tbody>
+<tr><td>A (+)</td><td>komşu B; tahmin +, doğru ✓</td><td>komşular B, C, E; tahmin +, doğru ✓</td></tr><tr><td>B (+)</td><td>komşu A; tahmin +, doğru ✓</td><td>komşular A, E, C; tahmin +, doğru ✓</td></tr><tr><td>C (+)</td><td>komşu A; tahmin +, doğru ✓</td><td>komşular A, B, H; tahmin +, doğru ✓</td></tr>
+<tr><td>D (+)</td><td>komşu G; tahmin −, yanlış ✗</td><td>komşular G, E, H; tahmin −, yanlış ✗</td></tr><tr><td>E (−)</td><td>komşu G; tahmin −, doğru ✓</td><td>komşular G, B, H; tahmin −, doğru ✓</td></tr><tr><td>F (−)</td><td>komşu H; tahmin −, doğru ✓</td><td>komşular H, G, D; tahmin −, doğru ✓</td></tr>
+<tr><td>G (−)</td><td>komşu D; tahmin +, yanlış ✗</td><td>komşular D, E, H; tahmin −, doğru ✓</td></tr><tr><td>H (−)</td><td>komşu F; tahmin −, doğru ✓</td><td>komşular F, G, E; tahmin −, doğru ✓</td></tr></tbody></table></div><p>k = 1 ile 8 tahminin 6'sı doğru (0.75), k = 3 ile 7'si doğru (0.875). Bu yüzden <strong>k = 3</strong> seçilir.</p><p>D noktası eksi noktaların arasında kalmış bir artı; büyük olasılıkla gürültü. k = 1'de D, yanındaki G'yi de yanlış tahmine sürüklüyor; k = 3 ise tek bir gürültülü noktanın etkisini yumuşatıyor.</p></div></details>
+<h3>Problem 4: rejimi tanı</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(alıştırma kâğıdı H3)</span></div><p>Aynı model ailesinin üç farklı ayarı için eğitim ve doğrulama hataları: (i) 0.30 ve 0.31, (ii) 0.05 ve 0.28, (iii) 0.12 ve 0.14. Her birinin durumunu adlandırın; (i) ve (ii) için ne değiştirirdiniz?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>İki hataya birlikte bakarız: ikisi de yüksekse model fazla basittir; eğitim düşük ama doğrulama yüksekse model ezberlemiştir.</p><p>(i) İki hata da yüksek ve birbirine yakın: <strong>yetersiz uyum</strong> (yanlılık baskın). Modeli esnekleştirmek gerekir: kNN'de k'yı küçültmek, polinomun derecesini artırmak, düzenlileştirmeyi azaltmak ya da daha iyi öznitelikler eklemek. Daha çok veri burada işe yaramaz.</p><p>(ii) Eğitim hatası çok düşük ama doğrulama hatası yüksek: <strong>aşırı uyum</strong> (varyans baskın). Modeli sadeleştirmek (k'yı büyütmek, düzenlileştirmeyi artırmak, ağacı budamak) ya da daha çok veri toplamak gerekir.</p><p>(iii) İki hata da düşük ve aralarındaki fark küçük: makul bir model.</p></div></details>
+<h3>Problem 5: kategorik verilerde kNN</h3>
+<div class="problem"><div class="ptitle">Soru <span class="muted small">(3. hafta derste)</span></div><p>Kredi verisinde öznitelikler kategorik olduğu için uzaklık olarak <em>Hamming uzaklığı</em>, yani iki başvuru arasında farklı olan öznitelik sayısı kullanılıyor. Yeni başvuru q = (yaşlı, işi yok, evi yok, kredi notu iyi). Kayıtlardaki 15 başvurudan beşi q'ya uzaklık 1'de; bunların onay durumları: Hayır, Hayır, Evet, Evet, Hayır. Diğer başvuruların hepsi daha uzak. (a) k = 1 için karar nedir, bir sorun var mı? (b) k = 5 için karar nedir?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><p>Hamming uzaklığında iki kaydı öznitelik öznitelik karşılaştırıp farklı olanları sayarız; uzaklık 1, yalnız bir öznitelikte fark var demektir.</p><p>(a) En yakın uzaklıkta (1) tek bir başvuru değil beş başvuru var. k = 1 için hangisinin “en yakın” olduğu belli değildir, yani karar <strong>tanımsızdır</strong>. Böyle durumlarda bir kural koymak gerekir: rastgele seçmek, en küçük kayıt numarasını almak ya da eşit uzaklıktaki hepsini saymak.</p><p>(b) k = 5 tam bu beş başvuruyu kapsar: üç Hayır, iki Evet. Çoğunluk kararı <strong>Hayır</strong>dır.</p></div></details>
+<h2>Sınavda sık yapılan hatalar</h2><p class="h-en" lang="en">Common mistakes in the exam</p>
+<ul class="mistakes">
+<li>k = 1'in eğitim doğruluğuna (hep %100) bakıp k seçmek.</li>
+<li>Ölçek farkı olan özniteliklerde z-score yapmadan uzaklık hesaplamak.</li>
+<li>Sorguyu z-score'larken test/sorgu değerlerinden yeni μ, σ hesaplamak.</li>
+<li>Manhattan'da da d² ile sıralamak (L1'de kare alınmaz).</li>
+<li>k. sıradaki eşitliği görmezden gelmek: yazın ve kuralı belirtin.</li>
+<li>“Daha çok veri” her soruna çare sanmak: yetersiz uyumda (yanlılık) işe yaramaz.</li>
+<li>Yanlılığı “hata”, varyansı “gürültü” ile karıştırmak: gürültü σ² ayrı, azaltılamaz terimdir.</li>
+</ul>
+
+<h2>Ayarlar değişince ne olur? (hiperparametre tablosu)</h2><p class="h-en" lang="en">What happens when a setting changes? (hyperparameter table)</p>
+<p><b>Bu tablo nasıl okunur?</b> Her satır bir ayarın (hiperparametrenin) değeri <em>artırıldığında</em> ne olduğunu söyler. <b>Yanlılık</b> “model çok mu basit, sistematik hata yapıyor mu?”, <b>varyans</b> “model veriye göre çok mu oynuyor?”, <b>aşırı uyum riski</b> “ezberleme tehlikesi”. Kural: ayar modeli daha esnek yapıyorsa yanlılık ↓, varyans ↑, risk ↑; daha katı yapıyorsa tersi. Sınavda “X artarsa ne olur, neden?” diye tam bu biçimde sorulur. <span class="down">Yeşil</span> = azalır, <span class="up">kırmızı</span> = artar.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Arttıkça</th><th>Yanlılık</th><th>Varyans</th><th>Aşırı uyum</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>kNN: k</td><td class="up">artar</td><td class="down">azalır</td><td class="down">azalır</td><td>k = 1: eğitim hatası 0; k = n: çoğunluk</td></tr>
+<tr><td>kNN: 1/d ağırlıklı oy</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>en yakın komşu baskın</td></tr>
+<tr><td>kNN: öznitelik sayısı d</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>boyut laneti</td></tr>
+<tr><td>Polinom derecesi</td><td class="down">azalır</td><td class="up">artar</td><td class="up">artar</td><td>derece ≥ n − 1: ara değerleme</td></tr>
+<tr><td>λ</td><td class="up">artar</td><td class="down">azalır</td><td class="down">azalır</td><td>λ = 0 düz ERM</td></tr>
+<tr><td>n</td><td>değişmez</td><td class="down">azalır</td><td class="down">azalır</td><td>öğrenme eğrisi</td></tr>
+</tbody></table></div>
+<p class="small">Kural: model esnekleşiyorsa yanlılık düşer, varyans ve risk yükselir; katılaşıyorsa tersi. k = 1 ve k = n uç durumları: k = 1 sıfır yanlılık değil ama çok yüksek varyans (tek gürültülü komşu kararı değiştirir); k = n sıfır varyans (her eğitim kümesinde aynı sabit), çok yüksek yanlılık.</p>
+
+<h2>Kendini sına: kısa sorular</h2><p class="h-en" lang="en">Self-check: short questions</p>
+<div class="quiz" data-answer="3"><p>A(1,1)+, B(2,2)+, C(1,3)+, D(5,4)−, E(6,2)−, F(4,5)−; q = (3,3). k = 3 kararı?</p><ol>
+<li data-why="B, C ve D/F'den biri: iki artı bir eksi.">−</li>
+<li data-why="Üçüncü sırada D ile F eşit (d² = 5), ama ikisi de −; karar etkilenmez.">Tanımsız: beraberlik var</li>
+<li data-why="">+</li>
+<li data-why="Öklid'de d² ile sıralamak yeterlidir.">Karekök almadan karar verilemez</li></ol>
+<div class="explain">d²: A 8, B 2, C 4, D 5, E 10, F 5. En yakın üç komşu sırasıyla B, C ve D ile F'den biridir (ikisi eşit uzaklıkta); etiketleri +, + ve − olduğundan çoğunluk oyu <strong>+</strong> verir.</div></div>
+
+<div class="quiz" data-answer="2"><p>Eğitim hatası 0.05, doğrulama hatası 0.28. kNN'de ilk ne denersiniz?</p><ol>
+<li data-why="k'yı küçültmek esnekliği artırır, aşırı uyumu kötüleştirir.">k'yı küçültmek</li>
+<li data-why="">k'yı büyütmek (ve/veya ilgisiz öznitelikleri atmak, veri eklemek)</li>
+<li data-why="Test kümesi ayar için kullanılmaz.">Test kümesinde birkaç k denemek</li>
+<li data-why="Büyük açık aşırı uyum gösterir; model zaten çok esnek.">Daha esnek bir model ailesine geçmek</li></ol><div class="explain">Eğitim hatası düşük, doğrulama hatası yüksekse model eğitim verisini ezberliyor, yani varyans yüksek. kNN'de k büyüdükçe karar daha çok komşunun ortalamasına dayanır, sınır yumuşar ve ezber azalır. İlgisiz öznitelikleri atmak ve veri eklemek de varyansı düşürür. k'yı küçültmek ise modeli daha da esnek yapar ve durumu kötüleştirir.</div></div>
+
+<div class="quiz" data-answer="1"><p>Öğrenme eğrisinde eğitim ve doğrulama hataları erkenden buluşuyor ve ikisi de yüksek kalıyor. Hangi terim baskın, ne yapılmalı?</p><ol>
+<li data-why="">Yanlılık; daha esnek model / daha iyi öznitelik</li>
+<li data-why="Eğriler buluştuğu için veri eklemek hatayı düşürmez.">Varyans; daha çok veri</li>
+<li data-why="Gürültüyü bilemeyiz; önce yanlılığı azaltmayı deneriz.">Gürültü; yapılacak bir şey yok</li>
+<li data-why="Düzenlileştirme modeli daha da basitleştirir.">Yanlılık; λ'yı artırmak</li></ol><div class="explain">İki eğrinin erkenden buluşması daha fazla verinin işe yaramayacağını gösterir. İkisinin de yüksek kalması modelin eğitim verisini bile iyi açıklayamadığı, yani yanlılığın baskın olduğu anlamına gelir. Çare modeli daha esnek yapmak ya da daha bilgilendirici öznitelikler eklemektir. λ'yı artırmak modeli daha da katılaştırır, ters yönde çalışır.</div></div>
+
+<div class="quiz" data-answer="4"><p>“Müşteri kaybını tahmin et” problemine “hesap kapanış tarihi” özniteliği eklendi ve doğrulama F1'i 0.99 oldu. Bu ne tür bir sızıntıdır?</p><ol>
+<li data-why="Ön işleme sızıntısı, ölçekleme/PCA'nın bütün veride yapılmasıdır.">Ön işleme sızıntısı</li>
+<li data-why="Bölme sızıntısı, aynı grubun iki tarafta olmasıdır.">Bölme sızıntısı</li>
+<li data-why="Bu, test kümesine aşırı uyumdur.">Analist sızıntısı</li>
+<li data-why="">Hedef sızıntısı: öznitelik yalnızca zaten ayrılmış müşterilerde var</li></ol><div class="explain">“Hesap kapanış tarihi” yalnızca müşteri ayrıldıktan sonra oluşan bir bilgidir; yani hedefin kendisini dolaylı olarak içerir. Tahmin anında bu bilgi elimizde olmayacağı için 0.99'luk başarım gerçek değildir. Hedefin sonucundan türeyen özniteliklere hedef sızıntısı denir.</div></div>
+
+<div class="quiz" data-answer="2"><p>Neden 0-1 kaybı gradyan inişiyle doğrudan optimize edilmez?</p><ol>
+<li data-why="0-1 kaybı dışbükey değildir, ama asıl sorun türevidir.">Çünkü dışbükeydir</li>
+<li data-why="">Basamak fonksiyonudur: türevi hemen her yerde 0, sıçramada tanımsız; yön bilgisi vermez</li>
+<li data-why="0-1 kaybı sınıflandırmada kullanılan doğal ölçüttür.">Çünkü yalnız regresyon içindir</li>
+<li data-why="Hesaplaması ucuzdur.">Hesaplaması çok pahalıdır</li></ol>
+<div class="explain">Bu yüzden onun yerine türevlenebilir “vekil” kayıplar (log-loss, menteşe) optimize edilir.</div></div>
+
+</div></main>
+</body>
+</html>
