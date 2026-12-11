@@ -1426,10 +1426,66 @@ const GEN = {
       ])],
     };
   } },
+  dendro4: { title: "Dendrogram: tekil ve tam bağlantı", wk: 11, make(R) {
+    const L = ["A", "B", "C", "D"];
+    // six distinct distances, so no merge is ever a tie
+    const d = {}, vals = new Set();
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { let v; do { v = R.int(1, 12); } while (vals.has(v)); vals.add(v); d[i + "" + j] = v; }
+    const D = (i, j) => (i === j ? 0 : d[Math.min(i, j) + "" + Math.max(i, j)]);
+    const run = (agg) => {
+      let cl = [[0], [1], [2], [3]]; const h = [];
+      while (cl.length > 1) {
+        let best = null;
+        for (let a = 0; a < cl.length; a++) for (let b = a + 1; b < cl.length; b++) { const v = agg(cl[a].flatMap((i) => cl[b].map((j) => D(i, j)))); if (!best || v < best.v) best = { a, b, v }; }
+        h.push(best.v); const m = cl[best.a].concat(cl[best.b]); cl = cl.filter((_, k) => k !== best.a && k !== best.b); cl.push(m);
+      }
+      return h;
+    };
+    const hs = run((v) => Math.min(...v)), hc = run((v) => Math.max(...v));
+    const pairs = [];
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) pairs.push(`d(${L[i]}, ${L[j]}) = ${D(i, j)}`);
+    return {
+      prompt: [h("p", {}, `Uzaklıklar: ${pairs.join(", ")}. Tekil ve tam bağlantıda üçüncü (son) birleşmenin yüksekliği nedir? İlk iki birleşmenin yükseklikleri de yazın.`)],
+      fields: [{ label: "1. birleşme", v: hs[0], tol: 0 }, { label: "2. birleşme (tekil)", v: hs[1], tol: 0 }, { label: "son (tekil)", v: hs[2], tol: 0 }, { label: "son (tam)", v: hc[2], tol: 0 }],
+      solution: () => [steps([
+        { what: "Her adımda en küçük küme uzaklığındaki iki küme birleşir. İlk adım iki bağlantıda da aynıdır: tablodaki en küçük uzaklık.", result: String(hs[0]) },
+        { what: "Tekil bağlantıda iki küme arası uzaklık en yakın çiftin uzaklığıdır.", calc: `birleşme yükseklikleri ${hs.join(", ")}` },
+        { what: "Tam bağlantıda en uzak çiftin uzaklığı kullanılır; yükseklikler büyür.", calc: `birleşme yükseklikleri ${hc.join(", ")}`, note: "Kendi matrisinizi 11. haftadaki dendrogram aracına yazıp ağacı çizdirebilirsiniz." },
+      ])],
+    };
+  } },
+  nb2: { title: "Naive Bayes (Laplace düzeltmeli)", wk: 11, make(R) {
+    const pool = ["fiyat", "kargo", "hızlı", "kırık", "iade", "güzel", "geç", "ucuz"];
+    const doc = () => { const n = R.int(2, 3), w = []; while (w.length < n) { const x = R.pick(pool); if (!w.includes(x)) w.push(x); } return w; };
+    let docs, test;
+    for (let t = 0; t < 50; t++) {
+      docs = [{ c: "olumlu", w: doc() }, { c: "olumlu", w: doc() }, { c: "olumsuz", w: doc() }, { c: "olumsuz", w: doc() }];
+      if (R() < 0.5) docs.push({ c: R() < 0.5 ? "olumlu" : "olumsuz", w: doc() });
+      const V0 = [...new Set(docs.flatMap((d) => d.w))];
+      test = [R.pick(V0), R.pick(V0)];
+      if (test[0] !== test[1]) break;
+    }
+    const V = [...new Set(docs.flatMap((d) => d.w))];
+    const info = ["olumlu", "olumsuz"].map((c) => {
+      const ds = docs.filter((d) => d.c === c), all = ds.flatMap((d) => d.w), den = all.length + V.length;
+      const probs = test.map((w) => (all.filter((x) => x === w).length + 1) / den);
+      return { c, prior: ds.length / docs.length, den, n: all.length, probs, score: (ds.length / docs.length) * probs[0] * probs[1] };
+    });
+    const post = info[0].score / (info[0].score + info[1].score);
+    return {
+      prompt: [h("p", {}, `Eğitim: ${docs.map((d) => `“${d.w.join(" ")}” (${d.c})`).join(", ")}. Laplace düzeltmesiyle “${test.join(" ")}” metninin olumlu olma olasılığı nedir?`)],
+      fields: [{ label: "|V|", v: V.length, tol: 0 }, { label: "P(olumlu | metin)", v: post, tol: 0.01 }],
+      solution: () => [steps([
+        { what: "Sözlükteki farklı kelime sayısı ve önseller.", calc: `|V| = ${V.length}; ${info.map((i) => `P(${i.c}) = ${f(i.prior)}`).join(", ")}` },
+        ...info.map((i) => ({ what: `${i.c}: ${i.n} kelime, payda ${i.n} + ${V.length} = ${i.den}.`, formula: "P(w | C) = (sayı + 1)/payda", calc: test.map((w, k) => `P(${w}) = ${f(i.probs[k])}`).join(", ") + `; skor = ${f(i.prior)}·${f(i.probs[0])}·${f(i.probs[1])}`, result: f(i.score, 5) })),
+        { what: "Skorları toplamlarına böl.", formula: "P(olumlu | metin) = skor(olumlu)/Σ skor", calc: `${f(info[0].score, 5)}/(${f(info[0].score, 5)} + ${f(info[1].score, 5)})`, result: f(post) },
+      ])],
+    };
+  } },
 };
 W.drill = (ds) => {
-  const scope = ds.week ? ds.week.split(",") : ds.set === "final" ? ["9", "10", "11", "12"] : null;
-  const { el, body } = frame(scope ? `Sınırsız alıştırma: ${ds.week ? ds.week.replace(/,/g, ", ") + ". hafta" : "9–12. haftalar"}` : "Alıştırma üreteci", "Alıştırma");
+  const scope = ds.week ? ds.week.split(",") : ds.set === "final" ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "11"] : null;
+  const { el, body } = frame(scope ? `Sınırsız alıştırma: ${ds.week ? ds.week.replace(/,/g, ", ") + ". hafta" : "finaldeki haftalar"}` : "Alıştırma üreteci", "Alıştırma");
   const types = Object.entries(GEN).filter(([, g]) => !scope || scope.includes(String(g.wk)));
   const skey = "drill-type" + (scope ? scope.join("") : "");
   const saved = store.get(skey, "any");
@@ -1478,14 +1534,14 @@ W.drill = (ds) => {
 W.countdown = () => {
   const box = h("div", { class: "countdown" });
   // the final period opens on 7 December; the exact exam slot comes from the academic calendar
-  const target = new Date("2026-12-07T09:00:00+03:00"), end = new Date("2026-12-18T23:59:00+03:00");
+  const target = new Date("2026-12-13T14:50:00+03:00"), end = new Date("2026-12-13T17:30:00+03:00");
   const paint = () => {
     const now = new Date(), ms = target - now;
-    if (ms <= 0) { box.replaceChildren(h("div", { class: "label" }, now < end ? "Final dönemi başladı" : "Final dönemi bitti"), h("div", { class: "when" }, "7–18 Aralık 2026"), h("p", { class: "small" }, "Kesin sınav günü ve saati için akademik takvime ve ders platformuna bakın.")); return; }
+    if (ms <= 0) { box.replaceChildren(h("div", { class: "label" }, now < end ? "Final sürüyor" : "Final bitti"), h("div", { class: "when" }, "13 Aralık 2026 Pazar, 14:50–17:30"), h("p", { class: "small" }, "Kesin sınav günü ve saati için akademik takvime ve ders platformuna bakın.")); return; }
     const d = Math.floor(ms / 864e5), hh = Math.floor((ms % 864e5) / 36e5), mm = Math.floor((ms % 36e5) / 6e4), ss = Math.floor((ms % 6e4) / 1e3);
-    box.replaceChildren(h("div", { class: "label" }, "Final dönemine kalan"), h("div", { class: "when" }, "Final dönemi 7–18 Aralık 2026 (kesin gün akademik takvimden)"),
+    box.replaceChildren(h("div", { class: "label" }, "Finale kalan"), h("div", { class: "when" }, "13 Aralık 2026 Pazar, 14:50–17:30 · 204, 205 ve 206 numaralı sınıflar"),
       h("div", { class: "digits" }, [[d, "gün"], [hh, "saat"], [mm, "dakika"], [ss, "saniye"]].map(([v, l]) => h("div", {}, h("b", {}, String(v).padStart(2, "0")), h("span", {}, l)))),
-      h("p", { class: "small muted", style: { margin: "0.6rem 0 0" } }, "Kâğıt üzerinde · dersin tamamı, ağırlık 8–12. haftalarda · hesap makinesi yok · log ve üstel tablolar verilir"));
+      h("p", { class: "small muted", style: { margin: "0.6rem 0 0" } }, "Kâğıt üzerinde · 1–9. ve 11. haftalar · hesap makinesi yok · formül sayfası kitapçıkta"));
   };
   paint();
   setInterval(paint, 1000);

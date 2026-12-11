@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Final rehberi · Yapay Öğrenme</title>
-<meta name="description" content="Final kapsamı ve geçmiş final alıştırma soruları.">
+<meta name="description" content="13 Aralık finali: kapsam (1–9 ve 11. haftalar), beş bölümlük biçim, elle çözülecek dokuz kalıp ve final biçiminde adım adım çözümlü deneme.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/theme-init.js"></script>
@@ -12,209 +12,151 @@
 </head>
 <body data-page="exam-final">
 <main><div class="content">
-
 <h1>Final rehberi</h1>
-<p class="lead">Final dönemi <strong>7–18 Aralık 2026</strong> (kesin tarih akademik takvimden gelecek; platformda görünen tarih geçicidir). Ağırlık %40, kâğıt üzerinde, kitap ve not kapalı, hesap makinesi yok (gereken log ve üstel değerler kâğıtta verilir), 4'er puanlık kısa kavram soruları ve elle hesap soruları. <strong>Dönemin tamamı</strong> kapsamdadır, ağırlık 8–12. haftalardadır. Finale girmeyen dersten kalır.</p>
+<p class="lead">Final <strong>13 Aralık Pazar, 14:50–17:30</strong>, 204, 205 ve 206 numaralı sınıflarda. 160 dakika, kâğıt üzerinde, kitap ve not kapalı, hesap makinesi yok; formül sayfası kitapçıkta veriliyor. Not değeri %40. <strong>Kapsam 1–9. ve 11. haftalar; 10. ve 12. haftalar sınavda yok.</strong></p>
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Kaynak</div><p>Bu sayfadaki kapsam, biçim ve dokuz kalıp, 12. hafta slaytındaki “Final sınavı: kapsam ve biçim” sayfasından alındı. Slayt hangi kalıbın hangi bölümde çıkacağını söylemiyor; aşağıdaki deneme soruları her bölümün biçimini göstermek için yazıldı.</p></div>
 
-<div class="callout news"><div class="callout-title">Sayfaların durumu</div><p>1–11. hafta sayfaları bu dönemin slaytlarından hazırlandı. 12. hafta sayfası şimdilik izlencedeki konu listesine ve önceki dönemin notlarına dayanıyor; slaytlar gelince güncellenecek.</p></div>
-
-<h2>Finalde hangi konular var? (kapsam)</h2><p class="h-en" lang="en">What does the final cover? (scope)</p>
-<div class="table-wrap"><table class="simple">
-<thead><tr><th>Hafta</th><th>Konu</th><th>Elle hesap ya da tasarım</th><th>Sitede</th></tr></thead>
-<tbody>
-<tr><td>1–7</td><td>Temeller ve klasik modeller</td><td>ara sınavdaki her şey: entropi ve ID3, kNN, lojistik ve perceptron adımı, metrikler, AdaBoost, SVM'de w ve b</td><td><a href="exam-midterm.html">ara sınav rehberi</a>, <a href="drill.html">alıştırma üreteci</a></td></tr>
-<tr><td>8</td><td>Yapay sinir ağları</td><td>Boole ifadesi ve bölgeler için step/sign MLP, ileri ve geri yayılım (2-2-1), etkinleştirme türevleri</td><td><a href="w8-nn.html">8. hafta</a></td></tr>
-<tr><td>9</td><td>Derin öğrenme pratiği, CNN</td><td>1B/2B evrişim (dolgu, adım), çıktı boyutu, parametre sayma, BN hesabı</td><td><a href="w9-cnn.html">9. hafta</a></td></tr>
-<tr><td>10</td><td>RNN, LSTM, GRU, dikkat, Transformer, gömmeler, LLM</td><td>dikkat ağırlıkları ve çıktısı (maskeli de), kosinüs benzerliği, Word2Vec çiftleri, LSTM/GRU parametre sayısı, bir LSTM adımı</td><td><a href="w10-seq.html">10. hafta</a></td></tr>
-<tr><td>11</td><td>Kümeleme, GMM/EM, boyut indirgeme, Naive Bayes, anomali</td><td>k-ortalamalar 2–3 yineleme, uzaklık matrisinden dendrogram, siluet, Naive Bayes olasılıkları</td><td><a href="w11-unsup.html">11. hafta</a></td></tr>
-<tr><td>12</td><td>Pekiştirmeli öğrenme, güvenilir makine öğrenmesi</td><td>Q güncellemesi, indirimli getiri, değer yinelemesi, ε-greedy olasılıkları</td><td><a href="w12-rl.html">12. hafta</a> (hazırlık)</td></tr>
+<h2>Sınav kâğıdı nasıl? Beş bölüm ve puanları</h2><p class="h-en" lang="en">What the paper looks like: five sections and their points</p>
+<p>Her soru tek bir adım ya da kısa bir cevap ister. Cevabı sorunun yanındaki kutuya yazarsınız. A ve B bölümlerinde çözüm alanına yazdığınız işlem kısmi puan alabilir; bu yüzden orada ara adımları gösterin.</p>
+<div class="table-wrap"><table class="simple"><thead><tr><th>Bölüm</th><th>Ne istenir?</th><th>Puan</th><th>Kısmi puan</th></tr></thead><tbody>
+<tr><td>A</td><td>Algoritmanın sonraki adımı: verilen durumdan bir sonraki hesabı yapmak</td><td>48</td><td>Evet</td></tr>
+<tr><td>B</td><td>Tablo ve kod okuma</td><td>18</td><td>Evet</td></tr>
+<tr><td>C</td><td>Terim listesi</td><td>12</td><td>Hayır</td></tr>
+<tr><td>D</td><td>Sıralama ve eşleştirme</td><td>12</td><td>Hayır</td></tr>
+<tr><td>E</td><td>Kelime bankası (boşluk doldurma)</td><td>10</td><td>Hayır</td></tr>
 </tbody></table></div>
 
-<h2>Final sorularının kalıpları ve puanı getiren adımlar</h2><p class="h-en" lang="en">Final question patterns and the steps that earn points</p>
-<div class="table-wrap"><table class="simple compact">
-<thead><tr><th>Kalıp</th><th>Puanı getiren</th><th>Nerede çalışılır?</th></tr></thead>
-<tbody>
-<tr><td>MLP tasarımı (Boole ifadesi, bölgeler, “tam K tanesi 1”)</td><td>Her VE/VEYA/DEĞİL için bir step nöronu, ağırlık ve eşiklerin açıkça yazılması, ağın çizilmesi ve bir iki girdiyle denetim.</td><td><a href="w8-nn.html">8. hafta</a>, Boole aracı</td></tr>
-<tr><td>Evrişim hesabı</td><td>Önce çıktı boyutu formülü; sonra her çıktı hücresi için pencere ve çarpımların toplamı; adım 2'de atlanan konumlara dikkat.</td><td><a href="w9-cnn.html">9. hafta</a>, Problem 1, 2, 5, 7</td></tr>
-<tr><td>Katman boyutu ve parametre</td><td>Her eksene ayrı ⌊(n + 2p − k)/s⌋ + 1; evrişimde (k·k·C_in + 1)·C_out; havuzlamada 0.</td><td><a href="w9-cnn.html">9. hafta</a>, Problem 3, 4, 6</td></tr>
-<tr><td>Dikkat ve kosinüs</td><td>Skor, √dₖ, satır satır softmax, değerlerin ağırlıklı toplamı; kosinüste iç çarpım ve iki uzunluk.</td><td><a href="w10-seq.html">10. hafta</a>, Problem 1, 2, 5</td></tr>
-<tr><td>Word2Vec ve LSTM/GRU sayıları</td><td>Her merkez kelimenin komşularını eksiksiz yazmak; h·(d + h) + h ve grup sayısı (4 ya da 3).</td><td><a href="w10-seq.html">10. hafta</a>, Problem 3, 4</td></tr>
-<tr><td>k-ortalamalar ve dendrogram</td><td>Her yinelemede uzaklıklar, atama ve yeni merkezler; her birleşmeden sonra güncellenen uzaklık matrisi.</td><td><a href="w11-unsup.html">11. hafta</a>, Problem 1, 2</td></tr>
-<tr><td>Q-öğrenme</td><td>max Q(s′, ·), hedef, fark ve α ile güncelleme ayrı ayrı; son durumda max = 0.</td><td><a href="w12-rl.html">12. hafta</a>, Problem 1–3</td></tr>
-<tr><td>Kavram ve hiperparametre</td><td>Yöntemin ne yaptığını ve hangi sorunu çözdüğünü birlikte yazmak; “X artarsa” sorusunda yön ve bir cümle gerekçe.</td><td>her sayfanın sonu, <a href="hyper.html">hiperparametre alıştırması</a></td></tr>
+<h2>Elle çözülecek dokuz kalıp</h2><p class="h-en" lang="en">The nine hand-computed patterns</p>
+<p>Slayt bu dokuz kalıbı açıkça sayıyor. Her biri sitede ilgili haftada adım adım anlatılıyor ve alıştırma üretecinde sınırsız soru olarak var.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>#</th><th>Kalıp</th><th>Soruda ne verilir, ne yazarsınız?</th><th>Çalışmak için</th></tr></thead><tbody>
+<tr><td>1</td><td>Karar ağacı: entropi ve bilgi kazancı</td><td>7–8 örneklik bir tablo verilir; H(D), her özniteliğin bilgi kazancı ve kök istenir.</td><td><a href="w5-trees.html">5. hafta</a></td></tr>
+<tr><td>2</td><td>kNN</td><td>Birkaç nokta ve yeni bir nokta verilir; uzaklıklar, en yakın k komşu ve oy istenir.</td><td><a href="w3-knn.html">3. hafta</a></td></tr>
+<tr><td>3</td><td>Lojistik regresyon</td><td>w, b, bir örnek ve η verilir; z, p, gradyan ve yeni ağırlıklar istenir.</td><td><a href="w4-linear.html">4. hafta</a></td></tr>
+<tr><td>4</td><td>Bir perceptron yinelemesi</td><td>w, b ve bir örnek verilir; tahmin doğru mu, değilse yeni ağırlıklar istenir.</td><td><a href="w4-linear.html">4. hafta</a></td></tr>
+<tr><td>5</td><td>SVM: destek vektörleri, w ve b</td><td>Düzlemde iki sınıf verilir; destek vektörlerini işaretleyip w, b ve marjı bulursunuz.</td><td><a href="w7-svm.html">7. hafta</a></td></tr>
+<tr><td>6</td><td>2-2-1 ağ: ileri yayılım ve bir gradyan</td><td>Ağırlıklar ve bir girdi verilir; h₁, h₂, çıktı ve tek bir ağırlığın gradyanı istenir.</td><td><a href="w8-nn.html">8. hafta</a></td></tr>
+<tr><td>7</td><td>Bir k-means yinelemesi</td><td>Noktalar ve merkezler verilir; atama ve yeni merkezler istenir.</td><td><a href="w11-unsup.html">11. hafta</a></td></tr>
+<tr><td>8</td><td>Dendrogram</td><td>Uzaklık matrisi verilir; tekil ya da tam bağlantıyla birleşme sırası ve yükseklikler istenir.</td><td><a href="w11-unsup.html">11. hafta</a></td></tr>
+<tr><td>9</td><td>Naive Bayes</td><td>Etiketli kısa metinler ve yeni bir metin verilir; Laplace düzeltmeli olasılıklar ve karar istenir.</td><td><a href="w11-unsup.html">11. hafta</a></td></tr>
 </tbody></table></div>
+<p>Slaytta bunlara ek olarak her haftanın <a href="hyper.html">hiperparametre tablosu</a> (“X artarsa yanlılık, varyans ve aşırı uyuma ne olur?”) ve dört kavram sayılıyor: yanlılık-varyans, düzenlileştirme, çapraz doğrulama ve veri sızıntısı.</p>
 
-<h2>Önceki dönemin final sorularıyla alıştırma</h2><p class="h-en" lang="en">Practising with the previous term's final questions</p>
-<p>Önceki verilişin final alıştırma listesindeki soru türleri, konularına göre. Her başlığın yanındaki bağlantı, o soruların anlatıldığı ve çözüldüğü sayfadır.</p>
-<h3>SVM ve modelin kapasitesi (ayrıntılı anlatım: <a href="w7-svm.html">H7</a>)</h3>
-<ul>
-<li>VC boyutu nedir, model karmaşıklığı ile genelleme arasındaki dengeyle ilişkisi.</li>
-<li>SVM'de kısıt yᵢ(w·xᵢ + b) ≥ 1 altında en büyüklenen maliyet nedir (marj 2/‖w‖), hangi xᵢ için eşitlik sağlanır (destek vektörleri)?</li>
-<li>Sert ve yumuşak marj farkı, gevşek değişkenler, C'nin marja ve genellemeye etkisi, çekirdek hilesi ne zaman ve nasıl, SVM'nin avantaj ve dezavantajları, MLP ile SVM farkı.</li>
-<li>Doğrusal ayrılamayan veriyi doğrusal ayırmanın üç yolu (öznitelik dönüşümü ya da çekirdek, gizli katman ya da MLP, yumuşak marj).</li>
-</ul>
-<h3>Sinir ağları (ayrıntılı anlatım: <a href="w8-nn.html">H8</a>)</h3>
-<ul>
-<li>Neden sign yerine tanh (iki neden)? ReLU ve tanh nerede kullanılır, çizin, ReLU'nun bir avantajı ve dezavantajı.</li>
-<li>One-hot vektör ve softmax katmanı: nerede, nasıl, neden?</li>
-<li>Geri yayılımın mekanizması ve neden gerekli olduğu; erken durdurma, dropout, toplu normalleştirme; kaybolan gradyan (<a href="w9-cnn.html">H9</a>, Problem 8).</li>
-<li><strong>Tasarım</strong>: verilen noktaları ya da bölgeleri ayıran MLP (sign gizli, step çıktı); Boole ifadesi için step MLP (4–8 girdi); “tam olarak K tanesi 1” MLP'si (sign ve step sürümleri).</li>
-</ul>
-<h3>Evrişimli ağlar ve aktarımlı öğrenme (ayrıntılı anlatım: <a href="w9-cnn.html">H9</a>)</h3>
-<ul>
-<li>MLP yüksek boyutlu veride (görüntü) neden verimsiz?</li>
-<li>Dolgusuz, sıfır ve “same” dolgu ve 1, 2, … adımla 1B evrişim çıktısı; 3×3 ya da 5×5 filtreyle, farklı yatay ve dikey adımla 2B evrişim.</li>
-<li>Alçak ve yüksek geçiren filtre farkı, birer örnek.</li>
-<li>64 tane 3×7 filtre, adım (2, 3), dolgu (1, 2), girdi 128×128×16: çıktı boyutu, ağırlık ve bias sayısı (cevap: 64×42×64, 21,504 ağırlık, 64 bias).</li>
-<li>Aktarımlı öğrenme geleneksel gözetimli öğrenmeden nasıl farklı; ön eğitilmiş modeller neden tıbbi görüntüde bile işe yarar; ön eğitilmiş modelle gömme çıkarmak.</li>
-</ul>
-<h3>Sıralı veri ve dikkat mekanizması (ayrıntılı anlatım: <a href="w10-seq.html">H10</a>)</h3>
-<ul>
-<li>RNN'ler zaman serisi ve dilde neden MLP'den etkili; gizli durum geçmişi nasıl taşır; çift yönlü RNN; zamanda geri yayılım (BPTT) ve farkı.</li>
-<li>Gradyan kırpma ve patlayan gradyan; LSTM kapıları (unutma, girdi, çıktı) ve amaçları; kapıların bilgiyi nasıl tuttuğu ya da attığı; LSTM'in kaybolan gradyana çözümü; GRU ile farkı, birer avantaj ve dezavantaj.</li>
-<li>Dikkat katmanı neden; RNN ile dizi sınıflandırmada dikkat. Gömmeler one-hot'un sınırlarını nasıl aşar; “kral − erkek + kadın = kraliçe”; Word2Vec (2-gram komşulukla girdi ve etiket örnekleri).</li>
-</ul>
-<h3>Etiketsiz veriden öğrenmek (ayrıntılı anlatım: <a href="w11-unsup.html">H11</a>)</h3>
-<ul>
-<li>İki gözetimsiz öğrenme türü ve örnek problemler; kümeleme ile anomali tespiti ve başlıca zorluğu; gözetimsiz ve gözetimli öğrenmenin birlikte kullanıldığı üç durum.</li>
-<li>Boyut indirgeme ve boyut laneti; PCA'da varyans ve bilgi; PCA adımları ve gözetimli modelle kullanırken bileşen sayısı seçimi (<a href="w2-data.html">H2 PCA</a>).</li>
-<li>k-ortalamalar: verilen noktalar ve başlangıç merkezleriyle 3 adım; dirsek yöntemi, siluet katsayısı; başlangıç merkezlerinin etkisi (k-means++); aykırı değerler; zayıflıklar; yumuşak k-ortalamalar.</li>
-<li>Tek ve tam bağlantı ve sakıncaları; kosinüs benzerliği ile Öklid farkı (metinde neden kosinüs); hiyerarşik kümelemenin k-ortalamalara göre artı ve eksileri; uzaklık matrisinden tam bağlantılı dendrogram.</li>
-<li>Otokodlayıcı ve evrişimli otokodlayıcı; gürültü giderme.</li>
-</ul>
-<h3>Ödül ile öğrenmek (ayrıntılı anlatım: <a href="w12-rl.html">H12</a>)</h3>
-<ul>
-<li>Gözetimli ve pekiştirmeli öğrenme farkı; gözetimli mümkünken neden pekiştirmeli; TD ile Monte Carlo; aktif pekiştirmeli öğrenme; Q-öğrenme; keşif ve sömürü dengesi, ε-greedy; DQN'in Q-öğrenmeden farkı.</li>
-</ul>
-<h3>Ayarlar değişince ne olur? (hiperparametre tablosu)</h3>
-<p>“X artarsa yanlılık, varyans, aşırı uyum”: C (yumuşak marjlı SVM), RBF ağında taban fonksiyonu sayısı, MLP'de epoch, gizli katman sayısı ve boyutu, CNN'de evrişim katmanı sayısı ve boyutu ve havuzlama katmanı sayısı, pekiştirmeli öğrenmede durum sayısı, az keşif, aşırı sömürü. Hepsi <a href="hyper.html">alıştırma sayfasında</a> var.</p>
+<h2>Final biçiminde deneme</h2><p class="h-en" lang="en">A practice paper in the final's format</p>
+<p>Her bölümden birkaç soru. Önce kâğıtta çözün, cevabı bir kutuya yazar gibi tek satırda yazın, sonra açın.</p>
 
-<h2>Deneme soruları: karma, adım adım çözümlü</h2><p class="h-en" lang="en">Practice questions: mixed, solved step by step</p>
-<p>Her soruyu önce kâğıtta çözün, sonra açın. Sorular finalin her kalıbından birer tane içeriyor.</p>
-<h3>Deneme 1: Boole ifadesi için MLP</h3>
-<div class="problem"><div class="ptitle">Soru <span class="muted small">(8. hafta kalıbı)</span></div><p>x₁, x₂, x₃ ∈ {0, 1}. (x₁ ∧ ¬x₂) ∨ x₃ doğruysa 1, değilse 0 veren, step etkinleştirmeli bir MLP tasarlayın (step(z) = 1, z ≥ 0 ise).</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
-<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan kurallar</div><ol>
-<li><strong>VE nöronu:</strong> doğru olması gereken girdilere +1, DEĞİL'li girdilere −1 ağırlık; eşik, +1'li girdi sayısından 0.5 eksik.</li>
-<li><strong>VEYA nöronu:</strong> bütün girdilere +1, eşik 0.5.</li>
-</ol></div>
-<ol class="walk">
-<li><strong>Gizli nöron (x₁ ∧ ¬x₂).</strong> h = step(x₁ − x₂ − 0.5). Yalnız x₁ = 1, x₂ = 0 iken z = 0.5 ≥ 0 olur; öteki durumlarda z = −0.5 ya da −1.5'tir.</li>
-<li><strong>Çıktı nöronu (h ∨ x₃).</strong> y = step(h + x₃ − 0.5). h ya da x₃ 1 ise z ≥ 0.5, ikisi de 0 ise z = −0.5.</li>
-<li><strong>Denetim.</strong> (1, 0, 0): h = 1, y = step(0.5) = 1 ✓. (1, 1, 0): h = step(−0.5) = 0, y = step(−0.5) = 0 ✓. (0, 1, 1): h = 0, y = step(0.5) = 1 ✓.</li>
-<li><strong>Ağ.</strong> Girdi katmanı x₁, x₂, x₃; bir gizli nöron (ağırlıklar 1, −1, sabit −0.5); çıktı nöronu h'den ağırlık 1, x₃'ten doğrudan ağırlık 1, sabit −0.5. İsterseniz x₃'ü de bir gizli nörondan (step(x₃ − 0.5)) geçirerek iki katmanlı düzene sokabilirsiniz.</li>
+<h3>A bölümü: algoritmanın sonraki adımı</h3>
+<div class="problem"><div class="ptitle">A1 · Karar ağacı</div><p>Sekiz günün kaydı: Hava (güneşli G, yağmurlu Y), Rüzgâr (var V, yok Y), Oyna (evet E, hayır H). Satırlar (Hava, Rüzgâr, Oyna): (G, V, H), (G, Y, E), (G, Y, E), (G, V, E), (Y, V, H), (Y, Y, E), (Y, V, H), (Y, V, H). H(D), iki özniteliğin bilgi kazancı ve kök nedir? (log₂ 0.8 = −0.322, log₂ 0.2 = −2.322, log₂ 0.75 = −0.415, log₂ 0.25 = −2)</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>H(D).</strong> 4 evet, 4 hayır: H = 1.</li>
+<li><strong>Hava.</strong> G dalı 3 E / 1 H, Y dalı 1 E / 3 H; ikisinin entropisi −(0.75·(−0.415) + 0.25·(−2)) = 0.811. Ağırlıklı 0.811, kazanç 1 − 0.811 = <strong>0.189</strong>.</li>
+<li><strong>Rüzgâr.</strong> V dalı 1 E / 4 H: −(0.2·(−2.322) + 0.8·(−0.322)) = 0.722. Y dalı 3 E / 0 H: saf, entropi 0. Ağırlıklı (5/8)·0.722 = 0.451, kazanç <strong>0.549</strong>.</li>
+<li><strong>Kök: Rüzgâr.</strong> Rüzgâr = yok dalı saf olduğu için doğrudan “evet” yaprağı olur.</li>
 </ol></div></details>
-<h3>Deneme 2: Adım 2 ile 2B evrişim</h3>
-<div class="problem"><div class="ptitle">Soru <span class="muted small">(9. hafta kalıbı)</span></div><p>I = <span class="mat" style="--cols:5"><span>1</span><span>0</span><span>2</span><span>1</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span><span>2</span><span>2</span><span>1</span><span>0</span><span>1</span><span>1</span><span>1</span><span>0</span><span>1</span><span>2</span><span>0</span><span>0</span><span>2</span><span>1</span><span>0</span><span>1</span></span>, K = <span class="mat" style="--cols:3"><span>0</span><span>1</span><span>0</span><span>1</span><span>−4</span><span>1</span><span>0</span><span>1</span><span>0</span></span>. Dolgu 0, adım 2. Çıktıyı bulun. Filtre alçak mı yüksek mi geçiren?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
-<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formüller</div><ol>
-<li><strong>Boyut:</strong> ⌊(5 − 3)/2⌋ + 1 = 2, yani 2×2.</li>
-<li><strong>Bir hücre:</strong> bu filtrede −4·(orta) + üst + sol + sağ + alt.</li>
-</ol></div>
-<ol class="walk">
-<li><strong>(0, 0).</strong> Pencere satır 1–3, sütun 1–3; orta 1, komşular üst 0, sol 0, sağ 1, alt 1: −4 + 0 + 0 + 1 + 1 = <strong>−2</strong>.</li>
-<li><strong>(0, 1).</strong> Pencere sütun 3–5 (adım 2); orta 0, komşular 1, 1, 2, 1: <strong>5</strong>.</li>
-<li><strong>(1, 0).</strong> Pencere satır 3–5, sütun 1–3; orta 0, komşular 1, 1, 1, 2: <strong>5</strong>.</li>
-<li><strong>(1, 1).</strong> Pencere satır 3–5, sütun 3–5; orta 2, komşular 1, 1, 0, 0: −8 + 2 = <strong>−6</strong>.</li>
-<li><strong>Sonuç.</strong> <span class="mat" style="--cols:2"><span>−2</span><span>5</span><span>5</span><span>−6</span></span>. Katsayıların toplamı 0 olduğu için düz bölgelerde 0 verir, ani değişimlerde büyük değer verir: yüksek geçiren (kenar bulan, Laplace) filtre.</li>
+<div class="problem"><div class="ptitle">A2 · kNN</div><p>Pozitifler A(1, 1), B(2, 1), E(2, 3); negatifler C(5, 4), D(6, 5), F(5, 2). Yeni nokta q = (4, 3), k = 3, Öklid uzaklığı. Tahmin nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Uzaklık kareleri.</strong> C 1² + 1² = 2, F 1² + 1² = 2, E 2² + 0² = 4, B 8, D 8, A 13. Sıralamak için kare yeter.</li>
+<li><strong>En yakın üç komşu.</strong> C (−), F (−), E (+).</li>
+<li><strong>Oy.</strong> 2 negatif, 1 pozitif: tahmin <strong>negatif</strong>.</li>
 </ol></div></details>
-<h3>Deneme 3: Küçük bir CNN'de boyut ve parametre</h3>
-<div class="problem"><div class="ptitle">Soru <span class="muted small">(9. hafta kalıbı)</span></div><p>Girdi 64×64×3; Conv 32 filtre 5×5, p = 2, s = 1; MaxPool 2×2; Conv 64 filtre 3×3, p = 1, s = 2. Her katmanın çıktısı ve parametre sayısı?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
-<ol class="walk">
-<li><strong>Conv 1.</strong> (64 + 4 − 5)/1 + 1 = 64: çıktı 64×64×32. Parametre (5·5·3 + 1)·32 = 76·32 = <strong>2,432</strong>.</li>
-<li><strong>MaxPool.</strong> 32×32×32; parametre 0.</li>
-<li><strong>Conv 2.</strong> ⌊(32 + 2 − 3)/2⌋ + 1 = 16: çıktı 16×16×64. Parametre (3·3·32 + 1)·64 = 289·64 = <strong>18,496</strong>.</li>
-<li><strong>Toplam.</strong> 2,432 + 18,496 = <strong>20,928</strong>.</li>
+<div class="problem"><div class="ptitle">A3 · Lojistik regresyon</div><p>w = (0.5, −0.5), b = 0, örnek x = (2, 1), y = 1, η = 0.1, σ(0.5) ≈ 0.622. Bir gradyan adımından sonra w ve b nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Skor ve olasılık.</strong> z = 0.5·2 − 0.5·1 + 0 = 0.5; p = σ(0.5) = 0.622.</li>
+<li><strong>Hata.</strong> p − y = 0.622 − 1 = −0.378.</li>
+<li><strong>Güncelleme.</strong> w ← w − η·(p − y)·x = (0.5, −0.5) − 0.1·(−0.378)·(2, 1) = <strong>(0.576, −0.462)</strong>; b ← 0 − 0.1·(−0.378) = <strong>0.038</strong>. Örnek pozitif olduğu için ağırlıklar onun yönüne kaydı.</li>
 </ol></div></details>
-<h3>Deneme 4: Dikkat ağırlıkları</h3>
-<div class="problem"><div class="ptitle">Soru <span class="muted small">(10. hafta kalıbı)</span></div><p>q = (1, 1); anahtarlar k₁ = (1, 0), k₂ = (0, 2); değerler v₁ = (2, 0), v₂ = (0, 4); dₖ = 2. Ağırlıkları ve çıktıyı bulun. (e^0.707 ≈ 2.028, e^1.414 ≈ 4.113)</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
-<ol class="walk">
-<li><strong>Skorlar.</strong> q·k₁ = 1, q·k₂ = 2. √2'ye bölünce 0.707 ve 1.414.</li>
-<li><strong>Softmax.</strong> eˣ değerleri 2.028 ve 4.113, toplam 6.141. Ağırlıklar 2.028/6.141 = <strong>0.330</strong> ve 4.113/6.141 = <strong>0.670</strong>.</li>
-<li><strong>Çıktı.</strong> z = 0.330·(2, 0) + 0.670·(0, 4) = <strong>(0.66, 2.68)</strong>.</li>
+<div class="problem"><div class="ptitle">A4 · Perceptron</div><p>w = (1, −1), b = 0, η = 1, örnek x = (1, 2), y = +1. Bir yinelemeden sonra w ve b nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Tahmin.</strong> w·x + b = 1 − 2 = −1 &lt; 0: tahmin −1, gerçek +1. Yanlış.</li>
+<li><strong>Güncelleme.</strong> w ← w + η·y·x = (1, −1) + (1, 2) = <strong>(2, 1)</strong>; b ← 0 + 1 = <strong>1</strong>. Şimdi skor 2 + 2 + 1 = 5 &gt; 0: doğru.</li>
 </ol></div></details>
-<h3>Deneme 5: LSTM ve GRU parametresi</h3>
-<div class="problem"><div class="ptitle">Soru <span class="muted small">(10. hafta kalıbı)</span></div><p>Girdi boyutu 50, gizli boyut 100. LSTM ve GRU katmanlarının parametre sayısı?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
-<ol class="walk">
-<li><strong>Bir grup.</strong> 100·(50 + 100) + 100 = 15,000 + 100 = 15,100.</li>
-<li><strong>LSTM.</strong> 4·15,100 = <strong>60,400</strong>.</li>
-<li><strong>GRU.</strong> 3·15,100 = <strong>45,300</strong>.</li>
+<div class="problem"><div class="ptitle">A5 · SVM</div><p>Pozitifler (3, 2) ve (4, 4); negatifler (1, 0) ve (0, 0). Destek vektörlerini, w, b ve marjı bulun.</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Destek vektörleri.</strong> İki sınıfın birbirine en yakın noktaları x₊ = (3, 2) ve x₋ = (1, 0).</li>
+<li><strong>Kısa yol.</strong> w = 2·(x₊ − x₋)/‖x₊ − x₋‖² = 2·(2, 2)/8 = <strong>(0.5, 0.5)</strong>; b = 1 − w·x₊ = 1 − 2.5 = <strong>−1.5</strong>.</li>
+<li><strong>Marj.</strong> ‖w‖ = √0.5 ≈ 0.707; marj 1/‖w‖ ≈ <strong>1.414</strong>.</li>
+<li><strong>Denetim.</strong> (4, 4): 0.5·8 − 1.5 = 2.5 ≥ 1 ✓; (0, 0): −1.5, y·f = 1.5 ≥ 1 ✓.</li>
 </ol></div></details>
-<h3>Deneme 6: k-ortalamaları yakınsayana kadar yürütmek</h3>
-<div class="problem"><div class="ptitle">Soru <span class="muted small">(11. hafta kalıbı)</span></div><p>Noktalar (0, 0), (1, 0), (0, 1), (4, 4), (5, 4), (4, 5); başlangıç merkezleri m₁ = (0, 0), m₂ = (1, 0). k-ortalamaları yakınsayana kadar uygulayın.</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
-<ol class="walk">
-<li><strong>1. atama (uzaklık kareleri m₁, m₂).</strong> (0, 0): 0, 1 (küme 1). (1, 0): 1, 0 (küme 2). (0, 1): 1, 2 (küme 1). (4, 4): 32, 25; (5, 4): 41, 32; (4, 5): 41, 34 (üçü de küme 2).</li>
-<li><strong>1. güncelleme.</strong> m₁ = (0, 0.5); m₂ = ((1 + 4 + 5 + 4)/4, (0 + 4 + 4 + 5)/4) = (3.5, 3.25).</li>
-<li><strong>2. atama.</strong> (1, 0) için m₁'e 1 + 0.25 = 1.25, m₂'ye 6.25 + 10.56 = 16.81: küme 1'e geçer. Öteki noktalar yerinde kalır. Kümeler {(0, 0), (1, 0), (0, 1)} ve {(4, 4), (5, 4), (4, 5)}.</li>
-<li><strong>2. güncelleme.</strong> m₁ = (0.33, 0.33), m₂ = (4.33, 4.33).</li>
-<li><strong>3. atama.</strong> Hiçbir nokta küme değiştirmez: yakınsadı.</li>
+<div class="problem"><div class="ptitle">A6 · 2-2-1 ağ</div><p>Gizli katman ReLU, çıktı sigmoid. W = [(1, 0), (−1, 1)], b = (0, 0), v = (1, 1), c = −1; x = (1, 2), y = 1; σ(1) ≈ 0.731. h₁, h₂, u ve log-loss için ∂L/∂v₁ nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Gizli toplamlar.</strong> z₁ = 1·1 + 0·2 = 1, z₂ = −1·1 + 1·2 = 1; ReLU ile h = (1, 1).</li>
+<li><strong>Çıktı.</strong> u = 1·1 + 1·1 − 1 = <strong>1</strong>; p = σ(1) = 0.731.</li>
+<li><strong>Gradyan.</strong> Sigmoid ve log-loss birlikteyken çıktı hatası p − y = −0.269; ∂L/∂v₁ = (p − y)·h₁ = <strong>−0.269</strong>.</li>
 </ol></div></details>
-<h3>Deneme 7: Q-öğrenme ve ε-greedy</h3>
-<div class="problem"><div class="ptitle">Soru <span class="muted small">(12. hafta kalıbı)</span></div><p>(a) Q(s, a) = 4, r = 2, s′'ndeki Q değerleri 5 ve 1, α = 0.2, γ = 0.8. Yeni Q(s, a)? (b) s′'nde iki eylem var ve ε = 0.2 ile ε-greedy uygulanıyor; her eylemin seçilme olasılığı?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
-<ol class="walk parts">
-<li><strong>(a)</strong> En iyi sonraki değer 5; hedef 2 + 0.8·5 = 6; fark 6 − 4 = 2; yeni Q = 4 + 0.2·2 = <strong>4.4</strong>.</li>
-<li><strong>(b)</strong> En iyi eylem (Q = 5) 0.8 + 0.2/2 = <strong>0.9</strong>, öteki eylem 0.2/2 = <strong>0.1</strong> olasılıkla seçilir.</li>
+<div class="problem"><div class="ptitle">A7 · k-means</div><p>Tek boyutlu noktalar 1, 2, 6, 7, 9; merkezler m₁ = 1, m₂ = 6. Bir yinelemeden sonra merkezler nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Atama.</strong> 1 ve 2, m₁'e yakın; 6, 7 ve 9, m₂'ye yakın.</li>
+<li><strong>Güncelleme.</strong> m₁ = (1 + 2)/2 = <strong>1.5</strong>; m₂ = (6 + 7 + 9)/3 = <strong>7.33</strong>.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A8 · Dendrogram</div><p>Dört gözlemin uzaklıkları: d(A, B) = 3, d(A, C) = 7, d(A, D) = 9, d(B, C) = 5, d(B, D) = 8, d(C, D) = 2. Tekil ve tam bağlantıda birleşme yükseklikleri nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>İlk iki birleşme (ikisinde de aynı).</strong> En küçük d(C, D) = 2: {C, D}. Sonra d(A, B) = 3: {A, B}.</li>
+<li><strong>Tekil bağlantı.</strong> Son birleşme en yakın çift: min(7, 9, 5, 8) = 5. Yükseklikler <strong>2, 3, 5</strong>.</li>
+<li><strong>Tam bağlantı.</strong> Son birleşme en uzak çift: max(7, 9, 5, 8) = 9. Yükseklikler <strong>2, 3, 9</strong>.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A9 · Naive Bayes</div><p>Spam: “kazan para”, “para hediye kazan”. Normal: “toplantı yarın”, “proje para”. Laplace düzeltmesiyle “para hediye” metninin sınıfı ve spam olasılığı nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Önsel ve sözlük.</strong> P(spam) = P(normal) = 0.5. Sözlük {kazan, para, hediye, toplantı, yarın, proje}: |V| = 6. Spamde 5 kelime, normalde 4: paydalar 11 ve 10.</li>
+<li><strong>Olasılıklar.</strong> Spam: P(para) = (2 + 1)/11 = 3/11, P(hediye) = (1 + 1)/11 = 2/11. Normal: P(para) = (1 + 1)/10 = 2/10, P(hediye) = (0 + 1)/10 = 1/10.</li>
+<li><strong>Çarpımlar.</strong> Spam 0.5·(3/11)·(2/11) = 0.0248; normal 0.5·(2/10)·(1/10) = 0.0100.</li>
+<li><strong>Karar.</strong> <strong>Spam</strong>; P(spam | metin) = 0.0248/(0.0248 + 0.0100) ≈ <strong>0.71</strong>.</li>
 </ol></div></details>
 
-<h3>Sınırsız karma alıştırma</h3>
-<p>Deneme sorularını bitirdiyseniz aşağıdaki üreteç 9–12. haftaların hesap kalıplarından sınırsız soru üretir; ara sınav konuları için <a href="drill.html">alıştırma üretecinin</a> tamamını kullanın.</p>
+<h3>B bölümü: tablo ve kod okuma</h3>
+<div class="problem"><div class="ptitle">B1 · Karmaşıklık matrisi</div><p>TP = 40, FP = 10, FN = 20, TN = 30. Accuracy, precision, recall, specificity ve F1 nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>n = 100. Accuracy (40 + 30)/100 = <strong>0.70</strong>. Precision 40/(40 + 10) = <strong>0.80</strong>. Recall 40/(40 + 20) = <strong>0.667</strong>. Specificity 30/(30 + 10) = <strong>0.75</strong>. F1 = 2·0.80·0.667/(0.80 + 0.667) = <strong>0.727</strong>.</p></div></details>
+<div class="problem"><div class="ptitle">B2 · ROC-AUC</div><p>Bir modelin skorlara göre büyükten küçüğe sıralanmış örneklerinin gerçek sınıfları: +, +, −, +, −, −. AUC nedir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>AUC, rastgele bir pozitifin rastgele bir negatiften yüksek skor alma oranıdır. 3·3 = 9 çift var. 3. sıradaki negatifin önünde 2 pozitif, 5. ve 6. sıradakilerin önünde 3'er pozitif: 2 + 3 + 3 = 8. AUC = 8/9 ≈ <strong>0.889</strong>.</p></div></details>
+<div class="problem"><div class="ptitle">B3 · Kod okuma: eğitim döngüsü</div><pre class="code">for xb, yb in loader:
+    loss = loss_fn(model(xb), yb)
+    loss.backward()
+    opt.step()</pre><p>Bu döngüde eksik olan satır nedir ve eksikliği neye yol açar? Doğrulamadan önce hangi çağrı unutulmamalıdır?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p><code>opt.zero_grad()</code> eksik: gradyanlar her adımda öncekilerin üstüne birikir, güncellemeler yanlış ve giderek büyük olur, kayıp düzgün düşmez. Doğrulamadan önce <code>model.eval()</code> çağrılmalıdır; yoksa dropout açık kalır ve toplu normalleştirme mini yığın istatistiklerini kullanır.</p></div></details>
+<div class="problem"><div class="ptitle">B4 · Kod okuma: veri sızıntısı</div><pre class="code">X_s = StandardScaler().fit_transform(X)
+scores = cross_val_score(SVC(), X_s, y, cv=5)</pre><p>Bu kodda yanlış olan nedir, nasıl düzeltilir?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>Ölçekleyici bütün veriye uydurulduğu için her katın doğrulama kısmının ortalaması ve standart sapması eğitime sızdı; skorlar iyimser çıkar. Düzeltme: ölçekleyiciyi modelle bir <code>Pipeline</code>'a koymak (<code>make_pipeline(StandardScaler(), SVC())</code>) ve çapraz doğrulamayı bu boru hattıyla yapmak; böylece ölçekleyici her katta yalnız eğitim kısmına uydurulur.</p></div></details>
+<div class="problem"><div class="ptitle">B5 · Tablo okuma: CNN katmanları</div><p>Girdi 1×28×28. Conv 6 filtre 5×5 (p = 0), MaxPool 2, Conv 16 filtre 5×5 (p = 0), MaxPool 2, Flatten, Linear 10. Her katmanın çıktı boyutu ve toplam parametre sayısı?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>Conv 1: 6×24×24, parametre (5·5·1 + 1)·6 = 156. Pool: 6×12×12. Conv 2: 16×8×8, parametre (5·5·6 + 1)·16 = 2,416. Pool: 16×4×4 = 256. Linear: 256·10 + 10 = 2,570. Toplam <strong>5,142</strong>.</p></div></details>
+
+<h3>C bölümü: terim listesi</h3>
+<p>Her terimi bir cümleyle tanımlayın, sonra karşılaştırın.</p>
+<details class="solution"><summary>Terimler ve kısa tanımları</summary><div class="body"><ul>
+<li><strong>Aşırı uyum:</strong> modelin eğitim verisindeki gürültüyü de öğrenip yeni veride kötü yapması.</li>
+<li><strong>Düzenlileştirme:</strong> kayba bir karmaşıklık cezası ekleyerek modeli basit kalmaya zorlamak.</li>
+<li><strong>Çapraz doğrulama:</strong> veriyi k parçaya bölüp her parçayı bir kez doğrulama yaparak başarıyı ortalamak.</li>
+<li><strong>Veri sızıntısı:</strong> test ya da doğrulama bilgisinin eğitime karışması; skorlar olduğundan iyi görünür.</li>
+<li><strong>Yanlılık:</strong> modelin varsayımları yüzünden yapılan sistematik hata (fazla basit model).</li>
+<li><strong>Varyans:</strong> modelin eğitim verisindeki küçük değişikliklere aşırı duyarlı olması (fazla esnek model).</li>
+<li><strong>Destek vektörü:</strong> SVM'de sınıra en yakın, marjı belirleyen noktalar.</li>
+<li><strong>Torba dışı (OOB) hata:</strong> her ağacın bootstrap örnekleminde görmediği örneklerle ölçülen hata.</li>
+<li><strong>Bilgi kazancı:</strong> bir bölmenin entropiyi ne kadar azalttığı.</li>
+<li><strong>Dropout:</strong> eğitimde nöronların bir kısmını rastgele kapatan düzenlileştirme.</li>
+<li><strong>Siluet katsayısı:</strong> bir noktanın kendi kümesine, en yakın komşu kümeye göre ne kadar iyi oturduğu (−1 ile 1 arası).</li>
+<li><strong>Laplace düzeltmesi:</strong> sayımlara 1 ekleyerek görülmemiş kelimenin olasılığının 0 çıkmasını önlemek.</li>
+</ul></div></details>
+
+<h3>D bölümü: sıralama ve eşleştirme</h3>
+<div class="problem"><div class="ptitle">D1 · Sıralama</div><p>(a) k-means: [güncelle, başlat, durana kadar tekrarla, ata]. (b) PyTorch adımı: [opt.step(), loss_fn(...), opt.zero_grad(), model(xb), loss.backward()]. (c) PCA: [özvektörleri bul, merkezle, izdüşür, kovaryansı hesapla].</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>(a) başlat, ata, güncelle, durana kadar tekrarla. (b) model(xb), loss_fn(...), opt.zero_grad(), loss.backward(), opt.step() (zero_grad'ın backward'dan önce olması yeter). (c) merkezle, kovaryansı hesapla, özvektörleri bul, izdüşür.</p></div></details>
+<div class="problem"><div class="ptitle">D2 · Eşleştirme: yöntem ve ana hiperparametre</div><p>Yöntemler: kNN, karar ağacı, rastgele orman, SVM, k-means, Naive Bayes. Hiperparametreler: C ve γ; Laplace α; k ve uzaklık ölçüsü; n_estimators ve max_features; max_depth; k ve başlatma.</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>kNN: k ve uzaklık ölçüsü. Karar ağacı: max_depth. Rastgele orman: n_estimators ve max_features. SVM: C ve γ. k-means: k ve başlatma (k-means++). Naive Bayes: Laplace α.</p></div></details>
+<div class="problem"><div class="ptitle">D3 · Eşleştirme: yöntem ve zayıf yanı</div><p>Yöntemler: kNN, karar ağacı, k-means, Naive Bayes, SVM. Zayıf yanlar: bağımsızlık varsayımı çiğnenir; tahmini yavaş, ölçeğe duyarlı; kararsız, kolay aşırı uyar; n büyükken yavaş, olasılık vermez; k verilmeli, aykırı değere duyarlı.</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>kNN: tahmini yavaş, ölçeğe duyarlı. Karar ağacı: kararsız, kolay aşırı uyar. k-means: k verilmeli, aykırı değere duyarlı. Naive Bayes: bağımsızlık varsayımı çiğnenir. SVM: n büyükken yavaş, olasılık vermez.</p></div></details>
+
+<h3>E bölümü: kelime bankası</h3>
+<div class="problem"><div class="ptitle">E1 · Boşluk doldurma</div><p>Kelime bankası: <em>artar, azalır, değişmez, yanlılık, varyans, doğrulama, test</em>. (1) kNN'de k arttıkça varyans ___. (2) Karar ağacında max_depth arttıkça aşırı uyum riski ___. (3) Ridge'de λ arttıkça ___ artar. (4) Rastgele ormanda ağaç sayısı arttıkça yanlılık ___. (5) Hiperparametre ___ kümesiyle seçilir. (6) ___ kümesine yalnız en sonda bir kez bakılır. (7) Yumuşak marjlı SVM'de C arttıkça marj ___. (8) Daha çok eğitim verisi ___ azaltır.</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>(1) azalır. (2) artar. (3) yanlılık. (4) değişmez. (5) doğrulama. (6) test. (7) azalır (dar sokak, daha az ihlal). (8) varyansı.</p></div></details>
+
+<h3>Sınırsız alıştırma (kapsamdaki haftalar)</h3>
+<p>Aşağıdaki üreteç 1–9. ve 11. haftaların hesap kalıplarından her basışta yeni soru üretir.</p>
 <div data-widget="drill" data-set="final"></div>
 
-<h2>Finale kalan günler için çalışma planı</h2><p class="h-en" lang="en">A study plan for the days before the final</p>
+<h2>Son iki gün için çalışma planı</h2><p class="h-en" lang="en">A plan for the last two days</p>
 <ol>
-<li><strong>20–26 Kasım:</strong> 8. hafta tasarım soruları (Boole ve bölge MLP'leri, <a href="w8-nn.html">Boole aracında</a> denetleyerek) ve 9. hafta evrişim ile parametre sayma problemlerinin hepsi.</li>
-<li><strong>27 Kasım–1 Aralık:</strong> 10. hafta: dikkat, kosinüs, Word2Vec, LSTM/GRU sayıları ve kapıların görevleri; kavram sorularının cevaplarını kendi cümlelerinizle yazın.</li>
-<li><strong>2–5 Aralık:</strong> 11. ve 12. hafta: k-ortalamalar, dendrogram, siluet, Naive Bayes, Q güncellemesi.</li>
-<li><strong>Finalden önceki son günler:</strong> bu sayfadaki deneme sorularını süre tutarak çözün, <a href="hyper.html">hiperparametre tablosunu</a> bir kez doldurun, ara sınav konularını <a href="drill.html">alıştırma üretecinde</a> tazeleyin ve <a href="cheatsheet.html">formül kâğıdını</a> okuyun.</li>
+<li><strong>Dokuz kalıbı kâğıtta bir kez çözün.</strong> Yukarıdaki A bölümü bunun için yazıldı; sonra her biri için alıştırma üretecinden iki soru daha çözün.</li>
+<li><strong>Hiperparametre tablosunu doldurun.</strong> 10. hafta (RNN, Transformer) ve 12. hafta (pekiştirmeli öğrenme) satırlarını atlayın.</li>
+<li><strong>Her haftanın “Özün özü” kutusunu ve sık hatalarını okuyun.</strong> C, D ve E bölümlerinin cevapları büyük ölçüde oradadır.</li>
+<li><strong>Son akşam</strong> <a href="cheatsheet.html">formül kâğıdına</a> bakın; sınavda formül sayfası verilecek, ama hangi formülün nerede kullanıldığını bilmek zaman kazandırır.</li>
 </ol>
-
-<h2>Kendini sına: kısa sorular</h2><p class="h-en" lang="en">Self-check: short questions</p>
-<div class="quiz" data-answer="3"><p>Bir evrişim katmanında 3×3 filtre, girdi 16 kanal, 32 filtre. Parametre sayısı?</p><ol>
-<li data-why="Girdi kanallarını unutmayın.">32·(3·3 + 1) = 320</li>
-<li data-why="Parametre sayısı görüntü boyutuna bağlı değildir.">Görüntü boyutu bilinmeden hesaplanamaz</li>
-<li data-why="">32·(3·3·16 + 1) = 4,640</li>
-<li data-why="Bias filtre başınadır.">3·3·16·32 + 16 = 4,624</li></ol><div class="explain">Her filtre girdinin 16 kanalının hepsine baktığı için 3·3·16 = 144 ağırlığa ve bir bias'a sahiptir; filtre başına 145 parametre eder. Katmanda 32 filtre olduğu için toplam 32·145 = 4,640 parametre vardır.</div></div>
-<div class="quiz" data-answer="4"><p>Toplu normalleştirmenin (BN) asıl yararı nedir?</p><ol>
-<li data-why="BN parametre ekler (γ, β).">Parametre sayısını azaltmak</li>
-<li data-why="Tahminde eğitimdeki yürüyen ortalamalar kullanılır.">Tahminde her mini yığını ayrı normalleştirmek</li>
-<li data-why="Düzenlileştirme etkisi zayıf, yan üründür.">Dropout'un yerine geçen güçlü bir düzenlileştirici olmak</li>
-<li data-why="">Değerlerin dağılımını sabitleyip eğitimi hızlandırmak ve kararlı kılmak (daha büyük η)</li></ol><div class="explain">Toplu normalleştirme her katmanın değerlerini mini yığın içinde ortalaması 0, varyansı 1 olacak biçimde ölçekler. Sonraki katmanların gördüğü dağılım eğitim boyunca fazla değişmez; eğitim daha hızlı ve kararlı ilerler.</div></div>
-<div class="quiz" data-answer="2"><p>Dikkatte softmax nasıl uygulanır?</p><ol>
-<li data-why="Her sorgunun ağırlıkları ayrı ayrı 1'e tamamlanmalı.">Bütün skor tablosuna birden</li>
-<li data-why="">Her satıra (her sorguya) ayrı ayrı</li>
-<li data-why="Sütunlar anahtarlardır; normalleştirme sorgu başınadır.">Her sütuna ayrı ayrı</li>
-<li data-why="Softmax değerlere değil skorlara uygulanır.">Değer vektörlerine</li></ol><div class="explain">Her sorgu kendi dikkat dağılımını üretir; bu yüzden skor tablosunun her satırı ayrı softmax'tan geçer ve her satırın ağırlıkları toplamı 1 olur.</div></div>
-<div class="quiz" data-answer="1"><p>LSTM'nin GRU'dan fazla olan nesi vardır?</p><ol>
-<li data-why="">Ayrı bir hücre durumu ve bir kapı daha (toplam 4 grup ağırlık)</li>
-<li data-why="İkisinde de toplamalı yol vardır.">Toplamalı bir güncelleme yolu</li>
-<li data-why="GRU da sigmoid kapılar kullanır.">Sigmoid kapılar</li>
-<li data-why="İkisi de BPTT ile eğitilir.">BPTT ile eğitilebilmesi</li></ol><div class="explain">LSTM'de hücre durumu cₜ ile gizli durum hₜ ayrıdır ve üç kapı ile bir aday vardır (4 grup); GRU'da yalnız hₜ, iki kapı ve bir aday vardır (3 grup).</div></div>
-<div class="quiz" data-answer="3"><p>k-ortalamalar hangi durumda en çok zorlanır?</p><ol>
-<li data-why="Bu, k-ortalamaların en iyi çalıştığı durumdur.">Ayrık, küresel ve benzer büyüklükte kümeler</li>
-<li data-why="k-ortalamalar O(k·n) ile hızlıdır.">Çok sayıda nokta</li>
-<li data-why="">Halka ya da hilal biçimli, yoğunluğu farklı kümeler ve aykırı değerler</li>
-<li data-why="İki boyut sorun değildir.">İki boyutlu veri</li></ol><div class="explain">Her nokta en yakın merkeze atandığı için kümeler yaklaşık küresel olur; biçimi farklı kümeleri bulamaz ve merkez bir ortalama olduğu için aykırı değerler onu kendine çeker.</div></div>
-<div class="quiz" data-answer="4"><p>Q-öğrenmeyi “politika dışı” yapan nedir?</p><ol>
-<li data-why="Q-öğrenme modelsizdir.">Çevrenin modelini kullanması</li>
-<li data-why="Keşif yapılır; bu tek başına politika dışı yapmaz.">Hiç keşif yapmaması</li>
-<li data-why="Monte Carlo gibi bölümün sonunu beklemez.">Bölüm bitince güncellemesi</li>
-<li data-why="">Hedefte ajanın yapacağı eylem yerine en iyi eylemin değerinin (max) kullanılması</li></ol><div class="explain">Ajan keşif yaparken en iyi olmayan eylemler seçse de güncelleme hedefi r + γ·max Q(s′, a′) en iyi politikaya göre hesaplanır; bu yüzden ajan başka bir davranışı izlerken en iyi politikayı öğrenir.</div></div>
-<div class="quiz" data-answer="2"><p>Metin belgelerini karşılaştırırken kosinüs benzerliği neden Öklid uzaklığına tercih edilir?</p><ol>
-<li data-why="İkisi de benzer maliyettedir.">Hesabı çok daha ucuz olduğu için</li>
-<li data-why="">Belgenin uzunluğundan etkilenmeyip yalnız kelime dağılımının yönüne baktığı için</li>
-<li data-why="Kosinüs de negatif olabilir.">Her zaman pozitif olduğu için</li>
-<li data-why="Kosinüs bir benzerliktir, uzaklık değildir; üçgen eşitsizliği burada önemli değil.">Üçgen eşitsizliğini sağladığı için</li></ol><div class="explain">Uzun bir belgenin kelime sayısı vektörü uzundur; Öklid uzaklığı bu uzunluk farkını da sayar. Kosinüs yalnız açıya baktığı için aynı konudaki kısa ve uzun belgeleri benzer bulur.</div></div>
-<div class="quiz" data-answer="1"><p>Aktarımlı öğrenmede az veri ve benzer bir alan varsa ne yapılır?</p><ol>
-<li data-why="">Ön eğitilmiş gövde dondurulur, yalnız yeni son katman eğitilir</li>
-<li data-why="Az veriyle bütün ağı büyük öğrenme oranıyla eğitmek ön eğitim bilgisini siler ve aşırı uyuma yol açar.">Bütün ağ büyük öğrenme oranıyla yeniden eğitilir</li>
-<li data-why="Ön eğitilmiş ağırlıkların amacı tam olarak bunu önlemektir.">Ağ sıfırdan rastgele ağırlıklarla eğitilir</li>
-<li data-why="Son katman sınıf sayınıza göre değiştirilmelidir.">Son katman olduğu gibi kullanılır</li></ol><div class="explain">Ön eğitilmiş ağın genel öznitelikleri zaten işe yarar; az veriyle yalnız yeni başı eğitmek aşırı uyumu önler. Çok veri ya da farklı bir alan varsa daha çok katman küçük bir öğrenme oranıyla ince ayarlanır.</div></div>
-
 </div></main>
 </body>
 </html>

@@ -28,7 +28,7 @@ export const NAV = [
     { id: "w12-rl", week: 12, title: "Pekiştirmeli öğrenme", desc: "MDP, değer yinelemesi, Q-öğrenme, ε-greedy, TD ve Monte Carlo, DQN; adillik ve MLOps." },
   ] },
   { part: "Sınavlar ve alıştırma", items: [
-    { id: "exam-final", title: "Final rehberi", desc: "Bütün dersin kapsamı, soru kalıpları, geçmiş final soruları ve adım adım çözümlü deneme soruları." },
+    { id: "exam-final", title: "Final rehberi", desc: "13 Aralık: kapsam 1–9 ve 11. haftalar, beş bölümlük biçim, dokuz elle çözülecek kalıp ve final biçiminde deneme." },
     { id: "exam-midterm", title: "Ara sınav rehberi", desc: "1–7. haftaların soru kalıpları, sık hatalar, kısa sorular." },
     { id: "sample-midterm", title: "Örnek ara sınav: çözüm", desc: "Örnek sınavın bütün soruları adım adım, hesaplar sitede doğrulandı." },
     { id: "drill", title: "Alıştırma üreteci", desc: "Bütün haftaların hesap kalıplarından sınırsız rastgele soru, cevap denetimi ve adım adım çözüm." },
@@ -93,7 +93,7 @@ function buildHeader() {
   const left = untilMidterm();
   const pill = left
     ? h("a", { class: "exam-pill", href: "exam-midterm.html", title: "Ara sınav: 9 Kasım 2026 Pazartesi, 16:30" }, h("span", { class: "ic ic-clock", "aria-hidden": "true" }), h("span", { class: "long" }, "Ara sınava "), left.d > 0 ? `${left.d} g ${left.h} sa` : `${left.h} sa ${left.m} dk`)
-    : h("a", { class: "exam-pill", href: "exam-final.html", title: "Final: 7–18 Aralık" }, "Final: 7–18 Aralık");
+    : h("a", { class: "exam-pill", href: "exam-final.html", title: "Final: 13 Aralık Pazar 14:50" }, "Final: 13 Aralık");
   const gh = h("a", { class: "icon-btn", href: REPO, target: "_blank", rel: "noopener", title: "GitHub'daki kaynak kod", "aria-label": "GitHub'daki kaynak kod" });
   gh.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg>';
   return h("header", { class: "site-header" }, menu, brand, h("div", { class: "header-spacer" }), h("div", { class: "header-actions" }, pill, enBtn, gh, themeBtn));
