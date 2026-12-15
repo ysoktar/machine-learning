@@ -204,17 +204,17 @@ a.card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
 .card h3 { margin: 0.1rem 0 0.3rem; font-size: 1.02rem; }
 .card p { margin: 0; color: var(--text-2); font-size: 0.9rem; }
 .card .card-top { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
-.callout { margin: 1rem 0; padding: 0.75rem 1rem; border-radius: var(--radius); border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--surface); }
+.callout { margin: 1rem 0; padding: 0.75rem 1rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
 .callout > :first-child { margin-top: 0; }
 .callout > :last-child { margin-bottom: 0; }
 .callout-title { font-weight: 650; margin-bottom: 0.25rem; }
 .callout-title .ic { margin-right: 0.4rem; vertical-align: -0.15em; }
 .callout-title + * { margin-top: 0; }
 .callout p { margin: 0.45rem 0; }
-.callout.exam { border-left-color: var(--s7); background: color-mix(in srgb, var(--s7) 6%, var(--surface)); }
-.callout.warn { border-left-color: var(--warn); background: var(--warn-wash); }
-.callout.tip { border-left-color: var(--good); background: var(--good-wash); }
-.callout.news { border-left-color: var(--accent); background: var(--accent-wash); }
+.callout.exam { border-color: color-mix(in srgb, var(--s7) 30%, var(--border)); background: color-mix(in srgb, var(--s7) 6%, var(--surface)); }
+.callout.warn { border-color: color-mix(in srgb, var(--warn) 35%, var(--border)); background: var(--warn-wash); }
+.callout.tip { border-color: color-mix(in srgb, var(--good) 30%, var(--border)); background: var(--good-wash); }
+.callout.news { border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); background: var(--accent-wash); }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
 .hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; margin-bottom: 1rem; }
@@ -351,7 +351,9 @@ textarea.data { width: 100%; min-height: 7rem; font: 0.88rem/1.45 var(--mono); p
 .recipe p { margin: 0.3rem 0 0; }
 ul.mistakes { list-style: none; padding-left: 0; }
 ul.mistakes li { position: relative; padding: 0.35rem 0.6rem 0.35rem 2rem; margin: 0.3rem 0; border-radius: 8px; background: var(--bad-wash); }
-ul.mistakes li::before { content: "✗"; position: absolute; left: 0.7rem; color: var(--bad); font-weight: 700; }
+ul.mistakes li::before { content: ""; position: absolute; left: 0.7rem; top: 0.62rem; width: 0.85em; height: 0.85em; background-color: var(--bad);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22/%3E%3C/svg%3E") center / contain no-repeat; }
 .problem .ptitle { color: var(--s7); }
 
 /* figures */
@@ -369,7 +371,7 @@ figure.fig figcaption { font-size: 0.86rem; color: var(--text-2); text-align: ce
 .plot text.fig-sub { fill: var(--text-2); font-size: 11px; }
 
 /* beginner blocks */
-.intuition { margin: 0.8rem 0 1rem; padding: 0.75rem 1rem; border-radius: var(--radius); background: color-mix(in srgb, var(--s4) 10%, var(--surface)); border-left: 4px solid var(--s4); }
+.intuition { margin: 0.8rem 0 1rem; padding: 0.75rem 1rem; border-radius: var(--radius); background: color-mix(in srgb, var(--s4) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--s4) 30%, var(--border)); }
 .intuition > :first-child { margin-top: 0; } .intuition > :last-child { margin-bottom: 0; }
 .intuition-title { font-weight: 650; margin-bottom: 0.25rem; }
 .tryit { margin: 0.8rem 0 1rem; padding: 0.7rem 1rem; border-radius: var(--radius); border: 1px solid var(--border-strong); background: var(--surface); }
@@ -537,7 +539,7 @@ label.block input { display: block; max-width: 100%; box-sizing: border-box; }
 .plot .kc0 { fill: var(--pos); } .plot .kc1 { fill: var(--neg); } .plot .kc2 { fill: var(--s3); } .plot .kc3 { fill: var(--s4); }
 .plot .kring { fill: none; stroke-width: 2.5; } .plot .kring.kc0 { stroke: var(--pos); } .plot .kring.kc1 { stroke: var(--neg); } .plot .kring.kc2 { stroke: var(--s3); } .plot .kring.kc3 { stroke: var(--s4); }
 td.hlc { background: var(--accent-wash); font-weight: 600; }
-.essence { margin: 0.8rem 0 1.2rem; padding: 0.75rem 1rem; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-left: 4px solid var(--accent); }
+.essence { margin: 0.8rem 0 1.2rem; padding: 0.75rem 1rem; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); }
 .essence-title { font-weight: 700; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.4rem; }
 .essence-title .ic { color: var(--accent); }
 .essence ol { margin: 0.2rem 0 0.4rem; padding-left: 1.3rem; }
@@ -612,3 +614,11 @@ h2 { letter-spacing: -0.01em; }
 .checklist label { display: flex; gap: 0.55rem; align-items: flex-start; cursor: pointer; }
 .checklist input { margin-top: 0.3rem; flex: none; accent-color: var(--accent); }
 .checklist input:checked + span { color: var(--muted); }
+
+/* browser surfaces in the site's own palette */
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+:root { accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: var(--border-strong) transparent; }
+table.simple td, .mat span, .formula { font-variant-numeric: tabular-nums; }
+/* a question and its solution are one group: tight inside, generous before the next question */
+.problem:has(+ details.solution) { margin-bottom: 0.35rem; }
+.problem + details.solution { margin-top: 0.35rem; margin-bottom: 1.6rem; }

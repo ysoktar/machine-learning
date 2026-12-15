@@ -120,10 +120,9 @@ function buildSidebar(current) {
 }
 
 function buildKicker(info) {
-  if (!info || info.id === "index") return null;
-  const k = h("div", { class: "kicker" }, h("span", {}, info.part));
-  if (info.week) k.append(h("span", { class: "chip" }, `${info.week}. hafta`));
-  return k;
+  // only the week number tells the reader where they are; the part name above every title was noise
+  if (!info?.week) return null;
+  return h("div", { class: "kicker" }, h("span", { class: "chip" }, `${info.week}. hafta`));
 }
 function buildPager(id) {
   const i = ALL.findIndex((p) => p.id === id);

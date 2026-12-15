@@ -16,7 +16,7 @@
 <p class="lead">Ara sınav 1–7. haftaları kapsıyordu. Ondan sonra işlenip finalde de sorulacak üç hafta var: sinir ağları (8. hafta), derin öğrenme ve evrişimli ağlar (9. hafta), gözetimsiz öğrenme ve Naive Bayes (11. hafta). Bu sayfa üçünü baştan, konuyu bilmeyen birine anlatır gibi ve kısa tutarak anlatır. Ayrıntı, daha çok örnek ve hocanın çalışma soruları her haftanın kendi sayfasında.</p>
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Neden önemli?</div><p>Puanlar on haftaya eşit dağıldığı için bu üç hafta finalin yaklaşık %30'u. Hocanın örnek finalinde A bölümünün on iki kutusundan altısı (A4, A5, A6) ve B2 bu haftalardan geldi.</p></div>
 
-<h2>1. Sinir ağları (8. hafta)</h2><p class="h-en" lang="en">Neural networks (week 8)</p>
+<h2>Sinir ağları (8. hafta)</h2><p class="h-en" lang="en">Neural networks (week 8)</p>
 
 <h3>Tek nöron neden yetmez?</h3>
 <p>Bir nöron, 4. haftadaki perceptron ya da lojistik regresyonla aynı şeyi yapar: girdilerin ağırlıklı toplamını alır ve bir işlevden geçirir. Bu yüzden düzlemde yalnız tek bir doğru çizebilir. XOR'da (0, 0) ile (1, 1) bir sınıfta, (0, 1) ile (1, 0) öbür sınıftadır ve bu dört noktayı tek doğruyla ayırmak mümkün değildir. Çözüm, birkaç nöronu yan yana koyup (gizli katman) çıktılarını başka bir nöronda birleştirmektir: her gizli nöron bir doğru çizer, çıkış nöronu bu doğruların bölgelerini birleştirir.</p>
@@ -43,7 +43,7 @@
 <p><strong>Öğrenme oranı η</strong> adımın büyüklüğüdür: çok küçükse yavaş ilerler, çok büyükse en küçük noktanın üstünden atlar ve kayıp büyür. <strong>Epoch</strong> bütün eğitim verisinden bir kez geçmek, <strong>mini yığın</strong> tek bir güncellemede kullanılan küçük örnek grubudur. <strong>Momentum</strong> önceki adımların yönünü biriktirir (v ← βv + g, θ ← θ − ηv); <strong>Adam</strong> buna parametre başına adım ölçeği ekler ve genellikle ilk denenendir. <strong>Erken durdurma</strong> doğrulama kaybını izler: sabır P ise, kayıp art arda P epoch en iyi değerini geçemediğinde durulur ve en iyi epoch'un ağırlıkları geri yüklenir.</p>
 <p class="small muted">Ayrıntı ve hocanın on çalışma sorusu: <a href="w8-nn.html">8. hafta sayfası</a>.</p>
 
-<h2>2. Derin öğrenme ve evrişimli ağlar (9. hafta)</h2><p class="h-en" lang="en">Deep learning and convolutional networks (week 9)</p>
+<h2>Derin öğrenme ve evrişimli ağlar (9. hafta)</h2><p class="h-en" lang="en">Deep learning and convolutional networks (week 9)</p>
 
 <h3>Derin ağları eğitmenin zorlukları</h3>
 <p>Katman sayısı arttıkça geri yayılımda gradyan her katmanda bir türevle çarpılır. Sigmoidin türevi en çok 0.25 olduğu için beş katmandan sonra gradyan en iyi durumda 0.25⁵ ≈ 0.001 kadar küçülür ve ilk katmanlar neredeyse öğrenmez (kaybolan gradyan). Çareler: ReLU, doğru ilk değer, yığın normalleştirme ve artık bağlantılar.</p>
@@ -71,7 +71,7 @@
 <p>Az veriniz varsa büyük bir veri setinde (ImageNet) önceden eğitilmiş bir ağı alırsınız: gövdeyi dondurur, yalnız son katmanı kendi sınıf sayınıza göre değiştirip eğitirsiniz (aktarımlı öğrenme). Son katmanı Linear(512, 1000) olan bir ResNet'i 4 sınıfa uyarlamak Linear(512, 4) eğitmek demektir: 512·4 + 4 = 2052 parametre.</p>
 <p class="small muted">Ayrıntı ve hocanın on çalışma sorusu: <a href="w9-cnn.html">9. hafta sayfası</a>.</p>
 
-<h2>3. Gözetimsiz öğrenme ve Naive Bayes (11. hafta)</h2><p class="h-en" lang="en">Unsupervised learning and naive Bayes (week 11)</p>
+<h2>Gözetimsiz öğrenme ve Naive Bayes (11. hafta)</h2><p class="h-en" lang="en">Unsupervised learning and naive Bayes (week 11)</p>
 <p>Gözetimsiz öğrenmede etiket yoktur; amaç verinin kendi yapısını bulmaktır. Üç ana iş var: benzer noktaları gruplamak (kümeleme), veriyi daha az boyutla özetlemek (boyut indirgeme) ve olağandışı noktaları bulmak (anomali tespiti).</p>
 
 <h3>k-means</h3>

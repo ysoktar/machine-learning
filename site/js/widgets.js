@@ -2146,7 +2146,7 @@ W.termquiz = (ds) => {
   const mask = (t) => {
     let d = t.def;
     const pats = [t.term, t.en, ...t.term.split(/\s*[,(]\s*|\)/)].filter((x) => x && x.trim().length > 2).map((x) => esc(x.trim())).sort((a, b) => b.length - a.length);
-    try { d = d.replace(new RegExp(t.match, "giu"), "___"); } catch { /* the match is not a valid regex here */ }
+    d = d.replace(new RegExp(t.match, "giu"), "___");
     for (const p of pats) d = d.replace(new RegExp(p, "giu"), "___");
     // Turkish adds suffixes ("kategori" → "kategorik"), so a word that starts with a term word's stem is masked too
     for (const w of t.term.split(/[^\p{L}]+/u).filter((x) => x.length >= 4)) {
@@ -2159,7 +2159,7 @@ W.termquiz = (ds) => {
   const round = () => {
     const list = shuffle(pool.slice()).slice(0, 12).sort((a, b) => a.term.localeCompare(b.term, "tr"));
     const asked = shuffle(list.slice()).slice(0, 3);
-    const inputs = asked.map(() => h("input", { type: "text", inputmode: "numeric", size: 3, "aria-label": "terimin numarası" }));
+    const inputs = asked.map(() => h("input", { type: "text", size: 12, autocomplete: "off", "aria-label": "terimin numarası ya da adı" }));
     const marks = asked.map(() => h("span", { class: "small" }));
     const check = () => {
       asked.forEach((t, i) => {
@@ -2175,7 +2175,7 @@ W.termquiz = (ds) => {
     const tally = h("p", { class: "small muted" }, score.all ? `Bu tarayıcıda ${score.all} sorudan ${score.ok} doğru.` : "Her turda üç tarif ve on iki terim gelir; cevabı numarayla ya da terimin adıyla yazabilirsiniz.");
     body.replaceChildren(
       h("ol", { class: "term-list" }, list.map((t) => h("li", {}, t.term))),
-      h("ol", { class: "walk" }, asked.map((t, i) => h("li", {}, h("span", {}, mask(t)), h("div", { class: "controls", style: { margin: "0.35rem 0 0.2rem" } }, h("label", {}, "Numara ", inputs[i]), marks[i])))),
+      h("ol", { class: "walk" }, asked.map((t, i) => h("li", {}, h("span", {}, mask(t)), h("div", { class: "controls", style: { margin: "0.35rem 0 0.2rem" } }, h("label", {}, "Cevap ", inputs[i]), marks[i])))),
       h("div", { class: "btn-row" }, button("Denetle", check, "primary"), button("Yeni tur", round)), tally);
   };
   round();
@@ -2183,17 +2183,21 @@ W.termquiz = (ds) => {
 };
 
 // A checklist whose ticks are remembered in this browser; the items are the <li> written inside the placeholder.
+// Ticks are stored by the item's text, so adding or reordering items never moves them to another item.
 W.checklist = (ds, src) => {
   const key = "check-" + (ds.key || "x");
-  const items = [...src.querySelectorAll("li")].map((li) => li.innerHTML);
-  let done = store.get(key, []);
+  const items = [...src.querySelectorAll("li")].map((li) => ({ html: li.innerHTML, id: li.textContent.trim() }));
+  const done = new Set(store.get(key, []).filter((id) => items.some((it) => it.id === id)));
   const prog = h("span", { class: "small muted" });
-  const paint = () => { prog.textContent = `${done.length} / ${items.length} tamam`; };
-  const list = h("ul", { class: "checklist" }, items.map((html, i) => {
-    const box = h("input", { type: "checkbox" }); box.checked = done.includes(i);
-    box.addEventListener("change", () => { done = box.checked ? [...new Set([...done, i])] : done.filter((x) => x !== i); store.set(key, done); paint(); });
+  const paint = () => { prog.textContent = `${done.size} / ${items.length} tamam`; };
+  const list = h("ul", { class: "checklist" }, items.map(({ html, id }) => {
+    const box = h("input", { type: "checkbox" }); box.checked = done.has(id);
+    box.addEventListener("change", () => { if (box.checked) done.add(id); else done.delete(id); store.set(key, [...done]); paint(); });
     const span = h("span", {}); span.innerHTML = html;
-    return h("li", {}, h("label", {}, box, span));
+    // a click on a glossary term inside the item opens its definition and must not tick the box (links already do not)
+    const label = h("label", {}, box, span);
+    label.addEventListener("click", (e) => { if (e.target.closest(".term")) e.preventDefault(); });
+    return h("li", {}, label);
   }));
   paint();
   return h("div", { class: "checklist-box" }, h("div", { class: "checklist-head" }, h("b", {}, ds.title || "Kontrol listesi"), prog), list);
