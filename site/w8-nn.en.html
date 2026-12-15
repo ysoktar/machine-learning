@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural networks · Machine Learning</title>
+<meta name="description" content="XOR, activations, designing MLPs for Boolean formulas and regions, forward and backward pass, Adam.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w8-nn">
+<main><div class="content">
+
+<h1>Neural networks</h1>
+<p class="lead">This week we move from a single perceptron to a multilayer network (MLP). First we solve XOR, which no single line can solve, with two hidden neurons. Then we look at the activation functions that shape a neuron's output, at designing networks by hand with step and sign neurons, at how a network computes a prediction (the forward pass) and how it learns from its error (backpropagation). It is one of the heaviest topics in the exam: designing a network for a Boolean formula or a region comes up in almost every exam.</p>
+<div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> The perceptron (week 4) drew a single line and could not solve XOR; for a curved boundary in an SVM, we chose the kernel ourselves. A neural network stacks neurons in layers and learns both the boundary and the features from the data.</p><p><strong>What comes next?</strong> A fully connected network has far too many parameters for large inputs such as images, and it gets hard to train as it gets deeper. Week 9 solves these two problems with deep learning techniques and convolution. <a href="w9-cnn.html">Next page</a></p></div>
+<!-- enriched -->
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Question type</th><th>How is it asked?</th><th>What earns the points</th></tr></thead><tbody>
+<tr><td>MLP for a Boolean formula</td><td>A logic formula with 4–8 inputs is given and a network with step activations is asked; you draw the architecture and write every weight and threshold.</td><td>A correctly built hidden neuron for each term or bracket, and the right AND (∧)/OR (∨) threshold at the output.</td></tr>
+<tr><td>MLP for a region</td><td>A region or a few points in the plane are given; a network with a sign hidden layer and a step output is asked.</td><td>A sign neuron facing the right way for each edge of the region, and the output threshold k − 0.5.</td></tr>
+<tr><td>Forward and backward pass</td><td>A 2-2-1 network and one example are given; h, ŷ, the loss, a few gradients and one update are asked.</td><td>Writing the delta rule step by step and noticing when the derivative of ReLU is 0.</td></tr>
+<tr><td>Concepts</td><td>“Why tanh instead of sign?”, “ReLU or tanh?”, softmax and one-hot, why backpropagation is needed, early stopping, dropout, batch normalisation, vanishing gradients.</td><td>Writing two reasons in every answer.</td></tr>
+</tbody></table></div></div>
+<!-- taught -->
+<div class="words"><div class="words-title">Words you will learn on this page (click: glossary)</div><a href="sozluk.html#t-mlp-cok-katmanli-algilayici">MLP</a> · <a href="sozluk.html#t-etkinlestirme-islevi">Activation function</a> · <a href="sozluk.html#t-i-leri-yayilim">Forward pass</a> · <a href="sozluk.html#t-geri-yayilim">Backpropagation</a> · <a href="sozluk.html#t-erken-durdurma">Early stopping</a> · <a href="sozluk.html#t-softmax">Softmax</a></div>
+<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>The essence: this page in five sentences</div><ol><li>A single neuron draws a single line in the plane; data that is not linearly separable, such as XOR, needs a hidden layer.</li><li>Each hidden neuron works like a line or a logic gate; the output neuron combines them to build complicated regions.</li><li>The activation must be non-linear; otherwise the stacked layers collapse into a single linear layer.</li><li>Learning means updating the weights in the direction that lowers the loss; backpropagation computes all the gradients with the chain rule in one pass from the end to the start.</li><li>In design questions you write one step neuron for each AND, OR and NOT, then check it with one or two inputs.</li></ol></div>
+
+
+<h2 id="tek-algilayicidan-cok-katmanli-aga-mlp-gecis">From a single perceptron to a multilayer network (MLP)</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Why do we need more than one layer?</div><p>A single neuron can only draw one line; for problems like XOR that is not enough. If we put a few neurons side by side, each draws its own line (“is at least one of them 1?”, “are both 1?”), and the next neuron combines their answers. The hidden layer turns the problem into new features that make it solvable, and the network learns these features by itself.</p></div><div data-widget="fig" data-fig="mlp" data-formula="hⱼ = g(wⱼ·x + bⱼ)   ·   ŷ = σ(v·h + c)" data-legend="x is the input vector. wⱼ and bⱼ are the weights and the constant term of the j-th hidden neuron; g is the activation of the hidden layer and hⱼ the output of that neuron. h is the vector of all hidden outputs. v and c are the weights and the constant term of the output neuron; σ is the sigmoid and ŷ the network's prediction." data-caption="A 2-2-1 network: two inputs, two hidden neurons, one output. Every arrow is a weight."></div>
+<p>A single neuron is the linear model of week 4 with a non-linear function (the activation) applied to its output: <span class="m">ŷ = g(w·x + b)</span>. Here w are the weights, b the constant term and g the activation function. Arranging neurons in layers and feeding the output of one into the next gives the <strong>multilayer perceptron</strong> (MLP): first the hidden layer <span class="m">h = g(Wx + b)</span> is computed, then the output <span class="m">ŷ = σ(v·h + c)</span>. Each row of W holds the weights of one hidden neuron; v are the weights from the hidden neurons to the output.</p>
+<p>What the hidden layer does is move the input into a new feature space. In classical methods a person designs good features; in an MLP this transformation is also learned from the data. All networks on this page are built from <strong>fully connected</strong> (dense) layers: every neuron is connected to all outputs of the previous layer.</p>
+<h3 id="tek-cizginin-cozemedigi-xor-u-iki-gizli-noronla-cozmek">Solving XOR, which one line cannot solve, with two hidden neurons</h3>
+<div class="table-wrap"><table class="simple compact center">
+<thead><tr><th>x₁</th><th>x₂</th><th>h₁ = step(x₁+x₂−0.5) “at least one”</th><th>h₂ = step(x₁+x₂−1.5) “both”</th><th>ŷ = step(h₁ − h₂ − 0.5)</th></tr></thead>
+<tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr></tbody></table></div>
+<p>Read the table row by row. h₁ answers “is at least one input 1?” and h₂ answers “are both 1?”. The two inputs where XOR is 1, (0, 1) and (1, 0), are carried to the same point in the hidden layer, (h₁, h₂) = (1, 0). In this new space the positives and negatives can be separated by a single line, and that is exactly what the output neuron does: “at least one is 1, but not both”. Here step(z) gives 1 if z &gt; 0 and 0 otherwise.</p>
+<div data-widget="fig" data-fig="xorplane" data-caption="Left, the input space: the two positive points of XOR sit at the two ends of a diagonal, so no single line separates them from the negatives; the lines of h₁ and h₂ together draw a band. Right, the same four points at the output of the hidden layer: (0, 1) and (1, 0) land on the same point, and one line is now enough."></div>
+
+<h2 id="noronun-ciktisini-bicimleyen-etkinlestirme-islevleri">Activation functions that shape a neuron's output</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Why a non-linear function?</div><p>If the hidden neurons only added and multiplied, two linear layers on top of each other would still be a single linear function: however many layers you added, you could not solve XOR. The activation function (ReLU, tanh, sigmoid) adds a “bend” to every layer.</p></div>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Function</th><th>g(z)</th><th>g′(z)</th><th>Range</th><th>Where</th><th>Problem</th></tr></thead>
+<tbody>
+<tr><td>step</td><td>1 (z&gt;0), 0</td><td>0</td><td>{0, 1}</td><td>hand design, output</td><td>no derivative: cannot be trained</td></tr>
+<tr><td>sign</td><td>+1 (z&gt;0), −1</td><td>0</td><td>{−1, +1}</td><td>hand design, hidden</td><td>no derivative</td></tr>
+<tr><td>sigmoid</td><td>1/(1+e⁻ᶻ)</td><td>σ(1−σ) ≤ 0.25</td><td>(0, 1)</td><td>binary output</td><td>saturation, not zero-centred</td></tr>
+<tr><td>tanh</td><td>(eᶻ−e⁻ᶻ)/(eᶻ+e⁻ᶻ)</td><td>1 − tanh² ≤ 1</td><td>(−1, 1)</td><td>hidden (the differentiable version of sign), RNN</td><td>saturation</td></tr>
+<tr><td>ReLU</td><td>max(0, z)</td><td>1 (z&gt;0), 0</td><td>[0, ∞)</td><td>hidden layers (the default)</td><td>dead neurons</td></tr>
+<tr><td>linear</td><td>z</td><td>1</td><td>ℝ</td><td>regression output</td><td>pointless in hidden layers (they collapse into one linear map)</td></tr>
+<tr><td>softmax</td><td>e^{zᵢ}/Σe^{zⱼ}</td><td>—</td><td>(0,1), Σ = 1</td><td>multi-class output</td><td>—</td></tr>
+</tbody></table></div>
+<div data-widget="fig" data-fig="actgrid" data-caption="The functions of the table drawn. The solid line is the function, the dashed line its derivative. The derivative of step and sign is 0 everywhere, so they cannot be trained with gradients. Sigmoid and tanh flatten out at both ends (they saturate): their derivatives approach zero. The derivative of ReLU is always 1 on the positive side."></div>
+<div data-widget="activations"></div>
+<ul>
+<li><strong>Why tanh instead of sign?</strong> Two reasons are expected. First, tanh is differentiable, so the network can be trained with gradient descent. The derivative of sign is 0 everywhere and the gradient carries no information. Second, tanh gives a continuous output; it carries not only “which side” but also “how sure”. Being zero-centred, it also makes optimisation easier than sigmoid.</li>
+<li><strong>ReLU or tanh?</strong> ReLU is cheap to compute and its derivative is 1 in the positive region; in deep networks it passes the gradient on without shrinking it (no vanishing gradient), and since some neurons output 0 the representation becomes sparse. Its weakness is that the derivative is 0 when z ≤ 0: a neuron that stays negative is never updated (a dead ReLU). Its output is also unbounded. tanh is bounded and zero-centred, but it flattens out (saturates) at extreme values and its derivative becomes almost 0.</li>
+<li><strong>The output layer is chosen by the task.</strong> For regression, a linear output with MSE; for binary classification, sigmoid with binary cross-entropy (BCE); for multi-class classification, softmax with cross-entropy, where the label is written as a one-hot vector. These three pairs share a nice property: the gradient at the output is always <strong>ŷ − y</strong>, the prediction minus the true value.</li>
+</ul>
+
+<h2 id="agi-elle-tasarlamak-step-ve-sign-noronlariyla">Designing a network by hand with step and sign neurons</h2>
+<h3 id="tek-noronla-ve-veya-degil-kapilari-kurmak">Building AND, OR and NOT gates with a single neuron</h3>
+<p>When the inputs are 0 or 1, a step neuron gives 1 once the weighted sum passes a threshold: <span class="m">y = step(Σwᵢxᵢ − K)</span>. The rule is simple: give weight +1 to the inputs that “should be 1” and −1 to those that “should be 0”, and put the threshold 0.5 below the sum reached when the condition is exactly met. The 0.5 margin is there so that no doubt remains when the sum equals the threshold exactly. The table below summarises the most common gates.</p>
+<div class="table-wrap"><table class="simple compact">
+<thead><tr><th>Wanted</th><th>Weights</th><th>Threshold K</th></tr></thead>
+<tbody>
+<tr><td>AND (all N inputs are 1)</td><td>all +1</td><td>N − 0.5</td></tr>
+<tr><td>OR (at least one is 1)</td><td>all +1</td><td>0.5</td></tr>
+<tr><td>At least K inputs are 1</td><td>all +1</td><td>K − 0.5</td></tr>
+<tr><td>At most K inputs are 1</td><td>all −1</td><td>−K − 0.5 (that is, y = step(K + 0.5 − Σx))</td></tr>
+<tr><td>x₁, …, x_L all 1 and the rest 0 (an exact pattern)</td><td>+1 (first L), −1 (the rest)</td><td>L − 0.5</td></tr>
+<tr><td>NOT x</td><td>−1</td><td>−0.5</td></tr>
+</tbody></table></div>
+<div data-widget="fig" data-fig="gates" data-caption="Two-input gates are lines on the unit square: x₁ + x₂ = 1.5 for AND and x₁ + x₂ = 0.5 for OR. The positives of XOR are on opposite corners, so no line separates them; that is why XOR needs two layers."></div>
+<p>The condition <strong>“exactly K of them are 1”</strong> cannot be built with one neuron, because it needs both a lower and an upper bound. Two hidden neurons are used: h₁ answers “are at least K of them 1?” and h₂ answers “are at least K + 1 of them 1?”. The output y = step(h₁ − h₂ − 0.5) gives 1 only when h₁ = 1 and h₂ = 0, that is, when exactly K are 1. XOR is this rule with K = 1.</p>
+
+<h3 id="bir-boole-ifadesini-adim-adim-aga-cevirmek">Turning a Boolean formula into a network step by step</h3>
+<p>Every Boolean formula can be written as an “OR of ANDs” (DNF), and this form makes the translation into a network mechanical. One hidden neuron is built for each AND term: a variable that appears plain in the term gets weight +1, a negated (¬) one gets −1, and the constant term is “−(number of plain variables) + 0.5”. The output neuron takes the OR of these terms: all weights 1, constant term −0.5.</p>
+<p>If the outermost operation of the formula is AND, the output neuron becomes an “all k conditions” gate: step(Σh − k + 0.5). Building one neuron per bracket, as in the lecture, is also correct and often needs far fewer neurons than expanding into DNF. When you write a formula into the tool below, it checks the network it builds against the whole truth table.</p>
+<div data-widget="boolmlp"></div>
+<div class="callout"><div class="callout-title">Lecture solutions</div><p><strong>Y = (¬x₁ ∧ ¬x₂) ∧ (¬x₃ ∨ ¬x₄).</strong> The first bracket means “x₁ and x₂ are both 0”: h₁ = step(−x₁ − x₂ + 0.5). The second bracket means “at least one of x₃ and x₄ is 0”: h₂ = step(−x₃ − x₄ + 1.5). The outer operation is AND, so the output wants both to be 1: ŷ = step(h₁ + h₂ − 1.5).<br>
+<strong>Y = (x₁ ∧ ¬x₂) ∨ (x₃ ∨ ¬x₄).</strong> For the first bracket h₁ = step(x₁ − x₂ − 0.5); this neuron gives 1 only when x₁ = 1 and x₂ = 0. The second bracket means “x₃ = 1 or x₄ = 0”: h₂ = step(x₃ − x₄ + 0.5). The outer operation is OR, so ŷ = step(h₁ + h₂ − 0.5).<br>
+Try the tool with these formulas and with the ones from the past final list: <code>(x1 ∧ x2 ∧ ¬x3) ∨ ¬x4 ∨ ¬x5</code>, <code>¬x1 ∨ (x2 ∧ ¬x3 ∧ ¬x4) ∨ (x5 ∧ x6 ∧ x7 ∧ ¬x8)</code>, <code>x1 ∧ (¬x2 ∨ ¬x3 ∨ ¬x4) ∧ (x5 ∨ x6 ∨ ¬x7 ∨ ¬x8)</code> The last one expands into 12 DNF terms, while one neuron per bracket with an AND at the output needs only 3 hidden neurons.</p></div>
+
+<h3 id="duzlemde-bir-bolgeyi-agla-tanimak-gizli-katman-sign-cikti-step">Recognising a region of the plane with a network (sign hidden layer, step output)</h3>
+<p>A region of the plane such as a triangle or a rectangle is the intersection of a few half-planes: each edge is a line, and the region lies on a particular side of each line. So the design takes three steps:</p>
+<ol>
+<li>Write each edge of the region as the equation of a line.</li>
+<li>Build one hidden <strong>sign</strong> neuron for each line, and write the equation so that it gives +1 for points <em>inside</em> the region. To be sure, plug in a point from inside the region; if the result is negative, flip the sign of the equation.</li>
+<li>The output neuron must give 1 when all k conditions hold: <span class="m">ŷ = step(Σh − (k − 0.5))</span>. Why this threshold? The sign outputs are +1 or −1, so when all conditions hold Σh = k; when a single condition fails, one +1 turns into −1 and the sum drops to k − 2. The threshold k − 0.5 lies between these two values.</li>
+</ol>
+<div class="table-wrap"><table class="simple compact">
+<thead><tr><th>Region</th><th>Hidden layer</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>Inside the triangle: x₁ ≥ 0, x₂ ≥ 0, x₁ + x₂ ≤ 4</td><td>h₁ = sign(x₁), h₂ = sign(x₂), h₃ = sign(4 − x₁ − x₂)</td><td>step(h₁ + h₂ + h₃ − 2.5)</td></tr>
+<tr><td><strong>Outside</strong> the rectangle: not 1 ≤ x₁ ≤ 3, 1 ≤ x₂ ≤ 2</td><td>h₁ = sign(x₁ − 1), h₂ = sign(3 − x₁), h₃ = sign(x₂ − 1), h₄ = sign(2 − x₂)</td><td>step(3.5 − Σh); inside Σh = 4, so the output is 0; outside Σh ≤ 2, so the output is 1</td></tr>
+<tr><td>Wedge: x₂ ≥ 3x₁ and x₂ ≤ 6</td><td>h₁ = sign(x₂ − 3x₁), h₂ = sign(6 − x₂)</td><td>step(h₁ + h₂ − 1.5)</td></tr>
+<tr><td>XOR (with sign)</td><td>h₁ = sign(x₁ + x₂ − 0.5), h₂ = sign(x₁ + x₂ − 1.5)</td><td>step(h₁ − h₂ − 1.5)</td></tr>
+</tbody></table></div>
+<div data-widget="fig" data-fig="regions" data-caption="The first three regions of the table. Each edge is a hidden sign neuron, written so that it gives +1 inside the region. In the rectangle example the wanted area is the outside, so the output neuron gives 0 when “all are +1”."></div>
+<p>If the wanted area is the union of several regions (such as “region 1 or region 4”), first one AND neuron is built for each region as above; these form a second hidden layer. The output neuron then takes the OR of these neurons. If the regions are defined by the sign pattern of the lines, building one “exact pattern” neuron per pattern does the same job. If the hidden layer uses step (0/1) instead of sign, the thresholds change: for all k conditions you write step(Σh − k + 0.5).</p>
+
+<h2 id="ag-nasil-hesaplar-ve-nasil-ogrenir-ileri-ve-geri-yayilim">How a network computes and learns: forward pass and backpropagation</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Backpropagation: sharing the blame for the error among the weights</div><p>The network made a wrong prediction; how much is each weight to blame? Backpropagation spreads the error backwards, starting from the output: the error of the output neuron is shared with each hidden neuron connected to it “in proportion to its weight”; a hidden neuron that is not active at that moment (z ≤ 0 for ReLU) gets no share at all. Each weight is corrected by its share × its own input.</p></div>
+<p>The exam usually gives a network with two inputs, two hidden neurons and one output (2-2-1). In the <strong>forward pass</strong> the computation moves from the input to the output: for each hidden neuron, first the weighted sum <span class="m">zⱼ = wⱼ₁x₁ + wⱼ₂x₂ + bⱼ</span>, then its output <span class="m">hⱼ = g(zⱼ)</span>. The output neuron adds these values, <span class="m">u = v₁h₁ + v₂h₂ + c</span>, and passes the sum through the sigmoid: <span class="m">ŷ = σ(u)</span>. The loss is the binary cross-entropy (BCE).</p>
+<p><strong>Backpropagation</strong> finds the derivative of the loss with respect to every weight. It applies the chain rule from the output back to the input, and reuses the intermediate result found at each layer (δ, “the error of this neuron”) in the layer before. These steps are called the delta rule:</p>
+<div class="formula left">δ_out = ŷ − y<br>∂L/∂vⱼ = δ_out·hⱼ<br>δⱼ = δ_out·vⱼ·g′(zⱼ)<br>∂L/∂wⱼᵢ = δⱼ·xᵢ<br>θ ← θ − η·∂L/∂θ</div>
+<ul class="reading"><li><strong>δ_out = ŷ − y</strong>: the error of the output, the prediction minus the true value.</li><li><strong>∂L/∂vⱼ = δ_out·hⱼ</strong>: the gradient of a weight into the output, the output error times the value that weight carries.</li><li><strong>δⱼ = δ_out·vⱼ·g′(zⱼ)</strong>: the error of a hidden neuron; the output error is multiplied by the weight connecting the neuron to the output and by the neuron's activation derivative.</li><li><strong>∂L/∂wⱼᵢ = δⱼ·xᵢ</strong>: the gradient of a hidden weight, the neuron's error times that weight's input.</li><li><strong>θ ← θ − η·∂L/∂θ</strong>: every parameter takes a step of size η against the gradient.</li></ul>
+<div data-widget="mlp"></div>
+<p>The default values in the tool are the lecture example. With input x = (1, 2) and label y = 1 the forward pass gives h = (1.5, 0.5), u = 0 and ŷ = 0.5; the loss is L = −ln 0.5 = 0.693. In backpropagation we first find δ_out = 0.5 − 1 = −0.5. From this, ∂L/∂v₁ = −0.5·1.5 = −0.75, ∂L/∂w₁₁ = −0.5, ∂L/∂w₁₂ = −1.0 and ∂L/∂w₂₁ = +0.5. With learning rate η = 0.1, v₁ is updated from 1 to 1.075 and w₁₁ from 0.5 to 0.55.</p>
+<p>These numbers have an intuition. The true label is 1, so ŷ should grow. h₁ is positive, so increasing v₁ increases ŷ; that is why v₁ goes up. v₂ = −1, so a larger h₂ lowers ŷ; that is why w₂₁, which feeds h₂, goes down. A ReLU neuron with z ≤ 0 has derivative 0, so the weights into that neuron are not updated at all for this example. The gradients written in a program can be checked by nudging a weight by a tiny amount and looking at the change in the loss (a finite difference): (L(θ + 10⁻⁶) − L(θ))/10⁻⁶.</p>
+<p><strong>Why is backpropagation essential?</strong> How a weight in the hidden layer affects the loss cannot be seen directly, because other neurons sit in between. Backpropagation computes all the gradients in one backward pass, at a cost of the same order as the forward pass. The automatic differentiation (autograd) in today's deep learning libraries does this by itself for any computation graph.</p>
+
+<h2 id="agi-egitmek-ogrenme-hizi-mini-yigin-ve-eniyileyiciler">Training the network: learning rate, mini-batches and optimizers</h2>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Method</th><th>Update</th><th>Intuition</th><th>Typical</th></tr></thead>
+<tbody>
+<tr><td>SGD (mini-batch)</td><td>θ ← θ − ηg</td><td>a noisy gradient from a small random batch</td><td>η = 0.01–0.1, batch 32–256</td></tr>
+<tr><td>Momentum</td><td>m ← βm + g; θ ← θ − ηm</td><td>an average of past gradients: damps the zig-zag in a narrow valley, speeds up on flat ground</td><td>β = 0.9</td></tr>
+<tr><td>RMSProp</td><td>s ← ρs + (1−ρ)g²; θ ← θ − ηg/√(s+ε)</td><td>a step on its own scale for every parameter</td><td>ρ = 0.99</td></tr>
+<tr><td>Adam</td><td>m and s together, with bias correction</td><td>momentum + RMSProp; the default first choice</td><td>η = 10⁻³, β₁ = 0.9, β₂ = 0.999</td></tr>
+</tbody></table></div>
+<div data-widget="fig" data-fig="lrloss" data-caption="Gradient descent on the same loss L(w) = w², starting from w = 1. At every step w is multiplied by (1 − 2η). If η is too small the loss falls slowly; with a suitable η it gets close to zero in a few steps; once η passes 1, every step jumps further to the other side of the bottom and the loss grows."></div>
+<div data-widget="fig" data-fig="optpaths" data-caption="The paths of two optimizers in a long, narrow valley (a loss that is steep in y and flat in x). Plain SGD bounces from side to side in the steep direction and makes little progress in the flat one. Momentum keeps an average of the gradients, so the side-to-side components cancel out and the component along the valley builds up."></div>
+<p>All the methods in the table are variants of gradient descent; they differ in how the step is computed. Plain SGD uses the gradient of a small random set of examples (a mini-batch) at each step. Momentum also takes the direction of the previous steps into account, so in a narrow valley it speeds up along the valley instead of swinging from side to side. RMSProp gives every parameter its own step size based on the size of its gradient. Adam combines these two ideas and is the first method tried on most problems today.</p>
+<p><strong>A network is trained in this order.</strong> The weights are initialised with small random numbers: if they start at zero the neurons in a layer always stay the same, and if they are too large sigmoid and tanh saturate. Then gradient descent is run with mini-batches; one pass over the whole data is an epoch. If the validation loss does not improve for a certain number of epochs (the patience), training stops and the best weights are restored: <strong>early stopping</strong> limits overfitting. Hyperparameters are chosen with the validation set; the test set is looked at only at the very end.</p>
+<p>The <strong>universal approximation theorem</strong> (Cybenko 1989, Hornik 1991) says that a network with a single hidden layer, if wide enough, can approximate any continuous function on a bounded region to any accuracy. The theorem says such a network <em>exists</em>; it does not say how many neurons are needed or how to find the weights. In practice deep networks are preferred because they can express the same function with far fewer neurons.</p>
+<p><strong>Comparing an MLP with an SVM:</strong> an SVM solves a convex optimisation problem on top of a feature transformation chosen in advance (the kernel). That is why it has a single best solution and is strong on little data. An MLP learns the transformation itself from the data too (representation learning). In return its problem is not convex and it needs more data and tuning; on the other hand it scales well to very large data.</p>
+
+<h2 id="sinav-tipi-problemler-ve-adim-adim-cozumleri">Exam-style problems with step-by-step solutions</h2>
+<h3 id="problem-1-girdilerden-tam-olarak-k-tanesi-1-ise-1-veren-ag">Problem 1: a network that outputs 1 if exactly K inputs are 1</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(past final list)</span></div><p>N binary inputs xᵢ ∈ {0, 1}. Design an MLP that outputs 1 when exactly K of them are 1, with (a) a step hidden layer and step output, (b) a sign hidden layer and step output.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>Split the condition “exactly K” into two conditions: “at least K ones” and “not K + 1 ones”. Each one will be a hidden neuron.</p><ol><li><strong>With a step hidden layer:</strong> h₁ = step(Σx − K + 0.5) answers “are at least K of them 1?” and h₂ = step(Σx − K − 0.5) answers “are at least K + 1 of them 1?”. The output y = step(h₁ − h₂ − 0.5) gives 1 only when h₁ = 1 and h₂ = 0, which means exactly K ones.</li>
+<li><strong>With a sign hidden layer:</strong> h₁ = sign(Σx − K + 0.5) again answers “at least K”, while h₂ = sign(K + 0.5 − Σx) answers “at most K”. Both must be +1, so the output is y = step(h₁ + h₂ − 1.5). When both are +1, Σh = 2 and 2 − 1.5 = 0.5 &gt; 0; if one is −1, Σh = 0 and the result drops to −1.5.</li></ol>
+<p class="small muted">With K = 1 and N = 2 the problem becomes XOR; the step version is the same as the XOR table above.</p></div></details>
+<h3 id="problem-2-verilen-boole-ifadesini-hesaplayan-ag">Problem 2: a network that computes a given Boolean formula</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(past final list)</span></div><p>Y = (x₁ ∧ x₂ ∧ ¬x₃) ∨ ¬x₄ ∨ ¬x₅; step activation. Write the architecture and the parameters.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>The formula is already in DNF: three terms joined by OR (∨). Build one hidden neuron for each term.</p>
+<ul><li>h₁ = step(x₁ + x₂ − x₃ − 1.5). The term has two plain variables (x₁, x₂), so the constant term is −2 + 0.5 = −1.5; the weight for ¬x₃ is −1.</li><li>h₂ = step(−x₄ + 0.5). This neuron gives 1 only when x₄ = 0, so it is ¬x₄.</li><li>h₃ = step(−x₅ + 0.5). In the same way it is ¬x₅.</li></ul>
+<p>The output neuron takes the OR of the three terms: y = step(h₁ + h₂ + h₃ − 0.5). If you like, the part ¬x₄ ∨ ¬x₅ can also be written with a single neuron: h = step(−x₄ − x₅ + 1.5), that is, “at least one of x₄ and x₅ is 0”. Write the formula into the tool below and check the network you built against the truth table.</p>
+<div data-widget="boolmlp" data-expr="(x1 ∧ x2 ∧ ¬x3) ∨ ¬x4 ∨ ¬x5"></div></div></details>
+<h3 id="problem-3-duzlemdeki-bir-bolgeyi-taniyan-ag">Problem 3: a network that recognises a region of the plane</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(week 8 lecture)</span></div><p>The inside of the triangle x₁ ≥ 0, x₂ ≥ 0 and x₁ + x₂ ≤ 4 is positive. Build an MLP with a sign hidden layer and step output; check it at the points (1, 1), (2, 2), (−1, 1).</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>The triangle has three edges, so we build three hidden neurons and write each one to give +1 inside the triangle: h₁ = sign(x₁), h₂ = sign(x₂), h₃ = sign(4 − x₁ − x₂). We wrote the third one as “4 − x₁ − x₂” and not “x₁ + x₂ − 4”, because for the inside point (1, 1) we need 4 − 2 = 2 &gt; 0. All three conditions must hold, so the output is ŷ = step(h₁ + h₂ + h₃ − 2.5). Now try the points one by one:</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>point</th><th>h₁</th><th>h₂</th><th>h₃</th><th>Σh − 2.5</th><th>ŷ</th></tr></thead><tbody>
+<tr><td>(1, 1)</td><td>+1</td><td>+1</td><td>+1</td><td>0.5</td><td>1</td></tr><tr><td>(2, 2)</td><td>+1</td><td>+1</td><td>−1 (exactly on the edge: z = 0 and sign(0) = −1)</td><td>−1.5</td><td>0</td></tr><tr><td>(−1, 1)</td><td>−1</td><td>+1</td><td>+1</td><td>−1.5</td><td>0</td></tr></tbody></table></div>
+<p class="small muted">The point (2, 2) lies exactly on the edge (2 + 2 = 4). Since sign(0) = −1 is assumed, points on the edge count as outside. In the exam always write which boundary rule you used.</p></div></details>
+<h3 id="problem-4-ayni-agda-farkli-bir-ornekle-geri-yayilim">Problem 4: backpropagation on the same network with a different example</h3>
+<div class="problem"><div class="ptitle">Question</div><p>The lecture network: W = <span class="mat" style="--cols:2"><span>0.5</span><span>0.5</span><span>−1</span><span>1</span></span>, b = (0, −0.5), v = (1, −1), c = −1, ReLU hidden layer, sigmoid output, BCE. Example x = (2, 0), y = 0. Find h, ŷ, the δ's and ∂L/∂w₁₁.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p><strong>Forward pass.</strong> The sum of the first hidden neuron is z₁ = 0.5·2 + 0.5·0 + 0 = 1; ReLU passes the positive value unchanged, h₁ = 1. The sum of the second neuron is z₂ = −1·2 + 1·0 − 0.5 = −2.5; ReLU turns the negative value into 0, h₂ = 0. The sum at the output is u = 1·1 + (−1)·0 − 1 = 0, so ŷ = σ(0) = 0.5 and the loss is L = −ln(1 − 0.5) = 0.693.</p>
+<p><strong>Backpropagation.</strong> The output error is δ_out = ŷ − y = 0.5 − 0 = 0.5. The gradients of the weights into the output are ∂L/∂v₁ = 0.5·1 = 0.5 and ∂L/∂v₂ = 0.5·0 = 0. The error of the first hidden neuron is δ₁ = 0.5·1·ReLU′(1) = 0.5·1·1 = 0.5, so ∂L/∂w₁₁ = δ₁·x₁ = 0.5·2 = <strong>1.0</strong> and ∂L/∂w₁₂ = 0.5·0 = 0. The error of the second hidden neuron is δ₂ = 0.5·(−1)·ReLU′(−2.5) = <strong>0</strong>, because the derivative of ReLU is 0 in the negative region. So the weights of the second hidden neuron are not updated at all for this example.</p>
+<p class="small muted">Check it in the 2-2-1 tool above by entering x = 2 0, y = 0.</p></div></details>
+<h3 id="sinirsiz-alistirma">Unlimited practice</h3>
+<p>The generator below makes a new question from this week's calculation patterns every time you press it. Write your answer and check it; if you get stuck, the solution opens step by step.</p>
+<div data-widget="drill" data-week="8"></div>
+<h2 id="calisma-sorulari">The instructor's practice questions (final preparation)</h2>
+<p>The ten questions of the week 8 practice sheet the instructor shared for the final, step by step. Values given on the sheet: σ(1) = 0.73, σ(2) = 0.88, σ(−z) = 1 − σ(z), ln 0.27 = −1.31, ln 0.12 = −2.12. The exam asks one-step pieces like these; here the parts of a question may depend on each other.</p>
+
+<div class="problem"><div class="ptitle">Q1 · Logic with step neurons</div><p>The inputs are binary (0 or 1); step(z) = 1 if z &gt; 0, otherwise 0. (a) For five inputs x₁…x₅ write a single neuron (weights and threshold) for: “at least 3 inputs are 1”, “at most 2 inputs are 1”, “exactly the pattern 10110”. (b) h₁ = step(x₁ + x₂ − 1.5), h₂ = step(−x₁ − x₂ + 0.5), ŷ = step(h₁ + h₂ − 0.5). Fill in the table for the four inputs and name the logic function. Why can a single neuron not compute it? (c) The hidden units are turned into sign units with the same weights (+1 if z &gt; 0, otherwise −1). Write the output neuron that gives the same function.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a) The pattern.</strong> Weights +1 or −1, constant term “wanted sum − 0.5”. At least 3: ŷ = step(x₁ + x₂ + x₃ + x₄ + x₅ − 2.5); with sum 3 it gives 0.5 &gt; 0, with sum 2 it gives −0.5. At most 2: all weights −1, ŷ = step(−x₁ − x₂ − x₃ − x₄ − x₅ + 2.5). Exactly 10110: weight +1 where the pattern has a 1 and −1 where it has a 0; ŷ = step(x₁ − x₂ + x₃ + x₄ − x₅ − 2.5). The pattern itself gives 3 − 2.5 = 0.5, and a single wrong input lowers the sum by at least 1 (11110 and 10100 both give −0.5).</li>
+<li><strong>(b) The table.</strong> (0, 0): h₁ = step(−1.5) = 0, h₂ = step(0.5) = 1, ŷ = step(0.5) = 1. (0, 1) and (1, 0): h₁ = 0, h₂ = step(−0.5) = 0, ŷ = step(−0.5) = 0. (1, 1): h₁ = step(0.5) = 1, h₂ = 0, ŷ = 1. h₁ is AND, h₂ is “both 0” (NOR), and the output is their OR: <strong>XNOR</strong>, which gives 1 when the inputs are equal (the opposite of XOR). A single neuron draws a single line; (0, 0) and (1, 1) are on one diagonal and (0, 1) and (1, 0) on the other, so no single line separates them (not linearly separable).</li>
+<li><strong>(c)</strong> With sign units the pairs (h₁, h₂) are (−1, +1), (−1, −1), (−1, −1), (+1, −1). When one condition holds the sum is 0, when none holds it is −2. ŷ = step(h₁ + h₂ + 1) gives 1, −1, −1, 1 before the step, that is 1, 0, 0, 1: the same function. (Any constant between 0 and 2 works; for the OR of k sign units the rule is “+ (k − 1)”.)</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q2 · Designing a region</div><p>The positive class is the inside of the triangle with corners (1, 1), (1, 3), (3, 3): x₁ &gt; 1, x₂ &lt; 3 and x₂ &gt; x₁. The hidden units are sign, the output is step. (a) For each edge write a hidden neuron that gives +1 inside. (b) Write the output neuron. (c) Check the network at the points (2, 2.5), (2, 1), (0, 2) and (0, 4). (d) If the positive class were the OUTSIDE of the triangle, how would the output neuron change?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Bring each condition into the form “something &gt; 0”: h₁ = sign(x₁ − 1), h₂ = sign(3 − x₂), h₃ = sign(x₂ − x₁).</li>
+<li><strong>(b)</strong> All three conditions must hold (k = 3), with threshold k − 0.5: ŷ = step(h₁ + h₂ + h₃ − 2.5). Inside, the sum is 3 (0.5 &gt; 0); if a single condition fails it drops to 1 (−1.5).</li>
+<li><strong>(c)</strong> At each point first compute the three expressions and take their signs, then feed them to the output. Only at (2, 2.5), inside the triangle, are all three units +1:<div class="table-wrap"><table class="simple compact center"><thead><tr><th>point</th><th>x₁ − 1</th><th>3 − x₂</th><th>x₂ − x₁</th><th>h₁, h₂, h₃</th><th>Σh − 2.5</th><th>ŷ</th></tr></thead><tbody><tr><td>(2, 2.5)</td><td>1</td><td>0.5</td><td>0.5</td><td>+1, +1, +1</td><td>0.5</td><td>1</td></tr><tr><td>(2, 1)</td><td>1</td><td>2</td><td>−1</td><td>+1, +1, −1</td><td>−1.5</td><td>0</td></tr><tr><td>(0, 2)</td><td>−1</td><td>1</td><td>2</td><td>−1, +1, +1</td><td>−1.5</td><td>0</td></tr><tr><td>(0, 4)</td><td>−1</td><td>−1</td><td>4</td><td>−1, −1, +1</td><td>−3.5</td><td>0</td></tr></tbody></table></div></li>
+<li><strong>(d)</strong> Flip the signs at the output: ŷ = step(2.5 − h₁ − h₂ − h₃). Inside, 2.5 − 3 = −0.5 and the output is 0; outside the sum is at most 1, so 2.5 − 1 = 1.5 &gt; 0 and the output is 1. The hidden layer does not change.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q3 · Activation functions</div><p>(a) Compute σ′(0) and σ′(2) with σ′(z) = σ(z)(1 − σ(z)). (b) Compute tanh(1) and tanh′(1) with tanh(z) = 2σ(2z) − 1 and tanh′(z) = 1 − tanh²(z). (c) ReLU(z) and ReLU′(z) for z = −3 and z = 2. (d) What is saturation, what is a dead neuron, and which activations are affected by them? (e) Which activation goes in the hidden layers and at the output of regression, binary and multi-class problems? Why can a network with step or sign units not be trained with gradient descent?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> σ(0) = 0.5, σ′(0) = 0.5·0.5 = 0.25 (the largest value of the derivative). σ′(2) = 0.88·0.12 = 0.1056 ≈ 0.11.</li>
+<li><strong>(b)</strong> tanh(1) = 2σ(2) − 1 = 2·0.88 − 1 = 0.76. tanh′(1) = 1 − 0.76² = 1 − 0.5776 = 0.4224 ≈ 0.42.</li>
+<li><strong>(c)</strong> ReLU(−3) = 0, ReLU′(−3) = 0; ReLU(2) = 2, ReLU′(2) = 1.</li>
+<li><strong>(d)</strong> Saturation: when |z| is large the output flattens and the derivative approaches 0, so almost no gradient passes through the neuron; sigmoid and tanh saturate at both ends. Dead neuron: a ReLU unit with negative z has derivative 0, gets no gradient and its weights are not updated; if z is negative for every example it never recovers.</li>
+<li><strong>(e)</strong> Hidden layers: ReLU (the default) or tanh. Output: linear for regression, sigmoid for binary classification, softmax for multi-class. The derivative of step and sign is 0 everywhere; every gradient is 0 and gradient descent cannot move the weights. They are only for hand design.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q4 · Forward pass</div><p>A 2-2-1 network: z_j = w_j1·x₁ + w_j2·x₂ + b_j, h_j = ReLU(z_j), u = v₁h₁ + v₂h₂ + c, ŷ = σ(u). Weights <span class="mat" style="--cols:2"><span>1</span><span>−1</span><span>0.5</span><span>1</span></span> (w_ji, from input i to hidden neuron j), b = (0.5, −1), v = (2, −1), c = −1. Input x = (2, 1), true label y = 0. (a) How many parameters does the network have? (b) Find z₁, h₁, z₂, h₂, u, ŷ. (c) The binary cross-entropy L = −[y ln ŷ + (1 − y) ln(1 − ŷ)]. (d) Which class is predicted with threshold 0.5, and is it right?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> 4 weights in W + 2 biases in b + 2 weights in v + 1 bias c = <strong>9</strong> parameters.</li>
+<li><strong>(b)</strong> z₁ = 1·2 + (−1)·1 + 0.5 = 1.5, h₁ = 1.5. z₂ = 0.5·2 + 1·1 − 1 = 1, h₂ = 1. u = 2·1.5 + (−1)·1 − 1 = 1. ŷ = σ(1) = 0.73.</li>
+<li><strong>(c)</strong> Since y = 0 the first term drops: L = −ln(1 − 0.73) = −ln 0.27 = <strong>1.31</strong>.</li>
+<li><strong>(d)</strong> 0.73 ≥ 0.5, so the network says 1; the true class is 0: wrong. The loss is large too (more than ln 2 = 0.693, the loss of an undecided network).</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q5 · Backpropagation by hand (continuing Q4)</div><p>x = (2, 1), y = 0. (a) δ_out = ∂L/∂u. (b) ∂L/∂v₁, ∂L/∂v₂, ∂L/∂c. (c) The hidden error signals δ₁ and δ₂. (d) ∂L/∂w₁₁, ∂L/∂w₁₂, ∂L/∂w₂₁, ∂L/∂w₂₂, ∂L/∂b₁, ∂L/∂b₂. (e) Update v₁, w₁₁ and w₂₁ with η = 0.1. (f) Explain in words the sign of the updates of v₁ and w₂₁.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>The rules used</div><p class="m">δ_out = ŷ − y &nbsp;·&nbsp; δ_j = δ_out·v_j·ReLU′(z_j) &nbsp;·&nbsp; ∂L/∂(weight) = (δ of the unit it goes into) × (output of the unit it comes from)</p><p class="formula-legend"><b>How to read it:</b> the error flows backwards from the output: each hidden unit receives the output error multiplied by its own output weight and its own derivative. The gradient of a weight is the value it carries forward times the error coming back.</p></div>
+<ol class="walk">
+<li><strong>(a)</strong> δ_out = 0.73 − 0 = 0.73.</li>
+<li><strong>(b)</strong> ∂L/∂v₁ = 0.73·h₁ = 0.73·1.5 = 1.095; ∂L/∂v₂ = 0.73·1 = 0.73; ∂L/∂c = 0.73.</li>
+<li><strong>(c)</strong> Both z are positive, ReLU′ = 1. δ₁ = 0.73·2·1 = 1.46; δ₂ = 0.73·(−1)·1 = −0.73.</li>
+<li><strong>(d)</strong> ∂L/∂w_ji = δ_j·x_i: w₁₁: 1.46·2 = 2.92; w₁₂: 1.46·1 = 1.46; w₂₁: −0.73·2 = −1.46; w₂₂: −0.73·1 = −0.73; b₁: 1.46; b₂: −0.73.</li>
+<li><strong>(e)</strong> v₁ = 2 − 0.1·1.095 = 1.8905; w₁₁ = 1 − 0.1·2.92 = 0.708; w₂₁ = 0.5 − 0.1·(−1.46) = 0.646.</li>
+<li><strong>(f)</strong> The label is 0 and the prediction 0.73: u must go down. h₁ = 1.5 &gt; 0 enters u with a positive v₁, so v₁ goes down. h₂ enters u with a negative v₂ = −1: if h₂ grows, u goes down. When w₂₁ increases, z₂ and h₂ grow (since x₁ &gt; 0), so w₂₁ goes up.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q6 · Dead ReLU and zero gradients</div><p>A new example with the original weights of Q4: x = (0, 2), y = 1. (a) Fill in the forward table and compute the loss. (b) δ_out, δ₁ and δ₂. (c) All nine gradients; which are 0 and why? (d) Update v₂ and w₂₂ with η = 0.1. (e) How many of the nine parameters does this example change?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> z₁ = 1·0 + (−1)·2 + 0.5 = −1.5, h₁ = 0. z₂ = 0.5·0 + 1·2 − 1 = 1, h₂ = 1. u = 2·0 + (−1)·1 − 1 = −2, ŷ = σ(−2) = 1 − 0.88 = 0.12. Since y = 1, L = −ln 0.12 = 2.12.</li>
+<li><strong>(b)</strong> δ_out = 0.12 − 1 = −0.88. δ₁ = −0.88·2·ReLU′(−1.5) = −0.88·2·0 = 0. δ₂ = −0.88·(−1)·1 = 0.88.</li>
+<li><strong>(c)</strong> ∂L/∂v₁ = −0.88·0 = 0; ∂L/∂v₂ = −0.88·1 = −0.88; ∂L/∂c = −0.88; ∂L/∂w₁₁ = ∂L/∂w₁₂ = ∂L/∂b₁ = 0; ∂L/∂w₂₁ = 0.88·0 = 0; ∂L/∂w₂₂ = 0.88·2 = 1.76; ∂L/∂b₂ = 0.88. Five gradients are 0 for three different reasons: v₁ because the output of the neuron it comes from is h₁ = 0; w₁₁, w₁₂, b₁ because the first hidden neuron is dead for this example (ReLU′ = 0, δ₁ = 0); w₂₁ because its input is x₁ = 0.</li>
+<li><strong>(d)</strong> v₂ = −1 − 0.1·(−0.88) = −0.912; w₂₂ = 1 − 0.1·1.76 = 0.824. Both changes raise u (v₂ less negative, h₂ smaller); since the label is 1, that is what we want.</li>
+<li><strong>(e)</strong> Four: v₂, c, w₂₂, b₂. The other five do not change.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q7 · Learning rate</div><p>A toy loss L(w) = 3w², starting at w₀ = 1. (a) Write the gradient and the update in the form w ← (factor)·w. (b) Take two steps each with η = 0.1, 0.25 and 0.5; write w₁, w₂, L(w₂) and the behaviour. (c) For which η does it converge, and which η reaches the minimum in one step? (d) Momentum: m ← βm + g, w ← w − ηm; β = 0.9, η = 0.1, m₀ = 0. Take two steps from w₀ = 1 and compare w₂ with plain gradient descent.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> dL/dw = 6w; w ← w − η·6w = (1 − 6η)·w.</li>
+<li><strong>(b)</strong> η = 0.1: factor 0.4; w₁ = 0.4, w₂ = 0.16, L = 3·0.0256 = 0.0768, smooth convergence. η = 0.25: factor −0.5; w₁ = −0.5, w₂ = 0.25, L = 0.1875; the sign flips at every step (oscillation) but |w| halves, so it still converges. η = 0.5: factor −2; w₁ = −2, w₂ = 4, L = 48 (it started at 3): divergence.</li>
+<li><strong>(c)</strong> We need |1 − 6η| &lt; 1, that is 0 &lt; η &lt; 1/3. With η = 1/6 the factor is 0 and it reaches w₁ = 0 in a single step.</li>
+<li><strong>(d)</strong> Step 1: g = 6, m = 0 + 6 = 6, w₁ = 1 − 0.6 = 0.4. Step 2: g = 6·0.4 = 2.4, m = 0.9·6 + 2.4 = 7.8, w₂ = 0.4 − 0.78 = −0.38. Plain gradient descent gave 0.16: momentum keeps most of the previous step, so here it overshot the minimum to the other side. This accumulated velocity is what speeds things up on flat ground and damps the zig-zag in a narrow valley; in a steep one-dimensional bowl it overshoots.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q8 · Output layer, loss, a missing activation, zero weights</div><p>(a) Match the output activation and the loss for regression, binary and multi-class classification; what is dL/du at the output for each pair? (b) Remove the ReLU from the network of Q4 (h = z). Write u in terms of x₁ and x₂; what kind of model is the network now? (c) All weights and biases of a 2-2-1 network are initialised to 0. After the first example, which gradients are non-zero? What goes wrong and how is it prevented?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Regression: linear output + MSE. Binary: sigmoid + binary cross-entropy. Multi-class: softmax + cross-entropy. For each matched pair the output gradient is “prediction − truth”: dL/du = ŷ − y.</li>
+<li><strong>(b)</strong> z₁ = x₁ − x₂ + 0.5, z₂ = 0.5x₁ + x₂ − 1; u = 2z₁ − z₂ − 1 = 1.5x₁ − 3x₂ + 1. So ŷ = σ(1.5x₁ − 3x₂ + 1): a logistic regression with a single linear boundary. Without a non-linear activation the layers collapse into a single linear layer; such a network cannot solve XOR.</li>
+<li><strong>(c)</strong> Forward pass: z = (0, 0), h = (0, 0), u = 0, ŷ = 0.5; δ_out = 0.5 − y is not zero. ∂L/∂c = δ_out is non-zero, but ∂L/∂v_j = δ_out·h_j = 0, and since v_j = 0, δ_j = 0; all gradients of W and b are 0. Only c moves, and the network learns a constant. In general, hidden neurons that start with the same weights get the same gradient and stay copies of each other (symmetry). The fix: small random initial weights (not zero, to break the symmetry; not large, to avoid saturation).</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q9 · Backpropagation and optimizers</div><p>(a) Is backpropagation a new learning rule? What must the forward pass store, and how expensive is the backward pass compared with the forward pass? (b) With a sigmoid output and MSE, dL/du = (ŷ − y)·ŷ(1 − ŷ). For y = 1, ŷ = 0.12, compare this with the value for sigmoid + BCE. Why does learning stop when the network is confident and wrong? (c) Describe mini-batch SGD, momentum and Adam in one sentence each; which would you start with? (d) How do you check a gradient you coded by hand?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> No: backpropagation is an efficient way to apply the chain rule that reuses the intermediate results; the learning rule is still gradient descent. The forward pass stores all intermediate values (z, h, u, ŷ). The backward pass costs about the same as one forward pass.</li>
+<li><strong>(b)</strong> BCE: dL/du = 0.12 − 1 = −0.88. MSE: −0.88·0.12·0.88 = −0.093, about ten times smaller. The extra factor ŷ(1 − ŷ) is the derivative of the sigmoid and goes to 0 when ŷ is near 0 or 1 (saturation); so when the network is fully confident and wrong, the gradient vanishes. With sigmoid + BCE this factor cancels out.</li>
+<li><strong>(c)</strong> Mini-batch SGD: a noisy gradient from a small random batch at each step, θ ← θ − ηg. Momentum: a step in the direction of the accumulated average of past gradients; it damps the zig-zag in a narrow valley and speeds up on flat ground (β = 0.9). Adam: momentum plus a per-parameter step scale (RMSProp) and bias correction. Start with Adam (η = 0.001); SGD with momentum and a learning rate schedule often generalises better in the end.</li>
+<li><strong>(d)</strong> A finite-difference gradient check: (L(w + 0.000001) − L(w)) / 0.000001 should agree with the backpropagation value (difference below 0.00001).</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">Q10 · Hyperparameters and the training recipe</div><p>(a) How do bias, variance and the risk of overfitting change as the number of hidden neurons, the number of epochs and the weight decay λ grow? Where do the learning rate and the batch size fit? (b) What are the training, validation and test sets used for? (c) The validation loss at the end of epochs 1–8 is 0.60, 0.52, 0.47, 0.49, 0.48, 0.50, 0.44, 0.46. With early stopping and patience 3, after which epoch does training stop, and which weights are kept? What would change with patience 4? (d) What does the universal approximation theorem promise, and what does it not?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> As the number of hidden neurons and epochs grows, bias goes down and variance and the risk of overfitting go up (early stopping limits exactly the number of epochs). As λ grows, bias goes up and variance and the risk go down (the same logic as ridge). The learning rate and the batch size are not on the bias-variance axis but on the optimisation axis: a very large η diverges, a very small η looks like underfitting; a large batch only reduces the gradient noise.</li>
+<li><strong>(b)</strong> Training: updates the weights. Validation: tells when to stop and which hyperparameters (width, η, batch) to choose. Test: the final performance measurement, looked at once at the end, and never used for any decision.</li>
+<li><strong>(c)</strong> The best value so far is 0.47 at epoch 3. Epochs 4, 5, 6 (0.49, 0.48, 0.50) do not beat it: three epochs in a row without improvement, so training <strong>stops after epoch 6 and the weights of epoch 3</strong> are restored. The 0.44 of epoch 7 is never seen. With patience 4, epoch 7 also runs, improves to 0.44, the counter resets and the best weights become those of epoch 7; after epoch 8 (0.46) the counter is 1 and training continues.</li>
+<li><strong>(d)</strong> It promises existence: a wide enough network with one hidden layer and a bounded non-constant activation can approximate any continuous function on a closed bounded region to any accuracy. It does not say how many neurons are needed, how training will find the weights, or whether the network will generalise; depth can represent the same function with far fewer neurons.</li>
+</ol></div></details>
+
+<h2 id="sinavda-sik-yapilan-hatalar">Common mistakes in the exam</h2>
+<ul class="mistakes">
+<li>Using the threshold written for step when the hidden neurons are sign. A sign output is +1 or −1, so the “all k conditions” threshold is k − 0.5; when all conditions hold Σh = k, when one fails it is k − 2.</li>
+<li>Writing weight +1 for a negated (¬) variable; for ¬xᵢ the weight must be −1.</li>
+<li>Computing the constant term of an AND (∧) neuron by counting all variables in the term. Only the <em>plain</em> variables are counted.</li>
+<li>Using a linear activation in the hidden layer. Stacked linear layers collapse into a single linear function and the network cannot even solve XOR.</li>
+<li>Forgetting the activation derivative g′(z) in backpropagation, especially missing that the gradient is 0 for ReLU when z ≤ 0.</li>
+<li>Mixing up the sign in the update. To lower the loss you go against the gradient: θ ← θ <strong>−</strong> η·∂L/∂θ.</li>
+</ul>
+
+<h2 id="ayarlar-degisince-ne-olur-hiperparametre-tablosu">What happens when a setting changes? (hyperparameter table)</h2>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>As it grows</th><th>Bias</th><th>Variance</th><th>Overfitting</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Number of hidden neurons (width)</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>universal approximation</td></tr>
+<tr><td>Number of layers (depth)</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>harder to train</td></tr>
+<tr><td>Number of epochs</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>early stopping limits it</td></tr>
+<tr><td>Early stopping patience</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>longer training</td></tr>
+<tr><td>Weight decay λ (L2)</td><td class="up">increases</td><td class="down">decreases</td><td class="down">decreases</td><td>the ridge logic</td></tr>
+<tr><td>Learning rate η · batch size</td><td colspan="3">on the optimisation axis</td><td>a large η diverges; a small η is slow</td></tr>
+</tbody></table></div>
+
+<h2 id="kendini-sina-kisa-sorular">Self-check: short questions</h2>
+<div class="quiz" data-answer="2"><p>A 3-input step neuron that gives 1 when “at least 2 inputs are 1”?</p><ol>
+<li data-why="This is AND (all): threshold 2.5.">w = (1, 1, 1), y = step(Σx − 2.5)</li>
+<li data-why="">w = (1, 1, 1), y = step(Σx − 1.5)</li>
+<li data-why="This is OR.">w = (1, 1, 1), y = step(Σx − 0.5)</li>
+<li data-why="Negative weights are for “at most”.">w = (−1, −1, −1), y = step(2.5 − Σx)</li></ol><div class="explain">For “at least 2 inputs are 1” all weights are +1 and the threshold is put 0.5 below the smallest sum that meets the condition (2): 1.5. With two inputs at 1, Σx − 1.5 = 0.5 &gt; 0, so the output is 1; with only one input at 1 it is −0.5, so the output is 0.</div></div>
+
+<div class="quiz" data-answer="3"><p>With sign hidden neurons, the output for “all 4 conditions hold”?</p><ol>
+<li data-why="This is for step hidden neurons (0/1).">step(Σh − 3.5) but h ∈ {0,1}</li>
+<li data-why="With Σh = 4, 4 − 4.5 &lt; 0: it never gives 1.">step(Σh − 4.5)</li>
+<li data-why="">step(Σh − 3.5): 0.5 when all are +1; when one fails Σh = 2 → −1.5</li>
+<li data-why="Even if one fails, Σh = 2 &gt; 0.5.">step(Σh − 0.5)</li></ol><div class="explain">Sign neurons give +1 or −1. When all four conditions hold Σh = 4, and 4 − 3.5 = 0.5 &gt; 0, so the output is 1. If a single condition fails, one +1 turns into −1, Σh = 2, and 2 − 3.5 = −1.5 makes the output 0. The threshold lies between these two values, so it works.</div></div>
+
+<div class="quiz" data-answer="1"><p>In a network with a sigmoid output and binary cross-entropy (BCE) loss, what is the derivative of the loss with respect to the output neuron's sum u, ∂L/∂u?</p><ol>
+<li data-why="">ŷ − y</li>
+<li data-why="The σ′ factor cancels with the log-loss.">(ŷ − y)·σ′(u)</li>
+<li data-why="This looks like the derivative of MSE, but the sign and the factor differ.">2(y − ŷ)</li>
+<li data-why="It has a derivative.">Undefined</li></ol><div class="explain">When the derivative of BCE with respect to the sigmoid output is multiplied by the sigmoid's own derivative σ′(u) = ŷ(1 − ŷ), the ŷ(1 − ŷ) in the denominator cancels and only ŷ − y remains. This simple result is one reason why sigmoid and BCE are used together.</div></div>
+
+<div class="quiz" data-answer="4"><p>What happens if all weights of an MLP are initialised to 0?</p><ol>
+<li data-why="The symmetry is not broken.">This is the best start</li>
+<li data-why="The gradients may be non-zero, but they are all equal.">The gradient cannot be computed at all</li>
+<li data-why="The problem is not speed.">Training only becomes slower</li>
+<li data-why="">All hidden neurons in a layer get the same gradient and stay the same: the symmetry is not broken</li></ol><div class="explain">If all weights are the same, the hidden neurons of a layer compute the same value from the same input and get the same gradient in backpropagation. So after every update they are still identical; however many neurons the layer has, they all behave like a single neuron. Small random initial values break this symmetry.</div></div>
+
+<div class="quiz" data-answer="2"><p>Where does the vanishing gradient problem show up most?</p><ol>
+<li data-why="The derivative of ReLU is 1 in the positive region.">In a deep ReLU network</li>
+<li data-why="">In a deep network with sigmoid hidden layers (σ′ ≤ 0.25 is multiplied at every layer)</li>
+<li data-why="With one layer the chain is not long.">In logistic regression with a single neuron</li>
+<li data-why="Decision trees are not trained with gradients.">In a deep decision tree</li></ol><div class="explain">In backpropagation the activation derivative multiplies the gradient at every layer. The derivative of the sigmoid is at most 0.25, so in a ten-layer network the gradient shrinks by at least 0.25¹⁰ and hardly reaches the first layers. The derivative of ReLU is 1 in the positive region, which has largely removed this problem.</div></div>
+
+</div></main>
+</body>
+</html>
