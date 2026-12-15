@@ -150,6 +150,93 @@ Aracı bu ifadelerle ve geçmiş final listesindekilerle deneyin: <code>(x1 ∧ 
 <h3>Sınırsız alıştırma</h3>
 <p>Aşağıdaki üreteç bu haftanın hesap kalıplarından her basışta yeni bir soru üretir. Cevabı yazıp denetleyin; takılırsanız çözüm adım adım açılır.</p>
 <div data-widget="drill" data-week="8"></div>
+<h2 id="calisma-sorulari">Hocanın çalışma soruları (final hazırlığı)</h2><p class="h-en" lang="en">The instructor's practice questions (final preparation)</p>
+<p>Hocanın final için paylaştığı 8. hafta çalışma föyündeki on soru, Türkçe ve adım adım. Föyde verilen değerler: σ(1) = 0.73, σ(2) = 0.88, σ(−z) = 1 − σ(z), ln 0.27 = −1.31, ln 0.12 = −2.12. Sınavda bunlar gibi tek adımlık parçalar sorulur; burada bir sorunun şıkları birbirine bağlı olabilir.</p>
+
+<div class="problem"><div class="ptitle">S1 · Step nöronlarıyla mantık</div><p>Girdiler ikilidir (0 ya da 1); step(z) = 1 eğer z &gt; 0, değilse 0. (a) Beş girdi x₁…x₅ için tek bir nöron (ağırlıklar ve eşik) yazın: “en az 3 girdi 1”, “en çok 2 girdi 1”, “tam olarak 10110 deseni”. (b) h₁ = step(x₁ + x₂ − 1.5), h₂ = step(−x₁ − x₂ + 0.5), ŷ = step(h₁ + h₂ − 0.5). Dört girdi için tabloyu doldurup mantık işlevini adlandırın. Tek nöron bunu neden hesaplayamaz? (c) Gizli birimler aynı ağırlıklarla sign birimine çevriliyor (z &gt; 0 ise +1, değilse −1). Aynı işlevi veren çıkış nöronunu yazın.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a) Kalıp.</strong> Ağırlıklar +1 ya da −1, sabit terim “istenen toplam − 0.5”. En az 3: ŷ = step(x₁ + x₂ + x₃ + x₄ + x₅ − 2.5); toplam 3 iken 0.5 &gt; 0, toplam 2 iken −0.5. En çok 2: bütün ağırlıklar −1, ŷ = step(−x₁ − x₂ − x₃ − x₄ − x₅ + 2.5). Tam 10110: desende 1 olan yerlere +1, 0 olan yerlere −1 ağırlık; ŷ = step(x₁ − x₂ + x₃ + x₄ − x₅ − 2.5). Desenin kendisi 3 − 2.5 = 0.5 verir, tek bir yanlış girdi toplamı en az 1 düşürür (11110 ve 10100 ikisi de −0.5 verir).</li>
+<li><strong>(b) Tablo.</strong> (0, 0): h₁ = step(−1.5) = 0, h₂ = step(0.5) = 1, ŷ = step(0.5) = 1. (0, 1) ve (1, 0): h₁ = 0, h₂ = step(−0.5) = 0, ŷ = step(−0.5) = 0. (1, 1): h₁ = step(0.5) = 1, h₂ = 0, ŷ = 1. h₁ VE, h₂ “ikisi de 0” (NOR), çıkış ikisinin VEYA'sıdır: girdiler eşitken 1 veren <strong>XNOR</strong> (XOR'un tersi). Tek nöron tek bir doğru çizer; (0, 0) ile (1, 1) bir köşegende, (0, 1) ile (1, 0) öbüründe durduğu için onları ayıran tek bir doğru yoktur (doğrusal ayrılamaz).</li>
+<li><strong>(c)</strong> sign birimleriyle (h₁, h₂) çiftleri (−1, +1), (−1, −1), (−1, −1), (+1, −1) olur. Koşullardan biri tutunca toplam 0, hiçbiri tutmayınca −2'dir. ŷ = step(h₁ + h₂ + 1) adımdan önce 1, −1, −1, 1 verir, yani 1, 0, 0, 1: aynı işlev. (0 ile 2 arasındaki her sabit işe yarar; k sign biriminin VEYA'sı için kural “+ (k − 1)”dir.)</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S2 · Bölge tasarımı</div><p>Pozitif sınıf, köşeleri (1, 1), (1, 3), (3, 3) olan üçgenin içidir: x₁ &gt; 1, x₂ &lt; 3 ve x₂ &gt; x₁. Gizli birimler sign, çıkış step. (a) Her kenar için içeride +1 veren bir gizli nöron yazın. (b) Çıkış nöronunu yazın. (c) Ağı (2, 2.5), (2, 1), (0, 2) ve (0, 4) noktalarında denetleyin. (d) Pozitif sınıf üçgenin DIŞI olsaydı çıkış nöronu nasıl değişirdi?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Her koşulu “bir şey &gt; 0” biçimine getirin: h₁ = sign(x₁ − 1), h₂ = sign(3 − x₂), h₃ = sign(x₂ − x₁).</li>
+<li><strong>(b)</strong> Üç koşulun üçü de tutmalı (k = 3), eşik k − 0.5: ŷ = step(h₁ + h₂ + h₃ − 2.5). İçeride toplam 3'tür (0.5 &gt; 0); tek koşul bozulursa 1'e düşer (−1.5).</li>
+<li><strong>(c)</strong> Her noktada önce üç ifadeyi hesaplayıp işaretlerini alın, sonra çıkışa verin. Yalnız üçgenin içindeki (2, 2.5) noktasında üç birim de +1 olur:<div class="table-wrap"><table class="simple compact center"><thead><tr><th>nokta</th><th>x₁ − 1</th><th>3 − x₂</th><th>x₂ − x₁</th><th>h₁, h₂, h₃</th><th>Σh − 2.5</th><th>ŷ</th></tr></thead><tbody><tr><td>(2, 2.5)</td><td>1</td><td>0.5</td><td>0.5</td><td>+1, +1, +1</td><td>0.5</td><td>1</td></tr><tr><td>(2, 1)</td><td>1</td><td>2</td><td>−1</td><td>+1, +1, −1</td><td>−1.5</td><td>0</td></tr><tr><td>(0, 2)</td><td>−1</td><td>1</td><td>2</td><td>−1, +1, +1</td><td>−1.5</td><td>0</td></tr><tr><td>(0, 4)</td><td>−1</td><td>−1</td><td>4</td><td>−1, −1, +1</td><td>−3.5</td><td>0</td></tr></tbody></table></div></li>
+<li><strong>(d)</strong> Çıkışın işaretlerini çevirin: ŷ = step(2.5 − h₁ − h₂ − h₃). İçeride 2.5 − 3 = −0.5, çıkış 0; dışarıda toplam en çok 1 olduğundan 2.5 − 1 = 1.5 &gt; 0, çıkış 1. Gizli katman değişmez.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S3 · Etkinleştirme işlevleri</div><p>(a) σ′(z) = σ(z)(1 − σ(z)) ile σ′(0) ve σ′(2)'yi hesaplayın. (b) tanh(z) = 2σ(2z) − 1 ve tanh′(z) = 1 − tanh²(z) ile tanh(1) ve tanh′(1)'i hesaplayın. (c) z = −3 ve z = 2 için ReLU(z) ve ReLU′(z). (d) Doyma (saturation) nedir, ölü nöron nedir, hangi etkinleştirmeler bunlardan etkilenir? (e) Gizli katmanlara ve regresyon, ikili, çok sınıflı problemlerin çıkışına hangi etkinleştirme konur? Step ya da sign birimli bir ağ neden gradyan inişiyle eğitilemez?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> σ(0) = 0.5, σ′(0) = 0.5·0.5 = 0.25 (türevin en büyük değeri). σ′(2) = 0.88·0.12 = 0.1056 ≈ 0.11.</li>
+<li><strong>(b)</strong> tanh(1) = 2σ(2) − 1 = 2·0.88 − 1 = 0.76. tanh′(1) = 1 − 0.76² = 1 − 0.5776 = 0.4224 ≈ 0.42.</li>
+<li><strong>(c)</strong> ReLU(−3) = 0, ReLU′(−3) = 0; ReLU(2) = 2, ReLU′(2) = 1.</li>
+<li><strong>(d)</strong> Doyma: |z| büyükken çıktı düzleşir ve türev 0'a yaklaşır, nörondan neredeyse hiç gradyan geçmez; sigmoid ve tanh iki uçta da doyar. Ölü nöron: z'si negatif olan bir ReLU biriminin türevi 0'dır, gradyan almaz ve ağırlıkları güncellenmez; z her örnekte negatifse hiç düzelmez.</li>
+<li><strong>(e)</strong> Gizli katmanlar: ReLU (varsayılan) ya da tanh. Çıkış: regresyonda doğrusal, ikili sınıflandırmada sigmoid, çok sınıflıda softmax. Step ve sign'ın türevi her yerde 0'dır; her gradyan 0 olur ve gradyan inişi ağırlıkları kıpırdatamaz. Bunlar yalnız elle tasarım içindir.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S4 · İleri yayılım</div><p>2-2-1 ağ: z_j = w_j1·x₁ + w_j2·x₂ + b_j, h_j = ReLU(z_j), u = v₁h₁ + v₂h₂ + c, ŷ = σ(u). Ağırlıklar <span class="mat" style="--cols:2"><span>1</span><span>−1</span><span>0.5</span><span>1</span></span> (w_ji, i girdisinden j gizli nöronuna), b = (0.5, −1), v = (2, −1), c = −1. Girdi x = (2, 1), gerçek etiket y = 0. (a) Ağın kaç parametresi var? (b) z₁, h₁, z₂, h₂, u, ŷ'yi bulun. (c) İkili çapraz entropi L = −[y ln ŷ + (1 − y) ln(1 − ŷ)]. (d) 0.5 eşiğiyle hangi sınıf tahmin edilir, doğru mu?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> W'de 4 ağırlık + b'de 2 bias + v'de 2 ağırlık + 1 bias c = <strong>9</strong> parametre.</li>
+<li><strong>(b)</strong> z₁ = 1·2 + (−1)·1 + 0.5 = 1.5, h₁ = 1.5. z₂ = 0.5·2 + 1·1 − 1 = 1, h₂ = 1. u = 2·1.5 + (−1)·1 − 1 = 1. ŷ = σ(1) = 0.73.</li>
+<li><strong>(c)</strong> y = 0 olduğu için ilk terim düşer: L = −ln(1 − 0.73) = −ln 0.27 = <strong>1.31</strong>.</li>
+<li><strong>(d)</strong> 0.73 ≥ 0.5, ağ 1 der; gerçek sınıf 0: yanlış. Kayıp da büyüktür (kararsız bir ağın kaybı ln 2 = 0.693'ten fazla).</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S5 · Elle geri yayılım (S4'ün devamı)</div><p>x = (2, 1), y = 0. (a) δ_out = ∂L/∂u. (b) ∂L/∂v₁, ∂L/∂v₂, ∂L/∂c. (c) Gizli hata sinyalleri δ₁ ve δ₂. (d) ∂L/∂w₁₁, ∂L/∂w₁₂, ∂L/∂w₂₁, ∂L/∂w₂₂, ∂L/∂b₁, ∂L/∂b₂. (e) η = 0.1 ile v₁, w₁₁ ve w₂₁'i güncelleyin. (f) v₁ ve w₂₁ güncellemelerinin işaretini sözle açıklayın.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan kurallar</div><p class="m">δ_out = ŷ − y &nbsp;·&nbsp; δ_j = δ_out·v_j·ReLU′(z_j) &nbsp;·&nbsp; ∂L/∂(ağırlık) = (vardığı birimin δ'sı) × (çıktığı birimin çıktısı)</p><p class="formula-legend"><b>Nasıl okunur?</b> Hata çıkıştan geriye akar: her gizli birim, çıkışın hatasını kendi çıkış ağırlığıyla ve kendi türeviyle çarparak alır. Bir ağırlığın gradyanı, ileri yönde taşıdığı değerle geri yönde gelen hatanın çarpımıdır.</p></div>
+<ol class="walk">
+<li><strong>(a)</strong> δ_out = 0.73 − 0 = 0.73.</li>
+<li><strong>(b)</strong> ∂L/∂v₁ = 0.73·h₁ = 0.73·1.5 = 1.095; ∂L/∂v₂ = 0.73·1 = 0.73; ∂L/∂c = 0.73.</li>
+<li><strong>(c)</strong> İki z de pozitif, ReLU′ = 1. δ₁ = 0.73·2·1 = 1.46; δ₂ = 0.73·(−1)·1 = −0.73.</li>
+<li><strong>(d)</strong> ∂L/∂w_ji = δ_j·x_i: w₁₁: 1.46·2 = 2.92; w₁₂: 1.46·1 = 1.46; w₂₁: −0.73·2 = −1.46; w₂₂: −0.73·1 = −0.73; b₁: 1.46; b₂: −0.73.</li>
+<li><strong>(e)</strong> v₁ = 2 − 0.1·1.095 = 1.8905; w₁₁ = 1 − 0.1·2.92 = 0.708; w₂₁ = 0.5 − 0.1·(−1.46) = 0.646.</li>
+<li><strong>(f)</strong> Etiket 0, tahmin 0.73: u düşmeli. h₁ = 1.5 &gt; 0, u'ya pozitif v₁ ile giriyor, bu yüzden v₁ azalır. h₂ ise u'ya negatif v₂ = −1 ile giriyor: h₂ büyürse u düşer. w₂₁ artınca (x₁ &gt; 0 olduğu için) z₂ ve h₂ büyür, bu yüzden w₂₁ artar.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S6 · Ölü ReLU ve sıfır gradyanlar</div><p>S4'ün özgün ağırlıklarıyla yeni bir örnek: x = (0, 2), y = 1. (a) İleri tabloyu doldurup kaybı hesaplayın. (b) δ_out, δ₁ ve δ₂. (c) Dokuz gradyanın hepsi; hangileri 0 ve neden? (d) η = 0.1 ile v₂ ve w₂₂'yi güncelleyin. (e) Bu örnek dokuz parametreden kaçını değiştirir?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> z₁ = 1·0 + (−1)·2 + 0.5 = −1.5, h₁ = 0. z₂ = 0.5·0 + 1·2 − 1 = 1, h₂ = 1. u = 2·0 + (−1)·1 − 1 = −2, ŷ = σ(−2) = 1 − 0.88 = 0.12. y = 1 olduğu için L = −ln 0.12 = 2.12.</li>
+<li><strong>(b)</strong> δ_out = 0.12 − 1 = −0.88. δ₁ = −0.88·2·ReLU′(−1.5) = −0.88·2·0 = 0. δ₂ = −0.88·(−1)·1 = 0.88.</li>
+<li><strong>(c)</strong> ∂L/∂v₁ = −0.88·0 = 0; ∂L/∂v₂ = −0.88·1 = −0.88; ∂L/∂c = −0.88; ∂L/∂w₁₁ = ∂L/∂w₁₂ = ∂L/∂b₁ = 0; ∂L/∂w₂₁ = 0.88·0 = 0; ∂L/∂w₂₂ = 0.88·2 = 1.76; ∂L/∂b₂ = 0.88. Beş gradyan üç ayrı nedenle 0'dır: v₁, çıktığı nöronun çıktısı h₁ = 0 olduğu için; w₁₁, w₁₂, b₁, birinci gizli nöron bu örnekte ölü olduğu için (ReLU′ = 0, δ₁ = 0); w₂₁, girdisi x₁ = 0 olduğu için.</li>
+<li><strong>(d)</strong> v₂ = −1 − 0.1·(−0.88) = −0.912; w₂₂ = 1 − 0.1·1.76 = 0.824. İki değişiklik de u'yu yükseltir (v₂ daha az negatif, h₂ daha küçük); etiket 1 olduğu için istenen de budur.</li>
+<li><strong>(e)</strong> Dört: v₂, c, w₂₂, b₂. Öbür beşi değişmez.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S7 · Öğrenme oranı</div><p>Oyuncak kayıp L(w) = 3w², başlangıç w₀ = 1. (a) Gradyanı ve güncellemeyi w ← (çarpan)·w biçiminde yazın. (b) η = 0.1, 0.25 ve 0.5 ile ikişer adım atın; w₁, w₂, L(w₂) ve davranışı yazın. (c) Hangi η değerlerinde yakınsar, hangi η en küçüğe tek adımda varır? (d) Momentum: m ← βm + g, w ← w − ηm; β = 0.9, η = 0.1, m₀ = 0. w₀ = 1'den iki adım atıp w₂'yi düz gradyan inişiyle karşılaştırın.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> dL/dw = 6w; w ← w − η·6w = (1 − 6η)·w.</li>
+<li><strong>(b)</strong> η = 0.1: çarpan 0.4; w₁ = 0.4, w₂ = 0.16, L = 3·0.0256 = 0.0768, düzgün yakınsama. η = 0.25: çarpan −0.5; w₁ = −0.5, w₂ = 0.25, L = 0.1875; her adımda işaret değişir (salınım) ama |w| yarıya iner, yine yakınsar. η = 0.5: çarpan −2; w₁ = −2, w₂ = 4, L = 48 (3'ten başlamıştı): ıraksama.</li>
+<li><strong>(c)</strong> |1 − 6η| &lt; 1 gerekir, yani 0 &lt; η &lt; 1/3. η = 1/6 ile çarpan 0 olur ve tek adımda w₁ = 0'a varılır.</li>
+<li><strong>(d)</strong> 1. adım: g = 6, m = 0 + 6 = 6, w₁ = 1 − 0.6 = 0.4. 2. adım: g = 6·0.4 = 2.4, m = 0.9·6 + 2.4 = 7.8, w₂ = 0.4 − 0.78 = −0.38. Düz gradyan inişi 0.16 vermişti: momentum önceki adımın çoğunu koruduğu için burada en küçüğü aşıp öbür tarafa geçti. Düz zeminde hızlandıran ve dar vadide zikzakı söndüren bu birikmiş hızdır; dik tek boyutlu bir çanakta ise aşırıya kaçar.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S8 · Çıkış katmanı, kayıp, eksik etkinleştirme, sıfır ağırlıklar</div><p>(a) Regresyon, ikili ve çok sınıflı sınıflandırma için çıkış etkinleştirmesini ve kaybı eşleştirin; her eşte çıkıştaki dL/du nedir? (b) S4'teki ağdan ReLU'yu kaldırın (h = z). u'yu x₁ ve x₂ cinsinden yazın; ağ artık ne tür bir model? (c) 2-2-1 ağın bütün ağırlık ve bias'ları 0 ile başlatılıyor. İlk örnekten sonra hangi gradyanlar sıfırdan farklı? Ne bozulur, nasıl önlenir?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Regresyon: doğrusal çıkış + MSE. İkili: sigmoid + ikili çapraz entropi. Çok sınıflı: softmax + çapraz entropi. Her eşleşmiş çiftte çıkış gradyanı “tahmin − gerçek”tir: dL/du = ŷ − y.</li>
+<li><strong>(b)</strong> z₁ = x₁ − x₂ + 0.5, z₂ = 0.5x₁ + x₂ − 1; u = 2z₁ − z₂ − 1 = 1.5x₁ − 3x₂ + 1. Yani ŷ = σ(1.5x₁ − 3x₂ + 1): tek doğrusal sınırı olan bir lojistik regresyon. Doğrusal olmayan etkinleştirme olmadan katmanlar tek bir doğrusal katmana çöker; böyle bir ağ XOR'u çözemez.</li>
+<li><strong>(c)</strong> İleri geçiş: z = (0, 0), h = (0, 0), u = 0, ŷ = 0.5; δ_out = 0.5 − y sıfır değildir. ∂L/∂c = δ_out sıfırdan farklıdır, ama ∂L/∂v_j = δ_out·h_j = 0 ve v_j = 0 olduğu için δ_j = 0; W ve b'nin bütün gradyanları 0'dır. Yalnız c hareket eder, ağ sabit bir sayı öğrenir. Genel olarak aynı ağırlıklarla başlayan gizli nöronlar aynı gradyanı alır ve birbirinin kopyası kalır (simetri). Çare: küçük rastgele ilk ağırlıklar (simetriyi kırmak için sıfır değil, doymamak için büyük değil).</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S9 · Geri yayılım ve eniyileyiciler</div><p>(a) Geri yayılım yeni bir öğrenme kuralı mıdır? İleri geçiş neyi saklamalı, geri geçiş ileri geçişe göre ne kadar pahalıdır? (b) Sigmoid çıkış ve MSE ile dL/du = (ŷ − y)·ŷ(1 − ŷ). y = 1, ŷ = 0.12 için bunu sigmoid + BCE değeriyle karşılaştırın. Ağ emin ve yanlışken öğrenme neden durur? (c) Mini yığın SGD, momentum ve Adam'ı birer cümleyle anlatın; hangisiyle başlarsınız? (d) Elle kodladığınız bir gradyanı nasıl denetlersiniz?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Hayır: geri yayılım zincir kuralının ara sonuçları yeniden kullanan verimli uygulamasıdır; öğrenme kuralı yine gradyan inişidir. İleri geçiş bütün ara değerleri (z, h, u, ŷ) saklar. Geri geçiş bir ileri geçişle aynı mertebede maliyetlidir.</li>
+<li><strong>(b)</strong> BCE: dL/du = 0.12 − 1 = −0.88. MSE: −0.88·0.12·0.88 = −0.093, yaklaşık on kat küçük. Fazladan çarpan ŷ(1 − ŷ) sigmoidin türevidir ve ŷ 0'a ya da 1'e yakınken 0'a gider (doyma); yani ağ tam emin ve yanlışken gradyan kaybolur. Sigmoid + BCE'de bu çarpan sadeleşir.</li>
+<li><strong>(c)</strong> Mini yığın SGD: her adımda küçük rastgele bir yığından gürültülü bir gradyan, θ ← θ − ηg. Momentum: geçmiş gradyanların birikmiş ortalaması yönünde adım; dar vadide salınımı söndürür, düz zeminde hızlandırır (β = 0.9). Adam: momentum artı parametre başına adım ölçeği (RMSProp) ve yanlılık düzeltmesi. Adam ile başlanır (η = 0.001); momentumlu SGD ve öğrenme oranı takvimi sonunda çoğu zaman daha iyi genelleştirir.</li>
+<li><strong>(d)</strong> Sonlu farkla gradyan denetimi: (L(w + 0.000001) − L(w)) / 0.000001 geri yayılım değeriyle uyuşmalı (fark 0.00001'in altında).</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S10 · Hiperparametreler ve eğitim tarifi</div><p>(a) Gizli nöron sayısı, epoch sayısı ve ağırlık azaltma λ artınca yanlılık, varyans ve aşırı öğrenme riski nasıl değişir? Öğrenme oranı ve yığın boyutu nereye düşer? (b) Eğitim, doğrulama ve test kümeleri ne için kullanılır? (c) 1–8. epoch sonlarında doğrulama kaybı 0.60, 0.52, 0.47, 0.49, 0.48, 0.50, 0.44, 0.46. Sabır 3 ile erken durdurmada eğitim hangi epoch'tan sonra durur, hangi ağırlıklar tutulur? Sabır 4 olsaydı ne değişirdi? (d) Evrensel yaklaşım teoremi neyi vaat eder, neyi etmez?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Gizli nöron sayısı ve epoch sayısı artınca yanlılık azalır, varyans ve aşırı öğrenme riski artar (erken durdurma tam olarak epoch sayısını sınırlar). λ artınca yanlılık artar, varyans ve risk azalır (ridge ile aynı mantık). Öğrenme oranı ve yığın boyutu yanlılık-varyans ekseninde değil eniyileme eksenindedir: çok büyük η ıraksar, çok küçük η yetersiz öğrenme gibi görünür; büyük yığın yalnız gradyan gürültüsünü azaltır.</li>
+<li><strong>(b)</strong> Eğitim: ağırlıkları günceller. Doğrulama: ne zaman durulacağını ve hangi hiperparametrelerin (genişlik, η, yığın) seçileceğini söyler. Test: en sonda bir kez bakılan son başarım ölçümüdür, hiçbir karara girmez.</li>
+<li><strong>(c)</strong> O ana kadarki en iyi değer 3. epoch'taki 0.47'dir. 4, 5, 6. epoch'lar (0.49, 0.48, 0.50) onu geçemez: art arda üç epoch iyileşme yok, eğitim <strong>6. epoch'tan sonra durur ve 3. epoch'un ağırlıkları</strong> geri yüklenir. 7. epoch'taki 0.44 hiç görülmez. Sabır 4 ile 7. epoch da çalışır, 0.44'e iyileşir, sayaç sıfırlanır ve en iyi ağırlıklar 7. epoch'unkiler olur; 8. epoch'tan (0.46) sonra sayaç 1'dir ve eğitim sürer.</li>
+<li><strong>(d)</strong> Varlık vaat eder: yeterince geniş, tek gizli katmanlı ve sabit olmayan sınırlı etkinleştirmeli bir ağ, kapalı sınırlı bir bölgedeki her sürekli işleve istenen doğrulukta yaklaşabilir. Kaç nöron gerektiğini, ağırlıkların eğitimle nasıl bulunacağını ya da ağın genelleşip genelleşmeyeceğini söylemez; derinlik aynı işlevi çok daha az nöronla temsil edebilir.</li>
+</ol></div></details>
+
 <h2>Sınavda sık yapılan hatalar</h2><p class="h-en" lang="en">Common mistakes in the exam</p>
 <ul class="mistakes">
 <li>Gizli nöronlar sign iken step'e göre yazılmış eşiği kullanmak. sign çıktısı +1 ya da −1 olduğu için “k koşulun hepsi” eşiği k − 0.5'tir; bütün koşullar sağlanınca Σh = k, biri bozulunca k − 2 olur.</li>

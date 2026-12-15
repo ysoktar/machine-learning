@@ -47,10 +47,10 @@
 <div class="table-wrap"><table class="simple"><tbody>
 <tr><td>En küçük kareler</td><td class="m">w = (XᵀX)⁻¹Xᵀy; &nbsp;w₁ = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², w₀ = ȳ − w₁x̄</td></tr>
 <tr><td>Ridge</td><td class="m">w = (XᵀX + λI)⁻¹Xᵀy</td></tr>
-<tr><td>Gradyan inişi</td><td class="m">w ← w − η∇L; &nbsp;MSE: ∇L = (2/n)Xᵀ(Xw − y)</td></tr>
+<tr><td>Gradyan inişi</td><td class="m">her θ için θ ← θ − η∂L/∂θ (hepsi aynı anda); &nbsp;MSE: ∂L/∂w = (2/n)Σ(ŷ − y)x, ∂L/∂b = (2/n)Σ(ŷ − y)</td></tr>
 <tr><td>Sigmoid</td><td class="m">σ(z) = 1/(1+e⁻ᶻ), σ(−z) = 1 − σ(z), σ′ = σ(1−σ) ≤ 0.25</td></tr>
 <tr><td>Log-loss</td><td class="m">−[y ln p + (1−y) ln(1−p)]</td></tr>
-<tr><td>LR gradyanı</td><td class="m">∂L/∂w = (p − y)x, ∂L/∂b = p − y</td></tr>
+<tr><td>LR gradyanı</td><td class="m">∂L/∂w = (1/n)Σ(p − y)x, ∂L/∂b = (1/n)Σ(p − y); p ≥ 0.5 ise 1</td></tr>
 <tr><td>Perceptron</td><td class="m">z ≥ 0 ise +1; hatada w ← w + ηyx, b ← b + ηy</td></tr>
 <tr><td>Softmax · çapraz entropi</td><td class="m">p_k = e^{z_k}/Σe^{z_j} · −ln p_y</td></tr>
 <tr><td>Sınıra uzaklık</td><td class="m">|w·x + b|/‖w‖</td></tr>
@@ -64,6 +64,7 @@
 <tr><td>Kazanç oranı</td><td class="m">IG / SplitInfo, SplitInfo = −Σ(|D_v|/|D|)log₂(|D_v|/|D|)</td></tr>
 <tr><td>Maliyet-karmaşıklık</td><td class="m">R_α(T) = R(T) + α|T|</td></tr>
 <tr><td>Çoğunluk oyu hatası</td><td class="m">Σ_{k>n/2} C(n,k)(1−p)ᵏ pⁿ⁻ᵏ</td></tr>
+<tr><td>Torba dışı (OOB)</td><td>bir örneğe yalnız bootstrap örnekleminde o örnek bulunmayan ağaçlar oy verir</td></tr>
 <tr><td>Bootstrap dışarıda kalma</td><td class="m">(1 − 1/n)ⁿ → e⁻¹ = 0.368</td></tr>
 <tr><td>AdaBoost</td><td class="m">ε = Σ_yanlış w, &nbsp;α = ½ ln((1−ε)/ε); &nbsp;yanlış × 1/(2ε), doğru × 1/(2(1−ε)); &nbsp;H = sign(Σαh)</td></tr>
 <tr><td>Gradyan artırma</td><td class="m">F₀ = ȳ, r = y − F, F ← F + η·f(r)</td></tr>
@@ -81,22 +82,51 @@
 </tbody></table></div>
 <p class="formula-legend"><b>Semboller:</b> w ağırlık vektörü, b sabit terim, xᵢ i'inci nokta, yᵢ onun etiketidir (+1 ya da −1); ‖w‖ w'nin uzunluğudur ve “s.t.” “şu koşulla” demektir. αᵢ i'inci noktanın ikil katsayısıdır ve destek vektörlerinde 0'dan büyüktür. C ihlal cezası, ξᵢ i'inci noktanın marj ihlali (gevşek değişken), f(x) = w·x + b skordur. Çekirdeklerdeki γ, r ve d seçilen ayarlardır.</p>
 
-<h2>Sinir ağları ve evrişimli ağlar (yalnızca final)</h2><p class="h-en" lang="en">Neural networks and convolutional networks (final only)</p>
+<h2>Sinir ağları (8. hafta)</h2><p class="h-en" lang="en">Neural networks (week 8)</p>
 <div class="table-wrap"><table class="simple"><tbody>
-<tr><td>Katman</td><td class="m">h = g(Wx + b)</td></tr>
-<tr><td>Çıktı deltası (sigmoid + BCE / softmax + CE)</td><td class="m">δ_out = ŷ − y</td></tr>
-<tr><td>Gizli delta</td><td class="m">δ_j = (Σ_k δ_k v_kj) · g′(z_j), &nbsp;∂L/∂w_ji = δ_j x_i</td></tr>
-<tr><td>Momentum · Adam</td><td class="m">m ← βm + g, θ ← θ − ηm · (m, s birlikte; η = 10⁻³, β₁ = 0.9, β₂ = 0.999)</td></tr>
-<tr><td>Evrişim çıktı boyutu</td><td class="m">⌊(n + 2p − k)/s⌋ + 1</td></tr>
-<tr><td>Evrişim parametresi</td><td class="m">F·(k_h·k_w·C_in) ağırlık + F bias</td></tr>
-<tr><td>Boole ifadesini step nöronuyla kurmak</td><td class="m">VE: +1 / −1 ağırlık, b = −(#pozitif değişmez) + 0.5 · VEYA: ağırlık 1, b = −0.5</td></tr>
+<tr><td>Bir birim (nöron)</td><td class="m">z = Σ wⱼxⱼ + b, &nbsp;h = g(z)</td></tr>
+<tr><td>Tam bağlı katmanın parametresi</td><td class="m">a girdi, b birim: a·b ağırlık + b bias</td></tr>
+<tr><td>Etkinleştirmeler ve türevleri</td><td class="m">ReLU(z) = max(0, z), ReLU′ = 1 (z &gt; 0) ya da 0 (z &lt; 0) · σ′ = σ(1 − σ) · tanh ∈ (−1, 1), tanh′ = 1 − tanh²</td></tr>
+<tr><td>Çıkış ve kayıp eşleri</td><td class="m">doğrusal + MSE · sigmoid + ikili çapraz entropi · softmax + çapraz entropi; her eşte δ_out = ŷ − y</td></tr>
+<tr><td>Gizli birimin hatası</td><td class="m">δ_gizli = δ_out · (o birimden çıkışa giden ağırlık) · g′(z_gizli)</td></tr>
+<tr><td>Bir ağırlığın gradyanı</td><td class="m">(girdiği birimin δ'sı) × (çıktığı birimin çıktısı); bias'ın gradyanı = biriminin δ'sı</td></tr>
+<tr><td>Eğitim adımı · momentum</td><td class="m">ileri geçiş, kayıp, geri yayılım, güncelleme · v ← βv + g, θ ← θ − ηv</td></tr>
+<tr><td>Boole ifadesini step nöronuyla kurmak</td><td class="m">VE: +1 / −1 ağırlık, b = −(olumlu değişken sayısı) + 0.5 · VEYA: ağırlık 1, b = −0.5</td></tr>
 </tbody></table></div>
-<p class="formula-legend"><b>Semboller:</b> x girdi, W ağırlık matrisi (her satırı bir nöron), b sabit terimler, g etkinleştirme işlevi, h katmanın çıktısıdır. ŷ tahmin, y gerçek değer, δ bir nöronun hatasıdır; v_kj j'inci gizli nörondan k'inci çıktıya giden ağırlık, g′ etkinleştirmenin türevi, z_j nöronun ağırlıklı toplamıdır. m momentum, g gradyan, θ herhangi bir parametre, η öğrenme oranı, β momentum katsayısıdır. n girdi uzunluğu, k filtre uzunluğu, p dolgu, s adımdır; F filtre sayısı, k_h ve k_w filtre boyutu, C_in girdinin kanal sayısıdır.</p>
+<p class="formula-legend"><b>Burada:</b> xⱼ girdiler, wⱼ ağırlıklar, b bias (sabit terim), g etkinleştirme işlevi, h birimin çıktısıdır. ŷ tahmin, y gerçek değer, δ bir birimin hatasıdır (kaybın o birimin z'sine göre türevi). g′ etkinleştirmenin türevidir. η öğrenme oranı, g gradyan, v birikmiş hız, β momentum katsayısıdır (genellikle 0.9).</p>
 
-<h2>Diziler, gömmeler, kümeleme ve pekiştirmeli öğrenme (yalnızca final)</h2><p class="h-en" lang="en">Sequences, embeddings, clustering and reinforcement learning (final only)</p>
+<h2>Derin öğrenme ve evrişimli ağlar (9. hafta)</h2><p class="h-en" lang="en">Deep learning and CNNs (week 9)</p>
 <div class="table-wrap"><table class="simple"><tbody>
-<tr><td>Toplu normalleştirme</td><td class="m">x̂ = (x − μ_B)/√(σ²_B + ε), y = γx̂ + β</td></tr>
-<tr><td>Dropout (eğitimde)</td><td class="m">h̃ = (m ⊙ h)/(1 − p)</td></tr>
+<tr><td>Evrişim ve havuzlama çıkış boyutu</td><td class="m">⌊(n + 2p − k)/s⌋ + 1</td></tr>
+<tr><td>Evrişim (filtre çevrilmez)</td><td class="m">çıkış hücresi = pencerede Σ (girdi × filtre) + bias</td></tr>
+<tr><td>Havuzlama</td><td class="m">maksimum: penceredeki en büyük · ortalama: pencerenin ortalaması · parametresi yok</td></tr>
+<tr><td>Evrişim katmanının parametresi</td><td class="m">(k_h·k_w·C_giriş + 1)·C_çıkış</td></tr>
+<tr><td>Tensör boyutları (PyTorch)</td><td class="m">(yığın, kanal, yükseklik, genişlik); nn.Linear(a, b): (N, a) → (N, b)</td></tr>
+<tr><td>Yığın normalleştirme</td><td class="m">x̂ = (x − μ_B)/√(σ²_B + ε), y = γx̂ + β; kanal başına 2 parametre</td></tr>
+<tr><td>İlk değer (He · Xavier)</td><td class="m">Var(w) = 2/n_giriş (ReLU) · Var(w) = 2/(n_giriş + n_çıkış)</td></tr>
+<tr><td>Dropout</td><td class="m">eğitimde her birim p olasılıkla kapanır, kalanlar 1/(1 − p) ile çarpılır; testte kapanan yok</td></tr>
+<tr><td>Sabrı P olan erken durdurma</td><td class="m">doğrulama kaybı art arda P epoch en iyi değeri geçemezse dur; en iyi epoch'un ağırlıklarını tut</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Burada:</b> n girdinin bir kenarı, k filtrenin kenarı, p dolgu (kenara eklenen sıfır sayısı), s adımdır; ⌊ ⌋ aşağı yuvarlamadır. k_h ve k_w filtrenin yüksekliği ve genişliği, C_giriş ve C_çıkış giriş ve çıkış kanal sayısıdır (C_çıkış = filtre sayısı). μ_B ve σ²_B mini yığının ortalaması ve varyansı, γ ve β öğrenilen ölçek ve kaydırmadır. n_giriş ve n_çıkış katmana giren ve çıkan birim sayısıdır.</p>
+
+<h2>Gözetimsiz öğrenme ve Naive Bayes (11. hafta)</h2><p class="h-en" lang="en">Unsupervised learning and naive Bayes (week 11)</p>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>k-ortalamalar yinelemesi</td><td class="m">her noktayı en yakın merkeze ata, sonra her merkezi kendi noktalarının ortalamasına taşı</td></tr>
+<tr><td>Amaç J (küme içi kareler toplamı)</td><td class="m">J = Σ (noktanın kendi merkezine uzaklığı)²; hiçbir adımda artmaz</td></tr>
+<tr><td>Dirsek · siluet</td><td class="m">J'nin ondan sonra az düştüğü k · s = (b − a)/max(a, b), s ∈ [−1, 1], büyük iyi</td></tr>
+<tr><td>Tek · tam · ortalama bağlantı</td><td class="m">üyeler arasındaki en küçük · en büyük · ortalama uzaklık; dendrogram yüksekliği = birleşme uzaklığı</td></tr>
+<tr><td>DBSCAN (ε, minPts)</td><td class="m">çekirdek: ε içinde (kendisi dahil) ≥ minPts nokta · sınır: bir çekirdeğin ε komşusu · kalan: gürültü</td></tr>
+<tr><td>PCA</td><td class="m">veriyi ortala, S = XᵀX/(n − 1); yönler = S'nin özvektörleri; j. bileşenin payı = λⱼ/Σλ</td></tr>
+<tr><td>2×2 özdeğer</td><td class="m">λ² − (s₁₁ + s₂₂)λ + (s₁₁s₂₂ − s₁₂²) = 0</td></tr>
+<tr><td>Anomali (z-skoru)</td><td class="m">z = (x − μ)/σ; |z| &gt; 3 ise işaretle</td></tr>
+<tr><td>Bayes kuralı</td><td class="m">P(c | x) = P(x | c)·P(c)/P(x)</td></tr>
+<tr><td>Naive Bayes (Laplace düzeltmeli)</td><td class="m">P(c)·Π P(w | c), &nbsp;P(w | c) = (sayı(w, c) + 1)/(c'deki toplam kelime + |V|)</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Burada:</b> a bir noktanın kendi kümesindeki noktalara, b en yakın öbür kümeye ortalama uzaklığıdır. ε komşuluk yarıçapı, minPts çekirdek olmak için gereken nokta sayısıdır. X ortalanmış veri matrisi, S kovaryans matrisi, λ özdeğer; s₁₁ ve s₂₂ köşegendeki varyanslar, s₁₂ kovaryanstır. μ ve σ normal verinin ortalaması ve standart sapmasıdır. P(c) sınıfın önseli (o sınıftaki belge oranı), |V| sözlükteki farklı kelime sayısıdır.</p>
+
+<h2>Finalde yok: diziler (10. hafta) ve pekiştirmeli öğrenme (12. hafta)</h2><p class="h-en" lang="en">Not on the final: sequences (week 10) and reinforcement learning (week 12)</p>
+<details class="aside"><summary>Bu iki haftanın formüllerini göster (finalde sorulmaz)</summary><div class="body">
+<div class="table-wrap"><table class="simple"><tbody>
 <tr><td>RNN</td><td class="m">hₜ = tanh(W·xₜ + U·hₜ₋₁ + b)</td></tr>
 <tr><td>LSTM</td><td class="m">cₜ = fₜ⊙cₜ₋₁ + iₜ⊙gₜ, hₜ = oₜ⊙tanh(cₜ)</td></tr>
 <tr><td>GRU</td><td class="m">hₜ = (1 − zₜ)⊙hₜ₋₁ + zₜ⊙h′ₜ</td></tr>
@@ -104,16 +134,13 @@
 <tr><td>Dikkat</td><td class="m">softmax(Q·Kᵀ/√dₖ)·V (softmax her satıra)</td></tr>
 <tr><td>Kosinüs benzerliği</td><td class="m">u·v / (‖u‖·‖v‖)</td></tr>
 <tr><td>Skip-gram çift sayısı</td><td class="m">her kelimenin penceredeki komşu sayılarının toplamı (pencere 1: 2(n − 1))</td></tr>
-<tr><td>k-ortalamalar</td><td class="m">ata: en yakın merkez; güncelle: mⱼ = kümenin ortalaması; SSE = Σ‖x − mⱼ‖²</td></tr>
-<tr><td>Siluet</td><td class="m">s = (b − a)/max(a, b)</td></tr>
-<tr><td>Tek / tam bağlantı</td><td class="m">min d(a, b) / max d(a, b)</td></tr>
-<tr><td>Naive Bayes</td><td class="m">P(C)·Π (sayı(w, C) + 1)/(toplam(C) + |V|)</td></tr>
 <tr><td>İndirimli getiri</td><td class="m">G = r₁ + γr₂ + γ²r₃ + …</td></tr>
 <tr><td>Q-öğrenme</td><td class="m">Q ← Q + α·[r + γ·max Q(s′, ·) − Q]</td></tr>
 <tr><td>TD(0)</td><td class="m">V(s) ← V(s) + α·[r + γV(s′) − V(s)]</td></tr>
 <tr><td>ε-greedy</td><td class="m">P(en iyi) = 1 − ε + ε/|A|, öteki eylemler ε/|A|</td></tr>
 </tbody></table></div>
-<p class="formula-legend"><b>Semboller:</b> μ_B ve σ²_B mini yığının ortalaması ve varyansı, γ ve β öğrenilen ölçek ve kaydırmadır; m dropout maskesi, p kapatma olasılığıdır. xₜ girdi, hₜ gizli durum, cₜ hücre durumu; f, i, o unutma, girdi ve çıktı kapıları, g aday, z güncelleme kapısıdır; ⊙ eleman eleman çarpımdır. d girdi boyutu, h gizli boyuttur. Q, K, V sorgu, anahtar ve değer matrisleri, dₖ anahtar boyutudur. mⱼ küme merkezi; a kendi kümesine, b en yakın komşu kümeye ortalama uzaklıktır. |V| sözlükteki farklı kelime sayısıdır. r ödül, γ indirim çarpanı, α öğrenme oranı, s′ sonraki durum, |A| eylem sayısıdır.</p>
+<p class="formula-legend"><b>Burada:</b> xₜ girdi, hₜ gizli durum, cₜ hücre durumu; f, i, o unutma, girdi ve çıktı kapıları, g aday, z güncelleme kapısıdır; ⊙ eleman eleman çarpımdır. d girdi boyutu, h gizli boyuttur. Q, K, V sorgu, anahtar ve değer matrisleri, dₖ anahtar boyutudur. r ödül, γ indirim çarpanı, α öğrenme oranı, s′ sonraki durum, |A| eylem sayısıdır.</p>
+</div></details>
 
 <h2 id="log2-tablosu">Hesap makinesiz sınav için log₂ ve entropi tablosu</h2><p class="h-en" lang="en">log₂ and entropy table for the no-calculator exam</p>
 <div class="two-col">

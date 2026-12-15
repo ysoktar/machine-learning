@@ -205,6 +205,91 @@ opt = torch.optim.Adam(m.fc.parameters(), lr=1e-3)</pre>
 <h3>Sınırsız alıştırma</h3>
 <p>Aşağıdaki üreteç bu haftanın hesap kalıplarından her basışta yeni bir soru üretir. Cevabı yazıp denetleyin; takılırsanız çözüm, sayfadaki adımlarla aynı sırada açılır.</p>
 <div data-widget="drill" data-week="9"></div>
+<h2 id="calisma-sorulari">Hocanın çalışma soruları (final hazırlığı)</h2><p class="h-en" lang="en">The instructor's practice questions (final preparation)</p>
+<p>Hocanın final için paylaştığı 9. hafta çalışma föyündeki on soru, Türkçe ve adım adım. Bütün evrişimler derin öğrenmedeki gibidir: filtre çevrilmez, çıkış hücresi pencere ile filtrenin eleman eleman çarpımlarının toplamıdır. Çıkış boyutu her yerde ⌊(n + 2p − k)/s⌋ + 1.</p>
+
+<div class="problem"><div class="ptitle">S1 · Elle iki boyutlu evrişim</div><p>5 × 5 görüntü I <span class="mat" style="--cols:5"><span>1</span><span>0</span><span>2</span><span>1</span><span>0</span><span>0</span><span>1</span><span>1</span><span>2</span><span>1</span><span>2</span><span>1</span><span>0</span><span>1</span><span>3</span><span>1</span><span>2</span><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>3</span><span>1</span><span>2</span></span>, 3 × 3 filtre K <span class="mat" style="--cols:3"><span>1</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>−1</span><span>−1</span><span>−1</span></span>, dolgu yok, adım 1. (a) Çıkış boyutu. (b) Çıkışın bütün hücreleri. (c) Bu filtre neye tepki verir; aynı şeyi öbür yönde hangi filtre bulur?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> (5 − 3)/1 + 1 = 3: çıkış 3 × 3.</li>
+<li><strong>Kısayol.</strong> K pencerenin üst satırını toplar, alt satırını çıkarır, orta satırı yok sayar. Bu yüzden önce her satırda üç ardışık sütunun toplamlarını çıkarın: satır 0: 3, 3, 3; satır 1: 2, 4, 4; satır 2: 3, 2, 4; satır 3: 4, 3, 2; satır 4: 4, 5, 6.</li>
+<li><strong>(b)</strong> Çıkış satırı i = (satır i toplamları) − (satır i + 2 toplamları). Satır 0: 3 − 3 = 0, 3 − 2 = 1, 3 − 4 = −1. Satır 1: 2 − 4 = −2, 4 − 3 = 1, 4 − 2 = 2. Satır 2: 3 − 4 = −1, 2 − 5 = −3, 4 − 6 = −2. Çıkış <span class="mat" style="--cols:3"><span>0</span><span>1</span><span>−1</span><span>−2</span><span>1</span><span>2</span><span>−1</span><span>−3</span><span>−2</span></span></li>
+<li><strong>(c)</strong> Yatay kenar bulucudur: üstü alttan parlaksa tepki pozitif, parlaklık aşağı doğru artıyorsa negatif, üst ve alt satırlar eşit parlaksa 0'dır. Devriği, yani her satırı [1 0 −1] olan filtre dikey kenarları bulur.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S2 · Dolgu ve adım</div><p>5 × 5 görüntü I <span class="mat" style="--cols:5"><span>1</span><span>0</span><span>0</span><span>2</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>1</span><span>3</span><span>1</span><span>0</span><span>2</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>2</span></span>, filtre K <span class="mat" style="--cols:3"><span>0</span><span>−1</span><span>0</span><span>−1</span><span>4</span><span>−1</span><span>0</span><span>−1</span><span>0</span></span>, sıfır dolgu p = 1, adım 2. (a) Çıkış boyutu; adım 1 olsaydı? (b) Çıkışın bütün hücreleri. (c) K'nin elemanlarının toplamı 0: düz bir bölgede tepki ne olur, filtre neyi bulur?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> ⌊(5 + 2 − 3)/2⌋ + 1 = 3: çıkış 3 × 3. Adım 1 ile (5 + 2 − 3)/1 + 1 = 5, boyut korunur (“same” dolgu).</li>
+<li><strong>Hangi merkezler?</strong> Adım 2 ile filtre 0, 2, 4. satır ve sütunlardaki hücrelerin üstüne ortalanır; 1. ve 3. satır ve sütunlar atlanır. Her hücre = 4·merkez − üst − alt − sol − sağ; görüntünün dışındaki komşu 0 sayılır.</li>
+<li><strong>(b)</strong> (0,0) merkez 1: 4 − 0 − 0 = 4. (0,2) merkez 0: 0 − 0 (sol) − 2 (sağ) − 1 (alt) = −3. (0,4) merkez 0: 0 − 2 (sol) − 0 (alt) = −2. (2,0) merkez 0: 0 − 0 (üst) − 2 (alt) − 1 (sağ) = −3. (2,2) merkez 3: 12 − 1 − 1 − 1 − 1 = 8. (2,4) merkez 0: −1 (sol) = −1. (4,0) merkez 0: −2 (üst) − 0 (sağ) = −2. (4,2) merkez 0: −1 (üst) − 0 (sol) − 1 (sağ) = −2. (4,4) merkez 2: 8 − 0 (üst) − 1 (sol) = 7. Çıkış <span class="mat" style="--cols:3"><span>4</span><span>−3</span><span>−2</span><span>−3</span><span>8</span><span>−1</span><span>−2</span><span>−2</span><span>7</span></span></li>
+<li><strong>(c)</strong> Düz bölgede penceredeki her piksel aynı c değerindedir; tepki c·(K'nin toplamı) = 0 olur. Filtre yalnız bir pikselin dört komşusundan farklı olduğu yerlerde tepki verir: tek parlak noktalar, köşeler ve kenarlar (yüksek geçiren filtre). En büyük tepkiler 8 ve 7, en parlak piksel (3) ile parlak köşe pikseli (2) üzerindedir.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S3 · Tek boyutlu evrişim</div><p>Sinyal f = 2 5 8 8 2 2 5 11 (8 eleman). (a) Kutu filtresi g = [1/3 1/3 1/3], dolgusuz, adım 1: uzunluk ve bütün değerler. (b) Fark filtresi g = [−1 0 1], dolgusuz, adım 1. (c) Aynı fark filtresi, sıfır dolgu 1 ve adım 2: uzunluk ve değerler. (d) Hangisi alçak geçiren, hangisi yüksek geçiren? Neden?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Uzunluk 8 − 3 + 1 = 6. Pencere toplamları 15, 21, 18, 12, 9, 18; 3'e bölünce <strong>5, 7, 6, 4, 3, 6</strong>.</li>
+<li><strong>(b)</strong> Her değer = sağ komşu − sol komşu: 8 − 2 = 6, 8 − 5 = 3, 2 − 8 = −6, 2 − 8 = −6, 5 − 2 = 3, 11 − 2 = 9. Çıkış <strong>6, 3, −6, −6, 3, 9</strong>.</li>
+<li><strong>(c)</strong> Uzunluk ⌊(8 + 2 − 3)/2⌋ + 1 = 4. Dolgulu sinyal 0 | 2 5 8 8 2 2 5 11 | 0; filtre 1., 3., 5. ve 7. elemanlara ortalanır: 5 − 0 = 5, 8 − 5 = 3, 2 − 8 = −6, 11 − 2 = 9. Çıkış <strong>5, 3, −6, 9</strong>.</li>
+<li><strong>(d)</strong> Kutu filtresi alçak geçirendir: komşuların ortalamasını aldığı için ani değişimleri yumuşatır (5, 7, 6, 4, 3, 6, f'den çok daha az oynar). Fark filtresi yüksek geçirendir: sinyal değişmeyen yerde çıkış 0'dır, yalnız sıçramalar kalır (ağırlıklarının toplamı 0 olan bir kenar bulucu).</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S4 · Çıkış boyutları</div><p>(a) (n, k, p, s) = (64, 3, 1, 1), (64, 5, 2, 2), (50, 7, 0, 2), (30, 2, 0, 2) için çıkış boyutu. (b) Bir evrişim katmanında 5 × 3 boyutlu (yükseklik 5, genişlik 3) 12 filtre var; adım (1, 2), dolgu (2, 0). Girdi 60 × 90 × 8 (yükseklik × genişlik × kanal). Çıkış boyutu, ağırlık sayısı ve bias sayısı nedir? (c) 7 × 7 filtre ve adım 1 için hangi dolgu boyutu korur?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> (64 + 2 − 3)/1 + 1 = 64 (boyut korunur). ⌊(64 + 4 − 5)/2⌋ + 1 = ⌊63/2⌋ + 1 = 32. ⌊(50 − 7)/2⌋ + 1 = ⌊43/2⌋ + 1 = 22. (30 − 2)/2 + 1 = 15 (2 × 2 havuzlama).</li>
+<li><strong>(b)</strong> Yükseklik: (60 + 4 − 5)/1 + 1 = 60. Genişlik: ⌊(90 + 0 − 3)/2⌋ + 1 = 43 + 1 = 44. Kanal sayısı filtre sayısına eşittir: çıkış <strong>60 × 44 × 12</strong>. Ağırlık 5·3·8·12 = 1440, bias 12, toplam 1452.</li>
+<li><strong>(c)</strong> p = (k − 1)/2 = 3: (n + 6 − 7)/1 + 1 = n.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S5 · Parametre saymak</div><p>Girdi 1 × 20 × 20. Ağ: Conv 1→4 (5 × 5, p = 0), MaxPool 2 × 2, Conv 4→10 (3 × 3, p = 1), MaxPool 2 × 2, Flatten, Linear(?, 5). (a) Her katmanın çıkış boyutu ve Linear'ın eksik girdi boyutu. (b) Her katmanın parametresi ve toplam; toplamın ne kadarı Linear'da? (c) Her evrişimden sonra BatchNorm eklenirse kaç parametre eklenir, yeni toplam? (d) Flatten yerine global ortalama havuzlama ve ardından Linear(10, 5) konursa yeni toplam (BatchNorm'suz)?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Conv 1→4: (20 − 5)/1 + 1 = 16, yani 4 × 16 × 16. MaxPool: 4 × 8 × 8. Conv 4→10, p = 1: (8 + 2 − 3) + 1 = 8, yani 10 × 8 × 8. MaxPool: 10 × 4 × 4. Flatten: 10·4·4 = 160; son katman Linear(160, 5).</li>
+<li><strong>(b)</strong> Conv 1: (5·5·1 + 1)·4 = 104. Conv 2: (3·3·4 + 1)·10 = 370. Havuzlama ve Flatten: 0. Linear: 160·5 + 5 = 805. Toplam 104 + 370 + 805 = <strong>1279</strong>; Linear yaklaşık %63'ünü (805/1279) taşır.</li>
+<li><strong>(c)</strong> BatchNorm kanal başına bir γ ve bir β öğrenir: 2·4 + 2·10 = 28. Yeni toplam 1307.</li>
+<li><strong>(d)</strong> Global ortalama havuzlama 10 × 4 × 4'ü 10 sayıya indirir ve parametresi yoktur. Linear(10, 5): 55. Toplam 104 + 370 + 55 = 529, öncekinden 750 az.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S6 · Elle havuzlama</div><p>4 × 4 öznitelik haritası A <span class="mat" style="--cols:4"><span>3</span><span>1</span><span>0</span><span>2</span><span>1</span><span>5</span><span>2</span><span>2</span><span>0</span><span>2</span><span>4</span><span>0</span><span>2</span><span>0</span><span>4</span><span>8</span></span>. (a) 2 × 2 maksimum havuzlama, adım 2. (b) 2 × 2 ortalama havuzlama, adım 2. (c) A'nın global ortalama havuzlaması. (d) 2 × 2 maksimum havuzlama, adım 1: boyut ve bütün hücreler. (e) Havuzlama katmanının kaç parametresi var? Ağa yaptığı iki şeyi söyleyin.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Bloklar {3, 1, 1, 5}, {0, 2, 2, 2}, {0, 2, 2, 0}, {4, 0, 4, 8}; en büyükler <span class="mat" style="--cols:2"><span>5</span><span>2</span><span>2</span><span>8</span></span></li>
+<li><strong>(b)</strong> Blok toplamları 10, 6, 4, 16; 4'e bölünce <span class="mat" style="--cols:2"><span>2.5</span><span>1.5</span><span>1</span><span>4</span></span></li>
+<li><strong>(c)</strong> 16 hücrenin toplamı 36; 36/16 = 2.25.</li>
+<li><strong>(d)</strong> (4 − 2)/1 + 1 = 3, çıkış 3 × 3. Satır 0: max{3, 1, 1, 5} = 5, max{1, 0, 5, 2} = 5, max{0, 2, 2, 2} = 2. Satır 1: 5, 5, 4. Satır 2: 2, 4, 8.</li>
+<li><strong>(e)</strong> Parametresi yoktur. Uzaysal boyutu yarıya indirir (daha az hesap ve bellek), küçük kaymalara karşı dayanıklılık verir ve sonraki katmanların algı alanını büyütür.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S7 · Elle yığın normalleştirme</div><p>Bir özniteliğin 4 örneklik bir mini yığındaki değerleri x = (3, 9, 11, 17); ε'u yok sayın. (a) μ_B ve σ²_B (4'e bölerek). (b) x̂ değerleri. (c) γ = 2, β = 1 ile y = γx̂ + β; y'nin ortalaması ve standart sapması? (d) Tahmin zamanında birikmiş ortalamalar μ = 8, σ² = 16. Tek bir x = 12 için y'yi bulun; yığın istatistikleri neden kullanılmaz? (e) 16 çıkış kanallı bir evrişimden sonraki BatchNorm kaç parametre ekler?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> μ_B = 40/4 = 10. Sapmalar −7, −1, 1, 7; kareleri 49, 1, 1, 49; σ²_B = 100/4 = 25, standart sapma 5.</li>
+<li><strong>(b)</strong> x̂ = (x − 10)/5 = (−1.4, −0.2, 0.2, 1.4): ortalama 0, varyans 1.</li>
+<li><strong>(c)</strong> y = 2x̂ + 1 = (−1.8, 0.6, 1.4, 3.8). y'nin ortalaması β = 1, standart sapması γ = 2'dir: yeni ortalamayı ve ölçeği ağ kendisi seçer.</li>
+<li><strong>(d)</strong> x̂ = (12 − 8)/√16 = 1, y = 2·1 + 1 = 3. Tahmin zamanında tek bir örnek olabilir ve bir örneğin çıktısı yığına başka hangi örneklerin düştüğüne bağlı olmamalıdır; bu yüzden eğitimde biriktirilen ortalamalar kullanılır (model.eval()).</li>
+<li><strong>(e)</strong> Kanal başına bir γ ve bir β: 2·16 = 32.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S8 · Tam bağlı katman ile evrişimin karşılaştırması</div><p>Girdi 100 × 100 RGB bir görüntü. (a) 20 nöronlu tam bağlı katman: ağırlık sayısı ve bias'larla toplam. (b) 5 × 5 boyutlu 20 filtreli evrişim katmanı: parametre sayısı. (c) Görüntü 200 × 200 RGB olursa iki sayıya ne olur? (d) Farkı açıklayan üç evrişim özelliğini söyleyin. (e) Satırları [1 1], [−1 −1] olan 2 × 2 filtrenin, satırları [1 1], [−1 −1]; [−1 −1], [1 1]; [1 −1], [1 −1] olan üç parçadaki tepkisini hesaplayın. Sonuç filtre hakkında ne söyler?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Girdide 100·100·3 = 30 000 sayı var. Ağırlık 30 000·20 = 600 000; 20 bias ile 600 020.</li>
+<li><strong>(b)</strong> (5·5·3 + 1)·20 = 76·20 = 1520.</li>
+<li><strong>(c)</strong> Girdi 200·200·3 = 120 000 sayı olur. Tam bağlı: 120 000·20 + 20 = 2 400 020, dört kat ağırlık. Evrişim: yine 1520, çünkü parametre sayısı görüntü boyutuna bağlı değildir.</li>
+<li><strong>(d)</strong> Yerel bağlantı: her çıkış hücresi küçük bir pencereye bakar. Ağırlık paylaşımı: aynı filtre her konumda kullanılır. Kaymaya eşdeğişkenlik: nesne kayınca öznitelik haritası da onunla kayar.</li>
+<li><strong>(e)</strong> Aynı desen: 1 + 1 + 1 + 1 = 4. Ters desen: −4. Dikey desen: 1 − 1 − 1 + 1 = 0. Filtre bir şablondur: parça ona benzediğinde iç çarpım büyük ve pozitif, tersi olduğunda büyük ve negatif, ilgisiz olduğunda 0'dır.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S9 · Eğitimi çalıştırmak</div><p>(a) ReLU'lu bir katmanda n_giriş = 200, n_çıkış = 50. He ile Var(w) ve standart sapma, Xavier ile Var(w). Ağırlıklar neden hepsi 0 ile başlamamalı? (b) 5 katmanlı sigmoid ağda gradyan her katmanda g′(z)·w ile çarpılıyor. w = 1 alınırsa beş g′ çarpanının çarpımı en çok kaç olabilir? Etkin birimlerde ReLU ile? Kaybolan gradyana üç çare söyleyin. (c) Gizli çıktılar h = (2, 4, 1, 3) üzerine p = 0.2 ile ters dropout uygulanıyor ve bu adımda ikinci nöron kapatılıyor. Eğitimde katmanın çıktısı nedir? Tahmin zamanında? (d) opt.zero_grad() unutulursa ne bozulur? model.eval() unutulursa?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> He: Var(w) = 2/200 = 0.01, standart sapma 0.1. Xavier: 2/(200 + 50) = 2/250 = 0.008. Hepsi 0 olursa her gizli nöron aynı gradyanı alır ve öbürlerinin kopyası kalır: simetri hiç kırılmaz.</li>
+<li><strong>(b)</strong> Sigmoidde g′ ≤ 0.25, en iyi durumda 0.25⁵ = 1/1024 ≈ 0.001: ilk katmanlar bin kat küçük gradyan alır ve neredeyse öğrenmez. Etkin birimlerde ReLU'nun g′'si 1'dir, çarpım 1 olur. Çareler: ReLU, doğru ilk değer (He), yığın normalleştirme, artık (residual) bağlantılar.</li>
+<li><strong>(c)</strong> Kalan çıktılar 1/(1 − p) = 1/0.8 = 1.25 ile çarpılır: (2.5, 0, 1.25, 3.75). Tahmin zamanında dropout kapalıdır ve ölçekleme yoktur: (2, 4, 1, 3). Ölçekleme iki modda beklenen değeri aynı tutar.</li>
+<li><strong>(d)</strong> zero_grad() olmadan önceki adımların gradyanları .grad içinde birikir; her adım eski gradyanların toplamını kullanır ve kayıp düzgün düşmez. model.eval() olmadan tahmin zamanında dropout açık kalır ve yığın normalleştirme yığın istatistiklerini kullanmayı sürdürür; tahminler gürültülü ve olması gerekenden kötü olur.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S10 · Hiperparametreler, takvimler ve aktarımlı öğrenme</div><p>(a) Dropout oranı p, ağırlık azaltma λ, filtre sayısı ve aktarımlı öğrenmede dondurulan katman sayısı artınca yanlılık, varyans ve aşırı öğrenme riski nasıl değişir? (b) Yığın normalleştirme bir hiperparametre midir, asıl etkisi nedir? (c) 4 çiçek türünden 300 etiketli fotoğrafınız ve son katmanı Linear(512, 1000) olan, ImageNet'te önceden eğitilmiş bir ResNet-18 var. Ne yaparsınız, kaç parametre eğitirsiniz, gövdeyi ne zaman ince ayarlarsınız? (d) Kosinüs takvimi η_t = ½η₀(1 + cos(πt/T)), η₀ = 0.01, T = 20: t = 0, 10, 20'de η? 0.08'den başlayıp her 10 epoch'ta yarıya inen basamak takviminde 25. epoch'ta η?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Dropout p, λ ve dondurulan katman sayısı artınca yanlılık artar, varyans ve aşırı öğrenme riski azalır (çok büyük p yetersiz öğrenir; az veride çok katman dondurulur). Filtre sayısı artınca yanlılık azalır, varyans ve risk artar (parametreler (k²C_giriş + 1)C_çıkış ile büyür).</li>
+<li><strong>(b)</strong> Hayır, bir katmandır. Asıl etkisi eğitimi kolaylaştırmaktır: daha büyük η, daha hızlı yakınsama, ilk değere daha az duyarlılık. Düzenlileştirme etkisi zayıf bir yan üründür.</li>
+<li><strong>(c)</strong> Veri az ve alan ImageNet'e benziyor: gövdeyi dondurun (requires_grad = False), başı Linear(512, 4) ile değiştirip yalnız onu eğitin (öznitelik çıkarma). Eğitilen parametre 512·4 + 4 = 2052. Veri çoksa ya da alan farklıysa (tıbbi, uydu görüntüsü) gövdeyi küçük bir η ile (yaklaşık 10⁻⁴) ince ayarlayın.</li>
+<li><strong>(d)</strong> t = 0: ½·0.01·(1 + 1) = 0.01. t = 10: ½·0.01·(1 + 0) = 0.005. t = 20: ½·0.01·(1 − 1) = 0. Basamak takviminde 25. epoch iki yarılamadan (10 ve 20) sonradır: 0.08/4 = 0.02.</li>
+</ol></div></details>
+
 <h2>Sınavda sık yapılan hatalar</h2><p class="h-en" lang="en">Common mistakes in the exam</p>
 <ul class="mistakes">
 <li>Çıktı boyutunu hesaplarken aşağı yuvarlamayı (⌊ ⌋) unutmak ya da sondaki +1'i atlamak.</li>

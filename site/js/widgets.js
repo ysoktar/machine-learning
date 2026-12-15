@@ -1534,12 +1534,12 @@ W.drill = (ds) => {
 W.countdown = () => {
   const box = h("div", { class: "countdown" });
   // the final period opens on 7 December; the exact exam slot comes from the academic calendar
-  const target = new Date("2026-12-13T14:50:00+03:00"), end = new Date("2026-12-13T17:30:00+03:00");
+  const target = new Date("2026-12-17T14:50:00+03:00"), end = new Date("2026-12-17T17:30:00+03:00");
   const paint = () => {
     const now = new Date(), ms = target - now;
-    if (ms <= 0) { box.replaceChildren(h("div", { class: "label" }, now < end ? "Final sürüyor" : "Final bitti"), h("div", { class: "when" }, "13 Aralık 2026 Pazar, 14:50–17:30"), h("p", { class: "small" }, "Kesin sınav günü ve saati için akademik takvime ve ders platformuna bakın.")); return; }
+    if (ms <= 0) { box.replaceChildren(h("div", { class: "label" }, now < end ? "Final sürüyor" : "Final bitti"), h("div", { class: "when" }, "17 Aralık 2026 Perşembe, 14:50–17:30"), h("p", { class: "small" }, "Kesin sınav günü ve saati için akademik takvime ve ders platformuna bakın.")); return; }
     const d = Math.floor(ms / 864e5), hh = Math.floor((ms % 864e5) / 36e5), mm = Math.floor((ms % 36e5) / 6e4), ss = Math.floor((ms % 6e4) / 1e3);
-    box.replaceChildren(h("div", { class: "label" }, "Finale kalan"), h("div", { class: "when" }, "13 Aralık 2026 Pazar, 14:50–17:30 · 204, 205 ve 206 numaralı sınıflar"),
+    box.replaceChildren(h("div", { class: "label" }, "Finale kalan"), h("div", { class: "when" }, "17 Aralık 2026 Perşembe, 14:50–17:30 · 204, 205 ve 206 numaralı sınıflar"),
       h("div", { class: "digits" }, [[d, "gün"], [hh, "saat"], [mm, "dakika"], [ss, "saniye"]].map(([v, l]) => h("div", {}, h("b", {}, String(v).padStart(2, "0")), h("span", {}, l)))),
       h("p", { class: "small muted", style: { margin: "0.6rem 0 0" } }, "Kâğıt üzerinde · 1–9. ve 11. haftalar · hesap makinesi yok · formül sayfası kitapçıkta"));
   };

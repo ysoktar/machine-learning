@@ -192,6 +192,106 @@ for t in range(3):
 <h3>Sınırsız alıştırma</h3>
 <p>Aşağıdaki üreteç bu haftanın hesap kalıplarından her basışta yeni bir soru üretir. Cevabı yazıp denetleyin; takılırsanız çözüm, sayfadaki adımlarla aynı sırada açılır.</p>
 <div data-widget="drill" data-week="11"></div>
+<h2 id="calisma-sorulari">Hocanın çalışma soruları (final hazırlığı)</h2><p class="h-en" lang="en">The instructor's practice questions (final preparation)</p>
+<p>Hocanın final için paylaştığı 11. hafta çalışma föyündeki on iki soru, Türkçe ve adım adım. Föyde verilen değerler: √5 = 2.236, 1/√5 = 0.447.</p>
+
+<div class="problem"><div class="ptitle">S1 · Elle k-means</div><p>Altı nokta: A(1, 1), B(1, 2), C(5, 3), D(4, 4), E(5, 5), F(5, 6); k = 2, başlangıç merkezleri μ₁ = A = (1, 1), μ₂ = B = (1, 2). Uzaklık kareleri kullanılır. (a) 1. yineleme: her noktanın iki merkeze uzaklık karesi, atama ve yeni merkezler. (b) 2. yineleme; hangi nokta küme değiştirir? (c) 3. yinelemenin hiçbir şeyi değiştirmediğini gösterin.</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a) Uzaklık kareleri (μ₁, μ₂).</strong> A: 0, 1. B: 1, 0. C: 16 + 4 = 20, 16 + 1 = 17. D: 18, 13. E: 32, 25. F: 41, 32. Yalnız A μ₁'e daha yakın: C₁ = {A}, C₂ = {B, C, D, E, F}. Yeni merkezler μ₁ = (1, 1), μ₂ = (20/5, 20/5) = (4, 4).</li>
+<li><strong>(b) (1, 1) ve (4, 4)'e uzaklık kareleri.</strong> A: 0, 18. B: 1, 13. C: 20, 2. D: 18, 0. E: 32, 2. F: 41, 5. <strong>B</strong> küme değiştirir (1 &lt; 13): C₁ = {A, B}, C₂ = {C, D, E, F}. Yeni merkezler μ₁ = (1, 1.5), μ₂ = (19/4, 18/4) = (4.75, 4.5).</li>
+<li><strong>(c)</strong> (1, 1.5) ve (4.75, 4.5)'e: A 0.25 ve 26.31; B 0.25 ve 20.31; C 18.25 ve 2.31; D 15.25 ve 0.81; E 28.25 ve 0.31; F 36.25 ve 2.31. Hiçbir nokta yer değiştirmez, merkezler kıpırdamaz: yakınsadı. (Sınavda öbür kümeye en yakın noktaları, burada B ve D'yi, denetlemek yeter.)</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S2 · Amaç J</div><p>S1'deki çalıştırma için J'yi (küme içi kareler toplamı) üç anda hesaplayın: (a) 1. yinelemenin sonunda, C₁ = {A}, C₂ = {B, C, D, E, F}, merkezler (1, 1) ve (4, 4); (b) 2. yinelemenin atama adımından sonra (B taşındı, merkezler henüz güncellenmedi); (c) 2. yinelemenin güncelleme adımından sonra. (d) Hiçbir adım J'yi neden artıramaz? Yakınsamak en iyi çözümü bulmak mıdır, uygulamada ne yapılır?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> C₁ = {A}: 0. (4, 4) çevresinde B 9 + 4 = 13, C 2, D 0, E 2, F 5. J = <strong>22</strong>.</li>
+<li><strong>(b)</strong> B artık (1, 1)'e ait: terimi 13'ten 1'e iner. J = 0 + 1 + 2 + 0 + 2 + 5 = <strong>10</strong>.</li>
+<li><strong>(c)</strong> (1, 1.5) çevresinde A ve B 0.25 + 0.25 = 0.5. (4.75, 4.5) çevresinde C 2.3125, D 0.8125, E 0.3125, F 2.3125, toplam 5.75. J = <strong>6.25</strong>. Böylece J önce 22'den 10'a, sonra 6.25'e düşer.</li>
+<li><strong>(d)</strong> Atama adımı her noktayı en yakın merkeze verir, hiçbir terim büyüyemez. Güncelleme adımı her merkezi kümesinin ortalamasına koyar ve ortalama, kareli uzaklıklar toplamını en küçük yapan noktadır. J alttan 0 ile sınırlı ve hiç artmadığı için algoritma durur, ama yalnız yerel bir en küçükte: sonuç başlangıca bağlıdır. Uygulamada birkaç başlangıçla çalıştırılıp (n_init = 10) en küçük J tutulur ve k-means++ ile birbirinden uzak merkezlerle başlanır.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S3 · k'yı seçmek: dirsek ve siluet</div><p>Bir müşteri verisinde k = 1…6 için J = 120, 48, 20, 16, 13, 11; k = 2, 3, 4 için ortalama siluet 0.52, 0.68, 0.55. (a) Her adımdaki düşüşü hesaplayıp dirseği bulun. (b) Neden en küçük J'li k seçilmez, k = n'de J nedir? (c) Siluet hangi k'yı seçer, s hangi aralıkta? (d) Pazarlama ekibi 5 segment istiyor: son sözü kim söyler? k büyüdükçe yanlılık ve varyansa ne olur?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Düşüşler 72, 28, 4, 3, 2. Eğri k = 3'te kırılır: oraya kadar her yeni küme J'nin büyük bir kısmını götürür, sonra yalnız 4, 3, 2. Dirsek <strong>k = 3</strong>.</li>
+<li><strong>(b)</strong> J, k arttıkça hep düşer; k = n'de her nokta kendi merkezidir ve J = 0. Yalnız J'yi küçültmek hep k = n'yi seçerdi, bu da gürültüyü kümelemektir.</li>
+<li><strong>(c)</strong> En yüksek ortalama siluet 0.68, k = 3'te; s ∈ [−1, 1] ve büyük iyidir. Dirsek ile siluet k = 3'te uzlaşır.</li>
+<li><strong>(d)</strong> Son sözü alan bilgisi ve amaç söyler: iş 5 segmentle iş görebiliyorsa 5 kullanılabilir, verinin 3 doğal grubu desteklediği bilinerek. k büyüdükçe yanlılık düşer, varyans ve aşırı öğrenme riski artar.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S4 · Elle siluet</div><p>Bir sayı doğrusundaki altı nokta C₁ = {0, 2}, C₂ = {6, 8}, C₃ = {13, 15} olarak kümelenmiş; s(i) = (b − a)/max(a, b). (a) 2, 6 ve 8 noktaları için a, b ve s. (b) 6 noktası C₁'e taşınıyor (C₁ = {0, 2, 6}, C₂ = {8}): yeni a, b, s. (c) s'nin 1'e yakın, 0'a yakın ve 0'ın altında olması bir nokta hakkında ne söyler?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Tanımlar.</strong> a, noktanın kendi kümesindeki öbür noktalara ortalama uzaklığıdır; b, en yakın öbür kümenin noktalarına ortalama uzaklığıdır.</li>
+<li><strong>(a)</strong> Nokta 2: a = 2; C₂'ye (4 + 6)/2 = 5, C₃'e 12; b = 5, s = 3/5 = 0.6. Nokta 6: a = 2; C₁'e (6 + 4)/2 = 5, C₃'e 8; b = 5, s = 0.6. Nokta 8: a = 2; C₁'e 7, C₃'e (5 + 7)/2 = 6; b = 6 (en yakın öbür küme artık C₃), s = 4/6 = 0.667.</li>
+<li><strong>(b)</strong> a = (6 + 4)/2 = 5; C₂ = {8}'e 2, C₃'e 8; b = 2, s = (2 − 5)/5 = <strong>−0.6</strong>.</li>
+<li><strong>(c)</strong> s ≈ 1: nokta kendi kümesine öbürlerinden çok daha yakın, iyi yerleşmiş. s ≈ 0: iki kümenin arasında. s &lt; 0: ortalamada komşu kümeye daha yakın, büyük olasılıkla yanlış kümede.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S5 · Uzaklık matrisinden dendrogram</div><p>Beş gözlemin uzaklıkları: d(A,B) = 4, d(A,C) = 10, d(A,D) = 19, d(A,E) = 17, d(B,C) = 6, d(B,D) = 15, d(B,E) = 13, d(C,D) = 9, d(C,E) = 7, d(D,E) = 2. (a) Tek bağlantıyla aşağıdan yukarı kümeleyin: her birleşme ve yüksekliği. (b) Tam bağlantıyla yineleyin. (c) Her dendrogramı 2 kümeye kesin: hangi yükseklikte kesilir, hangi kümeler çıkar? (d) Farkı iki bağlantı ölçütünün hangi eğilimi açıklar?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a) Tek bağlantı</strong> (iki küme arası = en küçük çift uzaklığı). En küçük uzaklık d(D,E) = 2 olduğu için önce D ile E birleşir, sonra d(A,B) = 4 ile A ile B. Şimdi d({AB}, C) = min(10, 6) = 6, d(C, {DE}) = min(9, 7) = 7 ve d({AB}, {DE}) = 13; en küçüğü 6 olduğu için C, {AB}'ye katılır. Son olarak {ABC} ile {DE}, d = 7 yüksekliğinde birleşir. Yükseklikler <strong>2, 4, 6, 7</strong>.</li>
+<li><strong>(b) Tam bağlantı</strong> (en büyük çift uzaklığı). {DE} 2'de, {AB} 4'te. d({AB}, C) = max(10, 6) = 10, d(C, {DE}) = max(9, 7) = 9, d({AB}, {DE}) = 19; en küçüğü 9 olduğu için bu kez C, {DE}'ye katılır. Son birleşme d({AB}, {CDE}) = d(A,D) = 19. Yükseklikler <strong>2, 4, 9, 19</strong>.</li>
+<li><strong>(c)</strong> Tek bağlantı: 6 ile 7 arasında (örneğin 6.5) kesilir, {A, B, C} ve {D, E}. Tam bağlantı: 9 ile 19 arasında (örneğin 12), {A, B} ve {C, D, E}.</li>
+<li><strong>(d)</strong> Tek bağlantı yalnız en yakın üyelere bakar; C tek yakın komşusu B üzerinden çekilir (zincirleme, uzun kümeler). Tam bağlantı en uzak üyelere bakar: {AB}'ye katılmak çapı 10, {DE}'ye katılmak çapı 9 olan bir küme yapar, bu yüzden C {DE}'ye gider (sıkı, yuvarlak kümeler). Aynı veri, farklı cevap: bağlantı ölçütü bir modelleme seçimidir.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S6 · Elle DBSCAN</div><p>Dokuz nokta: A(1, 1), B(1, 2), C(2, 1), D(2, 2), E(3, 2), F(6, 5), G(6, 6), H(7, 5), I(9, 1); Öklid uzaklığıyla ε = 1 ve bir nokta kendi komşusu sayılır. (a) minPts = 3 ile her noktanın komşu sayısı, türü (çekirdek, sınır, gürültü) ve kümeler. (b) minPts = 4 ile yineleyin. (c) minPts'i artırmak ne yapar, çok küçük ve çok büyük ε'da ne olur? k-means'e göre iki üstünlüğü nedir?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>Komşular.</strong> ε = 1 içinde yalnız yatay ve dikey ızgara komşuları sayılır (çapraz adım √2 &gt; 1). Kendisi dahil: A {A, B, C} 3; B {B, A, D} 3; C {C, A, D} 3; D {D, B, C, E} 4; E {E, D} 2; F {F, G, H} 3; G {G, F} 2; H {H, F} 2; I {I} 1.</li>
+<li><strong>(a) minPts = 3.</strong> Çekirdek: A, B, C, D, F. E çekirdek D'nin komşusu: sınır. G ve H çekirdek F'nin komşusu: sınır. I gürültü. Kümeler <strong>{A, B, C, D, E}</strong> ve <strong>{F, G, H}</strong>; I gürültü.</li>
+<li><strong>(b) minPts = 4.</strong> Yalnız D çekirdek. B, C, E D'nin komşusu: sınır. A'nın komşuları yalnız B ve C, ikisi de çekirdek değil: gürültü. F, G, H artık çekirdek değil: gürültü. I gürültü. Tek küme <strong>{B, C, D, E}</strong>; gürültü A, F, G, H, I.</li>
+<li><strong>(c)</strong> Büyük minPts daha fazla yoğunluk ister: daha az çekirdek, daha çok gürültü, küçük ya da seyrek kümeler kaybolur. Çok küçük ε her şeyi gürültü, çok büyük ε tek dev küme yapar. Üstünlükleri: k önceden gerekmez, kümeler her biçimde olabilir (hilal, halka) ve aykırı noktalar bir merkezi çekmek yerine gürültü olarak ayrılır. Zayıflığı: farklı yoğunluklu kümeler ve yüksek boyut.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S7 · 2 × 2 kovaryans matrisinde PCA</div><p>Beş nokta: (1, 1), (3, 3), (4, 3), (5, 5), (7, 3). (a) Veriyi ortalayıp S = XᵀX/(n − 1)'i hesaplayın. (b) det(S − λI) = 0'dan özdeğerleri bulun. (c) λ₁'in birim özvektörü ve PC1'in taşıdığı varyans payı. (d) Ortalanmış noktaları PC1'e izdüşürün, skorların varyansının λ₁'e eşit olduğunu doğrulayın; yeni nokta (6, 4)'ün skoru?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Ortalamalar (20/5, 15/5) = (4, 3). Ortalanmış noktalar (−3, −2), (−1, 0), (0, 0), (1, 2), (3, 0). Σx₁² = 20, Σx₂² = 8, Σx₁x₂ = 6 + 2 = 8. n − 1 = 4'e bölünce S = <span class="mat" style="--cols:2"><span>5</span><span>2</span><span>2</span><span>2</span></span></li>
+<li><strong>(b)</strong> (5 − λ)(2 − λ) − 4 = λ² − 7λ + 6 = (λ − 6)(λ − 1) = 0: λ₁ = 6, λ₂ = 1 (denetim: toplam iz 7, çarpım determinant 6).</li>
+<li><strong>(c)</strong> (S − 6I)v = 0: −v₁ + 2v₂ = 0, v ∝ (2, 1); uzunluğu √5, birim vektör (2, 1)/√5 = (0.894, 0.447). PC1'in payı 6/7 = %85.7.</li>
+<li><strong>(d)</strong> Skor z = (2x₁ + x₂)/√5 (ortalanmış koordinatlarda). Paylar −8, −2, 0, 4, 6; kareleri toplamı 120; Σz² = 120/5 = 24 ve varyans 24/4 = 6 = λ₁. Yeni nokta (6, 4) ortalanınca (2, 1): z = 5/√5 = √5 = <strong>2.236</strong>.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S8 · k-means ne zaman yanılır?</div><p>Her durumda Öklid uzaklıklı k-means'in neyi yanlış yaptığını söyleyip bir çare önerin: (a) iki hilal biçimli küme, k = 2; (b) iki sıkı küme ve çok uzakta tek bir nokta, k = 2; (c) oda sayısı (1–6) ve fiyatı (1–20 milyon TL) olan ölçeklenmemiş daire ilanları; (d) iki küçük yoğun kümenin yanında seyrek geniş bir küme, k = 3. (e) k-medoids k-means'ten nasıl farklıdır, bedeli nedir?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> k-means küresel kümeler arar; hilalleri ortadan düz bir sınırla keser, her yarı iki hilalden de parça alır. Çare: DBSCAN (ya da spektral kümeleme, çekirdek dönüşümü).</li>
+<li><strong>(b)</strong> Uzak nokta bir merkezi tek başına kapar ve iki gerçek küme öbür merkezin altında birleşir. Çare: önce aykırıları çıkarmak ya da k-medoids.</li>
+<li><strong>(c)</strong> Fiyat farkları milyonlarca, oda farkı en çok 5: uzaklık neredeyse yalnız fiyattır ve kümeler fiyat bantlarına döner. Çare: kümelemeden önce öznitelikleri ölçeklemek (z-skoru).</li>
+<li><strong>(d)</strong> Öklid uzaklığı yoğunluğu görmez: seyrek geniş küme ikiye bölünür, iki yoğun küme tek merkezin altında birleşir. Çare: DBSCAN ya da her kümeye ayrı kovaryans veren GMM.</li>
+<li><strong>(e)</strong> k-medoids merkez olarak ortalama yerine gerçek bir veri noktası (medoid) kullanır: aykırılara dayanıklıdır ve her uzaklık ölçüsüyle çalışır (Manhattan, kosinüs, düzenleme uzaklığı); bedeli O(n²) hesap, ve k yine önceden gerekir.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S9 · PCA, otokodlayıcı, t-SNE ve UMAP</div><p>(a) PCA ile otokodlayıcıyı dönüşüm, amaç ve eğitim açısından karşılaştırın; ikisi ne zaman çakışır? (b) Bir t-SNE resminde üç öbek var, biri büyük ve öbür ikisinden uzak. Küme büyüklükleri, kümeler arası uzaklıklar ve yoğunluklar hakkında ne söylenebilir? (c) Perplexity ne yapar, hangi yöntem yeni bir noktayı yerleştirebilir? (d) Kümelemeyi ve uzaklık hesaplarını hangi uzayda yaparsınız?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> PCA: en çok varyansı koruyan k yöne doğrusal izdüşüm, özdeğerlerle kapalı biçimde çözülür. Otokodlayıcı: doğrusal olmayan sinirsel kodlayıcı ve kodçözücü, yeniden kurma hatasını ‖x − x̂‖² en küçüklemek için gradyan inişiyle eğitilir, çok hiperparametresi vardır. Tek doğrusal katmanlı bir otokodlayıcı PCA alt uzayını bulur.</li>
+<li><strong>(b)</strong> Hiçbir şey: t-SNE (ya da UMAP) resminde küme büyüklükleri, kümeler arası uzaklıklar ve yoğunluklar anlamlı değildir; rastgele veri bile kümelenmiş görünebilir. Yalnız yakın çizilen noktaların özgün uzayda komşu olduğu söylenebilir.</li>
+<li><strong>(c)</strong> Perplexity (5–50) komşuluk ölçeğidir; farklı değerler farklı resimler verir, birkaç değer denenir. t-SNE yeni bir noktayı yerleştiremez, UMAP yerleştirebilir (transform); UMAP ayrıca daha hızlıdır ve genel yapıyı biraz daha iyi korur.</li>
+<li><strong>(d)</strong> Özgün uzayda ya da PCA'dan sonra; asla iki boyutlu t-SNE ya da UMAP koordinatlarında değil, onlar yalnız görselleştirmedir.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S10 · Bir kümelemeyi değerlendirmek</div><p>30 haber metni 3 kümeye ayrılmış; kümelerin içindeki gerçek etiketler (spor, ekonomi, sağlık): C₁: 9, 1, 0; C₂: 2, 8, 2; C₃: 0, 1, 7. (a) Saflığı (purity) hesaplayın. (b) Her metin kendi kümesi olursa (k = 30) saflık nedir, bu hangi zayıflığı gösterir? (c) Doğruluk neden küme numaralarından hesaplanmaz; ARI'nin 0'a ve 1'e yakın olması ne demektir? (d) Etiket gerektirmeyen üç ölçü ve hangi yönün iyi olduğu; etiket tabanlı ölçü ne zaman meşrudur?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> Her kümenin çoğunluk etiketi: 9 (spor), 8 (ekonomi), 7 (sağlık). Saflık = (9 + 8 + 7)/30 = 24/30 = <strong>0.8</strong>.</li>
+<li><strong>(b)</strong> Her küme tek metin tutar ve çoğunluk etiketi onu tamamen doldurur: saflık 30/30 = 1. Saflık k büyüdükçe yapay olarak artar, bu yüzden k seçmek ya da farklı k'lı kümelemeleri karşılaştırmak için kullanılamaz.</li>
+<li><strong>(c)</strong> Küme numaraları keyfidir: 1. ve 2. küme yer değiştirse kümeleme değişmez, “küme numarası = sınıf” anlamsızdır. ARI nokta çiftlerini karşılaştırır (iki bölmelemede de birlikteler mi?) ve şansa göre düzeltilmiştir: 0 civarı rastgele atamanın verdiği değerdir, 1 tam uyuşmadır.</li>
+<li><strong>(d)</strong> Siluet ([−1, 1], büyük iyi), Davies-Bouldin (en az 0, küçük iyi), Calinski-Harabasz (pozitif, büyük iyi). Etiket tabanlı ölçüler (ARI, NMI, saflık) yalnız gerçek etiketlerin bulunduğu ve kümelemede kullanılmadığı bir karşılaştırma deneyinde meşrudur; gerçek bir gözetimsiz problemde etiket yoktur.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S11 · Bayes kuralı ve Naive Bayes</div><p>(a) Postaların %10'u spam; bir filtre spamın %90'ını, normal postanın %30'unu işaretliyor. P(spam | işaretlendi)? (b) Eğitim belgeleri: d₁ “free prize” (spam), d₂ “free now” (spam), d₃ “meeting now” (ham), d₄ “project report” (ham), d₅ “meeting report” (ham). |V|, önseller ve her sınıfın kelime sayıları. (c) Test belgesi “free now report” için üç kelimenin iki sınıftaki Laplace düzeltmeli olasılıkları (sayı + 1)/(toplam + |V|). (d) İki sınıfın P(C)·Π P(w | C) skoru ve karar. (e) Düzeltme olmasaydı iki skor ne olurdu?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> P(spam | işaretlendi) = 0.9·0.1 / (0.9·0.1 + 0.3·0.9) = 0.09/0.36 = <strong>0.25</strong>. Filtre spamın %90'ını yakalasa da işaretlenen dört postadan yalnız biri spamdır: önsel küçük ve normal posta dokuz kat daha yaygın.</li>
+<li><strong>(b)</strong> V = {free, prize, now, meeting, project, report}, |V| = 6. P(spam) = 2/5 = 0.4, P(ham) = 3/5 = 0.6. spam: 4 kelime; free 2, prize 1, now 1. ham: 6 kelime; meeting 2, now 1, project 1, report 2.</li>
+<li><strong>(c)</strong> spam (payda 4 + 6 = 10): free 3/10, now 2/10, report 1/10. ham (payda 6 + 6 = 12): free 1/12, now 2/12, report 3/12.</li>
+<li><strong>(d)</strong> spam: 0.4·6/1000 = 0.0024. ham: 0.6·6/1728 = 1/480 ≈ 0.0021. Bölmeden karşılaştırmak için çapraz çarpın: 0.4·1728 = 691.2 &gt; 0.6·1000 = 600. Karar <strong>spam</strong> (normalleştirilince 0.535'e 0.465, kıl payı).</li>
+<li><strong>(e)</strong> Düzeltmesiz P(report | spam) = 0/4 = 0 ve P(free | ham) = 0/6 = 0: iki çarpım da 0 olur ve karar verilemez. Görülmemiş tek bir kelime öbür bütün kanıtı siler; +1 ile hiçbir olasılık sıfır olmaz, paydaya |V| eklemek de bir sınıfın olasılıklarının toplamını 1'de tutar.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">S12 · Anomali tespiti</div><p>(a) Bir algılayıcının normal veride ortalaması 50, standart sapması 4. 58, 63 ve 41 okumalarının z-skorunu hesaplayın; |z| &gt; 3 kuralı hangilerini işaretler? (b) Bir Isolation Forest P noktasını ortalama 2, Q noktasını 9 bölmede yalıtıyor. Hangisinin anomali skoru yüksek, neden? Kirlilik oranı (contamination) ne yapar? (c) Normal veride eğitilmiş bir otokodlayıcı üç yeni örnek için 0.02, 0.03 ve 0.40 yeniden kurma hatası veriyor; doğrulamada seçilen eşik 0.10. Hangisi işaretlenir, hatası neden büyük? (d) 1000 işlemden 8'i dolandırıcılık. Bir dedektör 10 işlem işaretliyor, 4'ü dolandırıcılık. Kesinlik, duyarlılık ve doğruluğu; hiçbir şeyi işaretlemeyen dedektörün doğruluğunu hesaplayın. Eşik nasıl seçilmeli?</p></div>
+<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body"><ol class="walk">
+<li><strong>(a)</strong> z = (x − 50)/4: 58 için 2, 63 için 3.25, 41 için −2.25 çıkar. Yalnız <strong>63</strong> işaretlenir (|z| = 3.25 &gt; 3); 58 ve 41 alışılmadık ama kuralın içinde.</li>
+<li><strong>(b)</strong> P. Ağaçlar rastgele bir özniteliği rastgele bir eşikte böler; anomali verinin kütlesinden uzakta durduğu için birkaç bölme onu yalıtmaya yeter: kısa yol yüksek anomali skoru demektir. Q yoğun bir bölgede olduğu için 9 bölme ister. Kirlilik oranı, kullanıcının anomali olmasını beklediği nokta payıdır: skordaki eşiği belirler, ağaçları değiştirmez.</li>
+<li><strong>(c)</strong> Üçüncü örnek (0.40 &gt; 0.10). Otokodlayıcı yalnız normal veriyi sıkıştırıp yeniden kurmayı öğrenmiştir; normal veriye benzemeyen bir örneği iyi kuramaz ve hatası büyük çıkar.</li>
+<li><strong>(d)</strong> Kesinlik 4/10 = 0.4, duyarlılık 4/8 = 0.5. Hataları 6 yanlış alarm ve 4 kaçırılan dolandırıcılık: doğruluk (1000 − 10)/1000 = 0.99. Hiçbir şeyi işaretlemeyen dedektör yalnız 8 dolandırıcılıkta yanılır: doğruluk 992/1000 = 0.992, hiç dolandırıcılık bulmadığı hâlde gerçek dedektörden yüksek. Seyrek anomalilerde doğruluk işe yaramaz. Eşik, az sayıdaki etiketli anomaliyle, doğrulama kümesinde kesinlik-duyarlılık eğrisi ve kaçırılan bir anomaliyle bir yanlış alarmın iş maliyetine göre seçilir; anomaliler zamanla değiştiği için yeniden gözden geçirilmelidir.</li>
+</ol></div></details>
+
 <h2>Sınavda sık yapılan hatalar</h2><p class="h-en" lang="en">Common mistakes in the exam</p>
 <ul class="mistakes">
 <li><strong>Merkezi güncellemeyi unutmak ya da eski merkezlerle ikinci atamayı yapmak.</strong> Her yinelemede önce bütün noktalar atanır, sonra bütün merkezler yeniden hesaplanır; bir sonraki atama yeni merkezlerle yapılır.</li>
