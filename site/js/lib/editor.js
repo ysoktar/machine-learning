@@ -1,3 +1,4 @@
+import { L } from "./ui.js";
 // Interactive 2-D canvas: points can be added where you click, dragged, and removed; an optional query point can be
 // dragged. The SVG element stays the same while you drag (only its content is redrawn), so dragging never "drops".
 //
@@ -37,7 +38,7 @@ export function pointEditor(opts) {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", "plot editor");
   svg.setAttribute("role", "application");
-  svg.setAttribute("aria-label", opts.aria || "Etkileşimli grafik");
+  svg.setAttribute("aria-label", opts.aria || L("Etkileşimli grafik", "Interactive chart"));
   svg.style.touchAction = "none";
 
   // static layer: grid and axes
@@ -153,8 +154,8 @@ export function pointEditor(opts) {
     const pos = [rs(a), rs(b)];
     if (mode === "q" && ed.query) { ed.query = pos; changed(); return; }
     if (mode !== "+" && mode !== "-") return;
-    if (ed.points.some((p) => Math.hypot(X(p.x[0]) - X(pos[0]), Y(p.x[1]) - Y(pos[1])) < 15)) { flash("Orada zaten bir nokta var: sürükleyerek taşıyabilir ya da tıklayarak silebilirsin."); return; }
-    if (opts.maxPoints && ed.points.length >= opts.maxPoints) { flash(`En çok ${opts.maxPoints} nokta.`); return; }
+    if (ed.points.some((p) => Math.hypot(X(p.x[0]) - X(pos[0]), Y(p.x[1]) - Y(pos[1])) < 15)) { flash(L("Orada zaten bir nokta var: sürükleyerek taşıyabilir ya da tıklayarak silebilirsin.", "There is already a point there: drag it to move it or click it to delete it.")); return; }
+    if (opts.maxPoints && ed.points.length >= opts.maxPoints) { flash(L(`En çok ${opts.maxPoints} nokta.`, `At most ${opts.maxPoints} points.`)); return; }
     ed.points.push({ x: pos, y: mode === "+" ? 1 : -1, name: nextName() });
     changed();
   });
@@ -202,7 +203,7 @@ export function pointEditor(opts) {
   if (opts.hint !== false) {
     const hint = document.createElement("p");
     hint.className = "editor-hint";
-    hint.textContent = opts.hint || "Boş yere tıkla: nokta ekle · noktayı sürükle: taşı · noktaya tıkla: sil";
+    hint.textContent = opts.hint || L("Boş yere tıkla: nokta ekle · noktayı sürükle: taşı · noktaya tıkla: sil", "Click an empty spot: add a point · drag a point: move it · click a point: delete it");
     wrap.append(hint);
   }
   ed.el = wrap;

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topics after the midterm · Machine Learning</title>
+<meta name="description" content="The three weeks taught after the midterm and asked in the final, on one page: neural networks, deep learning and convolutional networks, unsupervised learning and Naive Bayes.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="vize-sonrasi">
+<main><div class="content">
+<h1>Topics after the midterm</h1>
+<p class="lead">The midterm covered weeks 1–7. Three weeks came after it and are also asked in the final: neural networks (week 8), deep learning and convolutional networks (week 9), and unsupervised learning and Naive Bayes (week 11). This page explains all three from the start, as if to someone who has not seen them, and keeps it short. The details, more examples and the instructor's practice questions are on each week's own page.</p>
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Why it matters</div><p>The points are split equally across ten weeks, so these three weeks are about 30% of the final. In the instructor's sample final, six of the twelve boxes in section A (A4, A5, A6) and B2 came from these weeks.</p></div>
+
+<h2 id="sinir-aglari-8-hafta">Neural networks (week 8)</h2>
+
+<h3 id="tek-noron-neden-yetmez">Why is one neuron not enough?</h3>
+<p>A neuron does the same thing as the perceptron or logistic regression from week 4: it takes a weighted sum of its inputs and passes it through a function. That is why it can only draw a single line in the plane. In XOR, (0, 0) and (1, 1) are in one class and (0, 1) and (1, 0) in the other, and no single line separates these four points. The fix is to put several neurons side by side (a hidden layer) and combine their outputs in another neuron: each hidden neuron draws one line, and the output neuron combines the regions of those lines.</p>
+<div class="formula">z = w₁x₁ + w₂x₂ + … + b &nbsp;&nbsp; h = g(z)</div>
+<p class="formula-legend"><b>Where:</b> xᵢ are the inputs, wᵢ the weights, b the bias (constant term), z the weighted sum, g the activation function and h the neuron's output.</p>
+
+<h3 id="etkinlestirme-islevleri">Activation functions</h3>
+<p>Without g, that is if every layer only took a weighted sum, the result would still be a single linear function however many layers were chained. A non-linear g lets the network draw curved boundaries. In hidden layers the default is ReLU: max(0, z), which passes a positive number through and turns a negative one into 0. At the output it depends on the task: linear (no g) for regression, sigmoid for binary classification, softmax for several classes.</p>
+<div data-widget="activations"></div>
+<p>Sigmoid and tanh flatten out for large |z|; their derivatives approach 0, so no gradient passes through that neuron (saturation). ReLU's derivative is 0 for negative z: if z is negative for an example, the neuron learns nothing from that example (a dead neuron).</p>
+
+<h3 id="ileri-gecis-ag-nasil-hesaplar">The forward pass: how does the network compute?</h3>
+<p>You go layer by layer from the input to the output: compute each hidden neuron's z and h, then the output neuron takes those h values as its inputs. The network in the sample final: h₁ = ReLU(2x₁ − x₂ − 1), h₂ = ReLU(−x₁ + x₂), ŷ = 3h₁ − h₂ + 4. For x = (2, 1), h₁ = ReLU(2) = 2 and h₂ = ReLU(−1) = 0, and since the output is linear, ŷ = 6 − 0 + 4 = 10.</p>
+<p><strong>Parameter count:</strong> a fully connected layer with a inputs and b units has a·b weights and b biases. With 4 inputs, 3 hidden units and 2 outputs: (4·3 + 3) + (3·2 + 2) = 15 + 8 = 23.</p>
+<div data-widget="mlp"></div>
+
+<h3 id="geri-yayilim-ag-nasil-ogrenir">Backpropagation: how does the network learn?</h3>
+<p>The learning rule is the same gradient descent as in week 4: every weight is updated with θ ← θ − η·∂L/∂θ. Backpropagation is just the efficient way to compute these derivatives with the chain rule. First the error at the output is found, then that error is passed backwards along the weights.</p>
+<div class="formula left">δ_out = ŷ − y<br>δⱼ = δ_out · vⱼ · g′(zⱼ)<br>∂L/∂(weight) = (δ of the unit it enters) × (output of the unit it leaves)</div>
+<p class="formula-legend"><b>How to read it:</b> δ is a unit's error. At the output, when the loss and the output function are matched (sigmoid with binary cross-entropy, softmax with cross-entropy, a linear output with ½(ŷ − y)²), the error is simply ŷ − y. Hidden unit j receives this error multiplied by vⱼ, the weight connecting it to the output, and by its own derivative g′(zⱼ). The gradient of a weight is the value it carries forwards times the error that comes back.</p>
+<p>A small example: if ŷ = 0.73 and y = 0, then δ_out = 0.73. If h₁ = 1.5, ∂L/∂v₁ = 0.73·1.5 = 1.095. If v₁ = 2 and z₁ &gt; 0 (ReLU′ = 1), δ₁ = 0.73·2 = 1.46, and for x₁ = 2, ∂L/∂w₁₁ = 1.46·2 = 2.92. Had z₁ been negative, ReLU′ = 0 and every gradient of the first hidden neuron would be 0.</p>
+
+<h3 id="egitimi-ayarlamak">Tuning the training</h3>
+<p>The <strong>learning rate η</strong> is the size of the step: too small and progress is slow, too large and the step jumps over the minimum and the loss grows. An <strong>epoch</strong> is one pass through all the training data; a <strong>mini-batch</strong> is the small group of examples used in one update. <strong>Momentum</strong> accumulates the direction of earlier steps (v ← βv + g, θ ← θ − ηv); <strong>Adam</strong> adds a per-parameter step scale and is usually the first thing to try. <strong>Early stopping</strong> watches the validation loss: with patience P, training stops when the loss has failed to beat its best value for P epochs in a row, and the weights of the best epoch are restored.</p>
+<p class="small muted">Details and the instructor's ten practice questions: <a href="w8-nn.html">week 8 page</a>.</p>
+
+<h2 id="derin-ogrenme-ve-evrisimli-aglar-9-hafta">Deep learning and convolutional networks (week 9)</h2>
+
+<h3 id="derin-aglari-egitmenin-zorluklari">Why deep networks are hard to train</h3>
+<p>As layers are added, backpropagation multiplies the gradient by a derivative at every layer. The derivative of the sigmoid is at most 0.25, so after five layers the gradient shrinks at best to 0.25⁵ ≈ 0.001 and the first layers hardly learn (vanishing gradient). The remedies are ReLU, a sensible initialisation, batch normalisation and residual connections.</p>
+<ul>
+<li><strong>Initialisation:</strong> if all weights start at 0, every hidden neuron gets the same gradient and they stay copies of each other. Training starts from small random values; for ReLU, He initialisation uses Var(w) = 2/n_in.</li>
+<li><strong>Batch normalisation:</strong> centres and scales each channel's values with the mean and standard deviation of the mini-batch (x̂ = (x − μ)/σ), then computes y = γx̂ + β with learned γ and β. It adds 2 parameters per channel. At prediction time the running averages collected during training are used instead of the batch.</li>
+<li><strong>Dropout:</strong> during training each neuron is switched off with probability p and the rest are multiplied by 1/(1 − p), so the network cannot lean on a single neuron. Nothing is switched off at test time. With p = 0.2 and h = (2, 4, 1, 3), if the second neuron is off, the output is (2.5, 0, 1.25, 3.75).</li>
+</ul>
+
+<h3 id="pytorch-egitim-dongusu">The PyTorch training loop</h3>
+<p>Every step is written in the same order and can come up as an ordering question in section D: first the old gradients are cleared (<code>opt.zero_grad()</code>), then the forward pass is run (<code>out = model(x)</code>), the loss is computed (<code>loss = loss_fn(out, y)</code>), the gradients are found (<code>loss.backward()</code>) and the weights are updated (<code>opt.step()</code>). If zero_grad is forgotten, the gradients pile up from step to step. Before prediction, <code>model.eval()</code> is called; it switches dropout off and makes batch normalisation use its running averages. A tensor's shape is (batch, channels, height, width) in that order; <code>nn.Linear(a, b)</code> turns the last dimension from a into b and leaves the batch dimension alone.</p>
+
+<h3 id="evrisim-neden-ve-nasil">Why convolution, and how?</h3>
+<p>A 100 × 100 colour image holds 30 000 numbers; a fully connected layer of 20 neurons needs 600 000 weights and has to learn separately whether a cat is on the left or the right of the picture. A convolutional layer slides a small filter (for example 3 × 3) over the whole image: the same weights are used at every position (weight sharing) and each output cell looks only at a small window (local connectivity). That makes the parameter count independent of the image size.</p>
+<div class="formula left">output cell = Σ (window × filter) + bias<br>output size = ⌊(n + 2p − k)/s⌋ + 1<br>parameters = (k_h · k_w · C_in + 1) · C_out</div>
+<p class="formula-legend"><b>Where:</b> the window is the part of the input the filter sits on at that moment; in deep learning the filter is not flipped. n is one side of the input, k one side of the filter, p the number of zeros added at the edge (padding) and s the number of pixels the filter moves at each step (stride); ⌊ ⌋ rounds down. C_in is the number of input channels and C_out the number of filters; the +1 is each filter's bias.</p>
+<p>Example: a 28 × 28 image, a 5 × 5 filter, stride 1, no padding: (28 − 5)/1 + 1 = 24. Then 2 × 2 max pooling with stride 2: (24 − 2)/2 + 1 = 12. With a 3-channel input and 20 filters, the same layer would have (5·5·3 + 1)·20 = 1520 parameters.</p>
+<div data-widget="convstep"></div>
+
+<h3 id="havuzlama">Pooling</h3>
+<p>Pooling shrinks a feature map: max pooling takes the largest value in each window, average pooling takes the mean. It has no learned parameters. By shrinking the map it reduces computation, gives robustness to small shifts and lets the following layers see a wider area.</p>
+<div data-widget="poolstep"></div>
+
+<h3 id="hazir-modeli-yeniden-kullanmak">Reusing a ready-made model</h3>
+<p>When you have little data, you take a network pre-trained on a large data set (ImageNet): you freeze the body and replace and train only the last layer for your own number of classes (transfer learning). Adapting a ResNet whose last layer is Linear(512, 1000) to 4 classes means training Linear(512, 4): 512·4 + 4 = 2052 parameters.</p>
+<p class="small muted">Details and the instructor's ten practice questions: <a href="w9-cnn.html">week 9 page</a>.</p>
+
+<h2 id="gozetimsiz-ogrenme-ve-naive-bayes-11-hafta">Unsupervised learning and Naive Bayes (week 11)</h2>
+<p>Unsupervised learning has no labels; the goal is to find the data's own structure. There are three main jobs: grouping similar points (clustering), summarising the data with fewer dimensions (dimensionality reduction) and finding unusual points (anomaly detection).</p>
+
+<h3 id="k-means">k-means</h3>
+<p>You start with k cluster centres and repeat two steps in turn until no assignment changes: assign each point to the nearest centre, then move each centre to the mean of its points. Example: points 0, 4, 5, 9, 12 and centres 4 and 9. 0, 4 and 5 are closer to the first centre, 9 and 12 to the second; the new centres are (0 + 4 + 5)/3 = 3 and (9 + 12)/2 = 10.5.</p>
+<div class="formula">J = Σ (distance of each point to its own centre)²</div>
+<p class="formula-legend"><b>How to read it:</b> J measures how tight the clusters are; neither step can increase J. But the algorithm only reaches a local minimum, and the result depends on the starting centres, so several starts are tried or k-means++ is used.</p>
+<p><strong>Choosing k:</strong> J always falls as k grows (it is 0 at k = n), so the smallest J is not chosen. The elbow method picks the k where the fall in J clearly slows down. The silhouette method finds, for each point, a (the mean distance to its own cluster) and b (the mean distance to the nearest other cluster), and s = (b − a)/max(a, b). An s close to 1 means the point sits well, close to 0 means it lies between two clusters, and a negative s means it is most likely in the wrong cluster.</p>
+<div data-widget="kmeans"></div>
+
+<h3 id="hiyerarsik-kumeleme-ve-dendrogram">Hierarchical clustering and the dendrogram</h3>
+<p>Every point starts as its own cluster; at each step the two closest clusters are merged. The “distance” between two clusters depends on the chosen linkage: the smallest distance between members for single linkage, the largest for complete linkage and the mean for average linkage. The merges are drawn as a tree (dendrogram), and the height of each merge is the cluster distance at that moment. Cutting the tree horizontally at some height chooses the number of clusters. Example: between {1, 3} and {8, 12}, single linkage gives 8 − 3 = 5 and complete linkage 12 − 1 = 11.</p>
+<div data-widget="linkage"></div>
+
+<h3 id="dbscan">DBSCAN</h3>
+<p>It finds clusters from density and needs no k. A point is a core point if at least minPts points (itself included) lie within radius ε of it. A point that is not a core point but is a neighbour of one is a border point; a point that is neither is noise. Core points that are neighbours of each other form the same cluster. It can find oddly shaped clusters such as crescents and it separates outliers; it struggles with clusters of different densities.</p>
+
+<h3 id="pca-ve-obur-boyut-indirgeme-yontemleri">PCA and other dimensionality reduction methods</h3>
+<p>PCA projects the data onto the directions in which it spreads most (largest variance). The steps: centre the data, compute the covariance matrix S = XᵀX/(n − 1), and take the eigenvectors of S as the directions. The share of variance carried by component j is λⱼ/Σλ. For example, with eigenvalues 6 and 1, the first component carries 6/7 ≈ 86% of the variance. An autoencoder does the same job with a non-linear neural network: it learns to squeeze the input into a narrow code and rebuild it. t-SNE and UMAP are only for visualisation; the cluster sizes and the distances between clusters in their pictures are not meaningful.</p>
+
+<h3 id="naive-bayes">Naive Bayes</h3>
+<p>It finds a document's class by computing, for each class, the score “prior × product of the word probabilities” and picking the largest. It is called “naive” because it assumes that the words are independent of each other once the class is known. So that a single word never seen in a class does not make the probability 0 and wipe out the whole product, 1 is added to every count (Laplace smoothing).</p>
+<div class="formula left">P(c | x) = P(x | c)·P(c) / P(x)<br>score(c) = P(c) · Π P(w | c), &nbsp; P(w | c) = (count(w, c) + 1) / (total words in c + |V|)</div>
+<p class="formula-legend"><b>Where:</b> P(c) is the share of documents in class c (the prior), count(w, c) is how many times word w appears in the documents of class c, and |V| is the number of distinct words across all training documents. Π means multiplying over every word of the test document.</p>
+<p>Bayes' rule itself is asked too: if 10% of mail is spam and a filter flags 90% of spam and 30% of normal mail, P(spam | flagged) = 0.09/(0.09 + 0.27) = 0.25. Because the prior is small, most flagged mail is still normal.</p>
+<div data-widget="nbayes"></div>
+
+<h3 id="anomali-tespiti">Anomaly detection</h3>
+<p>The simplest way is the z-score: z = (x − μ)/σ, and a value with |z| &gt; 3 is flagged. Isolation Forest isolates points with random splits; a point isolated after few splits is unusual. An autoencoder trained on normal data cannot rebuild an unusual example well, so its reconstruction error exceeds a threshold. Because anomalies are rare, accuracy misleads: if 8 of 1000 transactions are fraud, even a detector that flags nothing gets 99.2% accuracy; look at precision and recall instead.</p>
+<p class="small muted">Details and the instructor's twelve practice questions: <a href="w11-unsup.html">week 11 page</a>.</p>
+
+<h2 id="kendini-sina">Check yourself</h2>
+<p>Unlimited questions from the calculation patterns of these three weeks:</p>
+<div data-widget="drill" data-week="8,9,11"></div>
+<p>For the week-by-week checklist and the term drill, go to the <a href="final-hazirlik.html">Final preparation</a> page.</p>
+</div></main>
+</body>
+</html>

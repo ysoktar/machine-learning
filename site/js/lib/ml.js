@@ -1,6 +1,10 @@
 // Pure computations behind every calculator, stepper and drill on the site.
 // No DOM here: the same functions are unit-tested in test/ml.test.mjs against the worked examples of the course.
 
+// The few words this module returns follow the page language (English pages are <html lang="en">).
+const EN = typeof document !== "undefined" && document.documentElement.lang === "en";
+const T = (tr, en) => (EN ? en : tr);
+
 // ---------------------------------------------------------------- numbers
 export const round = (x, d = 3) => {
   if (!Number.isFinite(x)) return x;
@@ -11,7 +15,7 @@ export const round = (x, d = 3) => {
 /** Format with up to d decimals, Turkish-free (dot) so it matches the exam papers. */
 export const fmt = (x, d = 3) => {
   if (x === undefined || x === null) return "–";
-  if (Number.isNaN(x)) return "tanımsız";
+  if (Number.isNaN(x)) return T("tanımsız", "undefined");
   if (x === Infinity) return "∞";
   if (x === -Infinity) return "−∞";
   const r = round(x, d);
@@ -412,11 +416,11 @@ export function svmPoint(w, b, x, y) {
   const hinge = y === undefined ? undefined : Math.max(0, 1 - yf);
   let where = "";
   if (y !== undefined) {
-    if (yf > 1 + 1e-9) where = "sokağın dışında";
-    else if (Math.abs(yf - 1) <= 1e-9) where = "sokağın kenarında";
-    else if (yf > 1e-9) where = "sokağın içinde (doğru taraf)";
-    else if (Math.abs(yf) <= 1e-9) where = "tam sınırda";
-    else where = "yanlış tarafta";
+    if (yf > 1 + 1e-9) where = T("sokağın dışında", "outside the street");
+    else if (Math.abs(yf - 1) <= 1e-9) where = T("sokağın kenarında", "on the edge of the street");
+    else if (yf > 1e-9) where = T("sokağın içinde (doğru taraf)", "inside the street (right side)");
+    else if (Math.abs(yf) <= 1e-9) where = T("tam sınırda", "exactly on the boundary");
+    else where = T("yanlış tarafta", "on the wrong side");
   }
   return { f, yf, hinge, distance: Math.abs(f) / norm(w), where };
 }
@@ -499,7 +503,7 @@ export const act = {
   relu: { f: (z) => Math.max(0, z), d: (z) => (z > 0 ? 1 : 0), name: "ReLU" },
   sigmoid: { f: sigmoid, d: (z) => sigmoid(z) * (1 - sigmoid(z)), name: "sigmoid" },
   tanh: { f: Math.tanh, d: (z) => 1 - Math.tanh(z) ** 2, name: "tanh" },
-  linear: { f: (z) => z, d: () => 1, name: "doğrusal" },
+  linear: { f: (z) => z, d: () => 1, name: T("doğrusal", "linear") },
   step: { f: (z) => (z > 0 ? 1 : 0), d: () => 0, name: "step" },
   sign: { f: (z) => (z > 0 ? 1 : -1), d: () => 0, name: "sign" },
 };

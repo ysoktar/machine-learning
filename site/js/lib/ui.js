@@ -34,7 +34,7 @@ export function table(head, rows, { cls = "", foot } = {}) {
 }
 
 /** Widget frame: title bar + body. */
-export function frame(title, badge = "Etkileşimli") {
+export function frame(title, badge = L("Etkileşimli", "Interactive")) {
   const body = h("div", { class: "widget-body" });
   const el = h("div", { class: "widget" }, h("div", { class: "widget-head" }, badge ? h("span", { class: "badge" }, badge) : null, title), body);
   return { el, body };
