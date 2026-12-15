@@ -237,7 +237,7 @@ export const FIG = {
     const S = 52, ox = 34, oy = 196, X = (v) => ox + v * S, Y = (v) => oy - v * S;
     let s = DEFS + `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(5.2)}" y2="${Y(0)}" class="fig-grid"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(3.4)}" class="fig-grid"/>`;
     const vecs = [[2, 1, "a = (2, 1)", "fig-arrow"], [4, 2, "2a = (4, 2)", "fig-arrow"], [1, 2.2, "b = (1, 2.2)", "fig-arrow"]];
-    for (const [a, b, l, c] of vecs) s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(a)}" y2="${Y(b)}" class="${c}" marker-end="url(#ah)"/>`;
+    for (const [a, b, , c] of vecs) s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(a)}" y2="${Y(b)}" class="${c}" marker-end="url(#ah)"/>`;
     s += T(X(2) + 4, Y(1) + 16, "a = (2, 1)", { cls: "fig-sub" }) + T(X(4) - 30, Y(2) - 8, "2a = (4, 2)", { cls: "fig-sub" }) + T(X(1) + 6, Y(2.2) - 4, "b = (1, 2.2)", { cls: "fig-sub" });
     s += `<path d="M${X(1.2)},${Y(0.6)} A ${1.34 * S} ${1.34 * S} 0 0 0 ${X(0.55)},${Y(1.21)}" class="fig-arrow" fill="none"/>` + T(X(1.05), Y(1.12), "θ", { cls: "fig-sub" });
     s += T(X(0.2), Y(3.1), "cos(a, 2a) = 1,   Öklid(a, 2a) = 2.24", { cls: "fig-sub" }) + T(X(0.2), Y(2.75), "cos(a, b) = 0.78,   Öklid(a, b) = 1.56", { cls: "fig-sub" });
@@ -449,7 +449,7 @@ Object.assign(FIG, {
     // left: the two ways from x to z (straight line vs city blocks); right: all points at distance 1 (circle vs diamond)
     const S = 34, X = (ox, v) => ox + v * S, Y = (oy, v) => oy - v * S;
     let s = DEFS;
-    const grid = (ox, oy, n, m, x0 = 0, y0 = 0) => { let g = ""; for (let i = 0; i <= n; i++) g += `<line x1="${X(ox, i)}" y1="${Y(oy, 0)}" x2="${X(ox, i)}" y2="${Y(oy, m)}" class="fig-grid"/>`; for (let j = 0; j <= m; j++) g += `<line x1="${X(ox, 0)}" y1="${Y(oy, j)}" x2="${X(ox, n)}" y2="${Y(oy, j)}" class="fig-grid"/>`; return g; };
+    const grid = (ox, oy, n, m) => { let g = ""; for (let i = 0; i <= n; i++) g += `<line x1="${X(ox, i)}" y1="${Y(oy, 0)}" x2="${X(ox, i)}" y2="${Y(oy, m)}" class="fig-grid"/>`; for (let j = 0; j <= m; j++) g += `<line x1="${X(ox, 0)}" y1="${Y(oy, j)}" x2="${X(ox, n)}" y2="${Y(oy, j)}" class="fig-grid"/>`; return g; };
     // panel 1: x = (1, 1), z = (4, 5)
     const o1 = [20, 250];
     s += grid(o1[0], o1[1], 5, 5);

@@ -176,7 +176,7 @@ export function perceptron(ds) {
     decorate: (e) => {
       const cur = state(), d = {};
       for (const p of e.points) { const z = ml.dot(cur.w, p.x) + cur.b; if ((z >= 0 ? 1 : -1) !== p.y) d[p.name] = { cross: true }; }
-      if (cur.step) d[cur.step.name] = { ...(d[cur.step.name] || {}), ring: "cur" };
+      if (cur.step) d[cur.step.name] = { ...d[cur.step.name], ring: "cur" };
       return d;
     } }) : null;
   const mode = seg([["+", "● + ekle"], ["-", "■ − ekle"]], "+");

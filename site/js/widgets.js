@@ -322,41 +322,6 @@ W.pca = (ds) => {
 };
 
 // ======================================================================= week 3: kNN
-W.knn = (ds) => {
-  const { el, body } = frame("kNN: noktalara tıklayın, sorguyu taşıyın");
-  const t = area(ds.pts || "1 2 + A\n2 1 + B\n2 3 + C\n3 2 + D\n4 4 - E\n6 4 - F\n7 1 - G\n7 6 - H", 7);
-  const qx = num("sorgu x₁ ", ds.qx ?? 4, { width: "4.5rem" }), qy = num("x₂ ", ds.qy ?? 3, { width: "4.5rem" });
-  const k = num("k ", 3, { min: 1, step: 1, width: "4rem" });
-  const metric = select("uzaklık ", [["euclid2", "Öklid (d²)"], ["manhattan", "Manhattan (L1)"]], "euclid2");
-  const weighted = checkbox(" 1/d ağırlıklı oy", false);
-  const add = select("tıklama ", [["q", "sorguyu taşır"], ["+", "+ nokta ekler"], ["-", "− nokta ekler"]], "q");
-  const out = outBox();
-  body.append(h("details", {}, h("summary", { class: "small" }, "Veriyi düzenle (x₁ x₂ etiket ad)"), t), h("div", { class: "controls" }, qx.label, qy.label, k.label, metric.label, weighted.label, add.label), out);
-  const run = live(body, () => {
-    let pts;
-    try { pts = parsePoints(t.value); } catch (e) { put(out, errorBox(e.message)); return; }
-    const q = [qx.get(), qy.get()], K = Math.max(1, Math.min(pts.length, Math.round(k.get())));
-    const rank = ml.knnRank(pts, q, metric.get());
-    const vote = ml.knnVote(rank, K, { weighted: weighted.get() });
-    const radius = metric.get() === "euclid2" ? Math.sqrt(rank[K - 1].d) : null;
-    const b = bounds(pts, 0.15, [q]);
-    const plot = scatter({ ...b, equal: true, points: [...pts.map((p) => ({ ...p, sv: vote.top.includes(p) || vote.top.some((t2) => t2.name === p.name) })), { x: q, y: "q", name: "q" }],
-      circles: radius ? [{ c: q, r: radius }] : [], xlabel: "x₁", ylabel: "x₂", aria: "kNN",
-      onclick: (a, bb) => {
-        const r1 = (v) => Math.round(v * 2) / 2;
-        if (add.get() === "q") { qx.input.value = r1(a); qy.input.value = r1(bb); }
-        else t.value += `\n${r1(a)} ${r1(bb)} ${add.get()}`;
-        run();
-      } });
-    const lab = (y) => (y > 0 ? h("span", { class: "pos" }, "+") : h("span", { class: "neg" }, "−"));
-    put(out, h("div", { class: "two-col" }, plot, h("div", {},
-      table(["sıra", "nokta", metric.get() === "euclid2" ? "d²" : "L1", "sınıf"], rank.map((p, i) => ({ row: [i + 1, `${p.name} (${p.x.join(", ")})`, { v: f(p.d), cls: "num" }, lab(p.y)], cls: i < K ? "hl" : "" })), { cls: "compact" }))),
-      h("p", {}, `k = ${K}: oylar `, Object.entries(vote.votes).map(([y, c]) => `${y > 0 ? "+" : "−"}: ${f(c)}`).join(", "), " → karar ", h("strong", {}, vote.tie ? "beraberlik!" : vote.label > 0 ? "+" : "−"),
-        vote.boundaryTie ? h("span", { class: "bad" }, ` · Dikkat: ${K}. ve ${K + 1}. komşu eşit uzaklıkta; bir beraberlik kuralı (en küçük ad, rastgele, hepsini al) yazılmalı.`) : null));
-  });
-  return el;
-};
-
 W.loo = (ds) => {
   const { el, body } = frame("Birini dışarıda bırak (LOO) ile k seçimi");
   const t = area(ds.pts || "1 2 + A\n2 2 + B\n1 4 + C\n6 3 + D\n4 2 - E\n4 5 - F\n5 3 - G\n4 4 - H", 7);
@@ -509,36 +474,6 @@ W.logstep = (ds) => {
   return el;
 };
 
-W.perceptron = (ds) => {
-  const { el, body } = frame("Perceptron: epoch epoch, sınav tablosu biçiminde");
-  const t = area(ds.pts || "2 3 +\n1 1 -\n3 2 +\n0 2 -\n3 4 +\n2 0 -\n1 3 +", 7);
-  const w = h("input", { type: "text", value: ds.w || "-0.5 0.5", style: { width: "7rem" } });
-  const b = num("b ", Number(ds.b ?? -0.7), { width: "4.5rem" }), eta = num("η ", Number(ds.eta ?? 0.4), { width: "4.5rem" }), ep = num("epoch ", Number(ds.epochs ?? 1), { step: 1, min: 1, width: "4rem" });
-  const out = outBox();
-  body.append(h("p", { class: "field-hint" }, "Satırlar: x₁ x₂ (…) etiket. Kural: z ≥ 0 ise ŷ = +1. Hatada w ← w + η·y·x, b ← b + η·y."), t,
-    h("div", { class: "controls" }, h("label", {}, "w başlangıç: ", w), b.label, eta.label, ep.label), out);
-  live(body, () => {
-    const rows = parseRows(t.value);
-    const d = rows.length ? rows[0].length - 1 : 0;
-    let pts;
-    try { pts = parsePoints(t.value, { dims: d, named: false }); } catch (e) { put(out, errorBox(e.message)); return; }
-    const W0 = parseNums(w.value);
-    if (W0.length !== d) { put(out, errorBox(`w ${d} bileşenli olmalı.`)); return; }
-    const r = ml.perceptron(pts, W0, b.get(), eta.get(), { epochs: Math.min(100, Math.max(1, Math.round(ep.get()))) });
-    const parts = [];
-    for (const p of r.passes) {
-      parts.push(h("h4", {}, `${p.epoch}. epoch (${p.mistakes} güncelleme)`), table(["#", "x", "y", "z = w·x + b", "ŷ", "hata?", "yeni w", "yeni b"],
-        p.steps.map((s) => ({ row: [s.i + 1, vec(s.x, 2), signTxt(s.y), f(s.z), signTxt(s.pred), s.wrong ? h("span", { class: "tag upd" }, "evet") : "hayır", vec(s.w), f(s.b)], cls: s.wrong ? "hl" : "" })), { cls: "compact" }));
-    }
-    const c = ml.confusion(r.evalRows.map((e) => e.y), r.evalRows.map((e) => e.pred), 1);
-    const m = ml.metrics(c);
-    const plot = d === 2 ? scatter({ ...bounds(pts, 0.2), points: pts.map((p, i) => ({ ...p, name: String(i + 1) })), shade: { w: r.w, b: r.b }, lines: [{ w: r.w, b: r.b }], xlabel: "x₁", ylabel: "x₂" }) : null;
-    put(out, ...parts, h("p", {}, "Son ağırlıklar: w = ", h("b", {}, vec(r.w)), ", b = ", h("b", {}, f(r.b)), r.converged ? " — son epoch hatasız: yakınsadı." : " — henüz hatasız değil."),
-      h("div", { class: "two-col" }, h("div", {}, h("p", { class: "small" }, "Son ağırlıklarla değerlendirme:"), cmTable(c), h("p", { class: "small" }, `Accuracy ${f(m.accuracy)} · Precision ${f(m.precision)} · Recall ${f(m.recall)} · F1 ${f(m.f1)}`)), plot));
-  });
-  return el;
-};
-
 W.softmax = () => {
   const { el, body } = frame("Softmax ve çapraz entropi");
   const z = h("input", { type: "text", value: "2 1 0", style: { width: "9rem" } });
@@ -558,45 +493,7 @@ W.softmax = () => {
   return el;
 };
 
-W.boundary = () => {
-  const { el, body } = frame("Doğrusal karar sınırı: çiz, sınıfla, uzaklığı bul");
-  const w = h("input", { type: "text", value: "1 -2", style: { width: "6rem" } });
-  const b = num("b ", 1, { width: "4rem" });
-  const t = h("input", { type: "text", value: "1 1; 3 1; 0 2; 4 3", style: { width: "12rem" } });
-  const out = outBox();
-  body.append(h("div", { class: "controls" }, h("label", {}, "w = ", w), b.label, h("label", {}, "noktalar: ", t)), out);
-  live(body, () => {
-    const Wv = parseNums(w.value), B = b.get();
-    const P = t.value.split(/[;\n]/).map((s) => parseNums(s)).filter((p) => p.length === 2);
-    if (Wv.length !== 2) return;
-    const n = ml.norm(Wv);
-    const rows = P.map((p) => { const z = ml.dot(Wv, p) + B; return [`(${p.join(", ")})`, `${f(Wv[0])}·${par(p[0])} ${pm(Wv[1])}·${par(p[1])} ${pm(B)} = ${f(z)}`, z >= 0 ? "+1" : "−1", f(Math.abs(z) / n)]; });
-    const eq = Math.abs(Wv[1]) > 1e-12 ? `x₂ = ${f(-Wv[0] / Wv[1])}·x₁ ${pm(-B / Wv[1])}` : `x₁ = ${f(-B / Wv[0])}`;
-    const plot = scatter({ ...bounds(P.map((x) => ({ x })), 0.4), equal: true, points: P.map((x) => ({ x, y: ml.dot(Wv, x) + B >= 0 ? 1 : -1, name: `(${x.join(",")})` })), shade: { w: Wv, b: B }, lines: [{ w: Wv, b: B }], xlabel: "x₁", ylabel: "x₂" });
-    put(out, h("p", {}, `Sınır: ${lin(Wv, B)} = 0  ⇔  ${eq}. ‖w‖ = ${f(n)}; w sınıra diktir ve + tarafı gösterir.`),
-      h("div", { class: "two-col" }, table(["nokta", "z", "ŷ (z ≥ 0 → +1)", "uzaklık |z|/‖w‖"], rows, { cls: "compact" }), plot),
-      h("p", { class: "small muted" }, "w ve b'yi aynı sayıyla çarpın: sınır ve uzaklıklar değişmez, yalnız z'nin ölçeği değişir. SVM bu ölçeği kanonik biçimle (destek vektörlerinde |z| = 1) sabitler."));
-  });
-  return el;
-};
-
 // ======================================================================= week 5: trees
-W.entropy = () => {
-  const { el, body } = frame("Entropi ve Gini hesaplayıcı");
-  const c = h("input", { type: "text", value: "5 2", style: { width: "8rem" } });
-  const out = outBox();
-  body.append(h("div", { class: "controls" }, h("label", {}, "sınıf sayıları: ", c)), out);
-  live(body, () => {
-    const v = parseNums(c.value).filter((x) => x >= 0);
-    const n = ml.sum(v);
-    if (!n) return;
-    const terms = v.map((k) => (k ? `(${k}/${n})·log₂(${n}/${k})` : "0")), vals = v.map((k) => (k ? f((k / n) * -ml.log2(k / n)) : "0"));
-    put(out, h("p", {}, "H = −Σ pᵢ log₂ pᵢ = ", terms.join(" + "), " = ", vals.join(" + "), " = ", h("b", {}, f(ml.entropy(v))), v.includes(0) ? " (0·log 0 = 0 kabul edilir)" : ""),
-      h("p", {}, "Gini = 1 − Σ pᵢ² = 1 − ", v.map((k) => `(${k}/${n})²`).join(" − "), " = ", h("b", {}, f(ml.gini(v)))));
-  });
-  return el;
-};
-
 const DEFAULT_ID3 = `Boy Saç Göz Sınıf
 kısa sarı mavi +
 uzun sarı kahve -
@@ -750,41 +647,6 @@ W.bootstrap = () => {
   return el;
 };
 
-W.adaboost = (ds) => {
-  const { el, body } = frame("AdaBoost tur tur (karar kütükleriyle)");
-  const t = area(ds.pts || "0 0 - A\n0 0.5 - B\n0 1 + C\n0.5 0 - D\n0.5 0.5 + E\n0.5 1 + F\n1 0.5 + G\n1 1 + H", 8);
-  const T = num("tur ", 3, { step: 1, min: 1, width: "4rem" });
-  const out = outBox();
-  body.append(h("p", { class: "field-hint" }, "Varsayılan veri: 6. haftanın “cep bankası” (x₁ = bakiye, x₂ = yaş). Aday kütükler: her öznitelikte ardışık değerlerin ortasında “≥ eşik → +” ve “< eşik → +”."), t, h("div", { class: "controls" }, T.label), out);
-  live(body, () => {
-    let pts;
-    try { pts = parsePoints(t.value); } catch (e) { put(out, errorBox(e.message)); return; }
-    const pool = [];
-    for (const j of [0, 1]) {
-      const v = ml.uniq(pts.map((p) => p.x[j])).sort((a, b) => a - b);
-      for (let i = 0; i + 1 < v.length; i++) { const th = (v[i] + v[i + 1]) / 2; pool.push({ name: `x${j + 1} ≥ ${f(th)} ise +`, f: (x) => (x[j] >= th ? 1 : -1) }); }
-    }
-    for (const j of [0, 1]) {
-      const v = ml.uniq(pts.map((p) => p.x[j])).sort((a, b) => a - b);
-      for (let i = 0; i + 1 < v.length; i++) { const th = (v[i] + v[i + 1]) / 2; pool.push({ name: `x${j + 1} < ${f(th)} ise +`, f: (x) => (x[j] < th ? 1 : -1) }); }
-    }
-    const res = ml.adaboost(pts.map((p) => p.x), pts.map((p) => p.y), pool, Math.min(20, Math.max(1, Math.round(T.get()))));
-    const blocks = [];
-    for (const r of res.rounds) {
-      const top = [...r.cands].sort((a, b) => a.eps - b.eps).slice(0, 4);
-      blocks.push(h("h4", {}, `Tur ${r.t}`), h("p", { class: "small" }, "En iyi adaylar (ağırlıklı hata ε): ", top.map((c) => `${c.name}: ${f(c.eps)}`).join(" · ")));
-      if (r.stop) { blocks.push(h("p", {}, r.best.eps <= 1e-12 ? "Hatasız bir kütük var: dur." : "En iyi kütüğün hatası 0.5: yeni bilgi yok, dur.")); break; }
-      blocks.push(table(["örnek", "y", "h(x)", "doğru?", "w (önce)", "çarpan", "w (sonra)"], pts.map((p, i) => ({ row: [p.name, signTxt(p.y), signTxt(r.best.h[i]), r.wrong[i] ? h("span", { class: "bad" }, "HAYIR") : "evet", f(r.w[i]), r.wrong[i] ? `× ${f(r.factorWrong)}` : `× ${f(r.factorRight)}`, f(r.next[i])], cls: r.wrong[i] ? "hl" : "" })), { cls: "compact" }),
-        h("p", {}, `Seçilen h${r.t}: ${r.best.name}. ε = ${f(r.eps)}, α = ½ ln((1−ε)/ε) = ½ ln(${f((1 - r.eps) / r.eps)}) = `, h("b", {}, f(r.alpha)), `. Kestirme: yanlışlar × 1/(2ε), doğrular × 1/(2(1−ε)); normalleştirmeden sonra yanlışların toplam ağırlığı hep 0.5.`));
-    }
-    const used = res.rounds.filter((r) => !r.stop);
-    const H = res.score;
-    blocks.push(h("h4", {}, "Son oylama H(x) = sign(Σ αₜ hₜ(x))"), table(["örnek", "y", ...used.map((r) => `h${sub(r.t)} (α = ${f(r.alpha)})`), "Σ αh", "H", "doğru?"], pts.map((p, i) => [p.name, signTxt(p.y), ...used.map((r) => signTxt(r.best.h[i])), f(H[i]), signTxt(H[i] >= 0 ? 1 : -1), Math.sign(H[i]) === p.y ? "evet" : h("span", { class: "bad" }, "hayır")]), { cls: "compact" }));
-    put(out, ...blocks);
-  });
-  return el;
-};
-
 W.gboost = () => {
   const { el, body } = frame("Gradyan artırma (kare kayıp): kalıntıya kütük uydur");
   const x = h("input", { type: "text", value: "1 2 3 4", style: { width: "8rem" } }), y = h("input", { type: "text", value: "1 3 5 7", style: { width: "8rem" } });
@@ -822,36 +684,6 @@ W.svmpoint = (ds) => {
     put(out, h("p", {}, `‖w‖ = ${f(n)} · marj 1/‖w‖ = `, h("b", {}, f(1 / n)), " · sokak genişliği 2/‖w‖ = ", h("b", {}, f(2 / n))),
       table(["nokta", "y", "f(x) = w·x + b", "y·f(x)", "menteşe max(0, 1 − yf)", "uzaklık |f|/‖w‖", "konum"], pts.map((p) => { const r = ml.svmPoint(Wv, b.get(), p.x, p.y); return [`(${p.x.join(", ")})`, signTxt(p.y), f(r.f), f(r.yf), f(r.hinge), f(r.distance), r.where]; }), { cls: "compact" }),
       h("p", { class: "small muted" }, "Destek vektörü olabilecekler: y·f(x) ≤ 1 olanlar (α > 0). Sert marj çözümünde hepsi tam y·f = 1'dedir."));
-  });
-  return el;
-};
-
-W.hardsvm = (ds) => {
-  const { el, body } = frame("Sert marjlı doğrusal SVM: destek vektörleri, w ve b");
-  const t = area(ds.pts || "2 2 +\n3 1 +\n0 0 -\n1 0 -", 6);
-  const add = select("tıklama ", [["+", "+ nokta ekler"], ["-", "− nokta ekler"]], "+");
-  const out = outBox();
-  body.append(h("p", { class: "field-hint" }, "Satırlar: x₁ x₂ etiket. Grafiğe tıklayarak da nokta ekleyebilirsiniz."), t, h("div", { class: "controls" }, add.label, button("Temizle", () => { t.value = ""; run(); })), out);
-  const run = live(body, () => {
-    let pts;
-    try { pts = parsePoints(t.value); } catch (e) { put(out, errorBox(e.message)); return; }
-    const onclick = (a, b2) => { t.value += `${t.value.trim() ? "\n" : ""}${Math.round(a * 2) / 2} ${Math.round(b2 * 2) / 2} ${add.get()}`; run(); };
-    if (!pts.some((p) => p.y > 0) || !pts.some((p) => p.y < 0)) { put(out, h("p", {}, "İki sınıftan da en az bir nokta gerekli."), scatter({ xlim: [-1, 5], ylim: [-1, 5], points: pts, onclick })); return; }
-    const s = ml.hardMarginSVM(pts);
-    const B = bounds(pts, 0.3);
-    if (!s) { put(out, h("p", { class: "bad" }, "Doğrusal ayrılamıyor: sert marj çözümü yok (yumuşak marj ya da çekirdek gerekir)."), scatter({ ...B, points: pts, onclick })); return; }
-    const svNames = new Set(s.sv.map((p) => p.name));
-    const alphas = ml.svmAlphas(s.w, s.sv);
-    const plot = scatter({ ...B, equal: true, points: pts.map((p) => ({ ...p, sv: svNames.has(p.name) })), shade: { w: s.w, b: s.b }, lines: [{ w: s.w, b: s.b }, { w: s.w, b: s.b - 1, cls: "dash" }, { w: s.w, b: s.b + 1, cls: "dash" }], xlabel: "x₁", ylabel: "x₂", onclick });
-    const eqs = s.sv.map((p) => `${f(p.x[0])}·w₁ + ${f(p.x[1])}·w₂ + b = ${signTxt(p.y)}`);
-    const nonneg = alphas && alphas.every((a) => a > -1e-9);
-    put(out, h("div", { class: "two-col" }, plot, h("div", {},
-      h("p", {}, "Destek vektörleri (halkalı): ", s.sv.map((p) => `${p.name}(${p.x.join(", ")})`).join(", ")),
-      h("p", { class: "small" }, "Kanonik denklemler: ", h("br"), ...eqs.flatMap((e) => [e, h("br")])),
-      h("p", {}, "w = ", h("b", {}, vec(s.w)), ", b = ", h("b", {}, f(s.b))),
-      h("p", {}, `Sınır: ${lin(s.w, s.b)} = 0 · ‖w‖ = ${f(s.norm)} · marj = `, h("b", {}, f(s.margin)), ` · sokak = ${f(s.width)}`),
-      alphas && nonneg ? h("p", { class: "small" }, "İkil katsayılar (w = Σ αᵢyᵢxᵢ, Σ αᵢyᵢ = 0): ", s.sv.map((p, i) => `α_${p.name} = ${f(alphas[i])}`).join(", "), ". Diğer bütün noktalarda α = 0: silinseler çözüm değişmez.") : null)),
-      table(["nokta", "y", "f(x)", "y·f(x)", ""], pts.map((p) => { const fx = ml.dot(s.w, p.x) + s.b; return { row: [p.name, signTxt(p.y), f(fx), f(p.y * fx), svNames.has(p.name) ? "destek vektörü (= 1)" : "sokağın dışında (> 1)"], cls: svNames.has(p.name) ? "hl" : "" }; }), { cls: "compact" }));
   });
   return el;
 };
@@ -1012,27 +844,6 @@ W.activations = () => {
 };
 
 // ======================================================================= week 9: CNN
-W.conv = () => {
-  const { el, body } = frame("2B evrişim elle: dolgu ve adım");
-  const img = area("1 2 0 1\n0 1 3 1\n2 1 0 0\n1 0 1 2", 4);
-  const ker = area("1 0 -1\n1 0 -1\n1 0 -1", 3);
-  const pad = h("input", { type: "text", value: "0", style: { width: "4rem" } }), st = h("input", { type: "text", value: "1", style: { width: "4rem" } });
-  const out = outBox();
-  body.append(h("div", { class: "two-col" }, h("div", {}, h("p", { class: "field-hint" }, "Girdi"), img), h("div", {}, h("p", { class: "field-hint" }, "Filtre (çekirdek)"), ker)),
-    h("div", { class: "controls" }, h("label", {}, "dolgu p (satır sütun) ", pad), h("label", {}, "adım s (satır sütun) ", st)), out);
-  live(body, () => {
-    const I = parseRows(img.value).map((r) => r.map(Number)), K = parseRows(ker.value).map((r) => r.map(Number));
-    if (!I.length || !K.length) return;
-    const P = parseNums(pad.value), S = parseNums(st.value);
-    const p2 = [P[0] ?? 0, P[1] ?? P[0] ?? 0], s2 = [S[0] ?? 1, S[1] ?? S[0] ?? 1];
-    const o = ml.conv2d(I, K, { pad: p2, stride: s2 });
-    const oh = ml.convOut(I.length, K.length, p2[0], s2[0]), ow = ml.convOut(I[0].length, K[0].length, p2[1], s2[1]);
-    put(out, h("p", {}, `Çıktı boyutu: ⌊(${I.length} + 2·${p2[0]} − ${K.length})/${s2[0]}⌋ + 1 = ${oh} satır, ⌊(${I[0].length} + 2·${p2[1]} − ${K[0].length})/${s2[1]}⌋ + 1 = ${ow} sütun`),
-      oh > 0 && ow > 0 ? table(null, o.map((r) => r.map((v) => ({ v: f(v), cls: "num" }))), { cls: "center compact" }) : errorBox("Filtre girdiden büyük."),
-      h("p", { class: "small muted" }, "Derin öğrenme kütüphanelerindeki “evrişim” aslında çapraz ilişkidir: filtre ters çevrilmeden kaydırılır (bu araç da öyle yapar). Sol üst çıktı = filtre ile girdinin sol üst penceresinin eleman eleman çarpımlarının toplamı."));
-  });
-  return el;
-};
 W.convlayer = () => {
   const { el, body } = frame("Evrişim katmanı: çıktı boyutu ve parametre sayısı");
   const inp = h("input", { type: "text", value: "128 128 16", style: { width: "8rem" } }), k = h("input", { type: "text", value: "3 7", style: { width: "5rem" } });
@@ -2337,7 +2148,12 @@ W.termquiz = (ds) => {
     const pats = [t.term, t.en, ...t.term.split(/\s*[,(]\s*|\)/)].filter((x) => x && x.trim().length > 2).map((x) => esc(x.trim())).sort((a, b) => b.length - a.length);
     try { d = d.replace(new RegExp(t.match, "giu"), "___"); } catch { /* the match is not a valid regex here */ }
     for (const p of pats) d = d.replace(new RegExp(p, "giu"), "___");
-    return d;
+    // Turkish adds suffixes ("kategori" → "kategorik"), so a word that starts with a term word's stem is masked too
+    for (const w of t.term.split(/[^\p{L}]+/u).filter((x) => x.length >= 4)) {
+      const stem = esc(w.slice(0, Math.max(4, Math.min(5, w.length - 2))));
+      d = d.replace(new RegExp(`${stem.length >= 5 ? "\\p{L}*" : "(?<!\\p{L})"}${stem}\\p{L}*`, "giu"), "___");
+    }
+    return d.replace(/___(?:\s*___)+/g, "___");
   };
   let score = store.get("termquiz-score", { ok: 0, all: 0 });
   const round = () => {

@@ -161,11 +161,6 @@ export const GUIDE = {
     tryit: ["Yalnız b'yi değiştirin: doğru kendine paralel kayıyor.", "Yalnız w₁ ya da w₂'yi değiştirin: doğru dönüyor.", "Görev: bütün çarpıları yok edin."],
     see: "w doğruya diktir ve + tarafı gösterir; b sınırı kaydırır. Her noktanın z = w·x + b değeri hem tarafını (işaret) hem uzaklığını (büyüklük) söyler.",
   },
-  boundary: {
-    what: "Verilen w, b için doğrunun denklemini, noktaların sınıfını ve sınıra uzaklıklarını tablo hâlinde verir.",
-    tryit: ["w ve b'yi aynı sayıyla çarpın: hiçbir şey değişmiyor."],
-    see: "Doğru aynı kalır; yalnız z'lerin ölçeği değişir.",
-  },
   gates: {
     what: "Tek bir nöronun (z = w₁x₁ + w₂x₂ + b ≥ 0 ise çıktı 1) hangi mantık kapısını hesapladığını gösterir.",
     tryit: ["AND, OR, NAND düğmelerine basıp ağırlıkları inceleyin.", "XOR'u (0110) veren bir w, b bulmaya çalışın."],
