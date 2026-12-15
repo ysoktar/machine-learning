@@ -1,11 +1,11 @@
 // Interactive widgets. A page places <div data-widget="name" data-…></div>; mountAll() replaces each one.
 // Every number shown here comes from lib/ml.js, which is unit-tested against the course's worked examples.
-import { h, $, $$, table, frame, num, select, checkbox, button, area, parseNums, parseRows, errorBox, store, parseBits, parsePosNeg, parseLabels, readNumber } from "./lib/ui.js";
+import { h, $, $$, table, frame, num, select, checkbox, button, area, parseNums, parseRows, errorBox, store, parseBits, parsePosNeg, parseLabels, readNumber, L, LANG } from "./lib/ui.js";
 import * as ml from "./lib/ml.js";
 import { scatter, lines } from "./lib/plot.js";
 import { figure } from "./figures.js";
 import * as I from "./interactive.js";
-import { GUIDE } from "./guides.js";
+import { GUIDE, GUIDE_EN } from "./guides.js";
 import { TERMS } from "./glossary-data.js";
 
 const f = ml.fmt;
@@ -27,21 +27,21 @@ W.fig = (ds) => figure(ds);
 export function mountAll(root) {
   for (const el of $$("[data-widget]", root)) {
     const make = W[el.dataset.widget];
-    if (!make) { el.replaceWith(errorBox(`Bilinmeyen araç: ${el.dataset.widget}`)); continue; }
+    if (!make) { el.replaceWith(errorBox(L(`Bilinmeyen araç: ${el.dataset.widget}`, `Unknown tool: ${el.dataset.widget}`))); continue; }
     try {
       const made = make(el.dataset, el);
-      const g = GUIDE[el.dataset.widget];
+      const g = (LANG === "en" ? GUIDE_EN : GUIDE)[el.dataset.widget];
       const bodyEl = made.querySelector?.(":scope > .widget-body");
       if (g && bodyEl && el.dataset.guide !== "off") {
         // one sentence always visible; the try-this list and the takeaway fold away until asked for
         bodyEl.prepend(h("div", { class: "guide-lite" },
           h("p", {}, h("span", { class: "ic ic-guide", "aria-hidden": "true" }), " ", g.what),
-          g.tryit?.length || g.see ? h("details", { class: "guide" }, h("summary", {}, "Ne denemeli, ne görmeli?"),
+          g.tryit?.length || g.see ? h("details", { class: "guide" }, h("summary", {}, L("Ne denemeli, ne görmeli?", "What to try, what to see")),
             g.tryit?.length ? h("ol", {}, g.tryit.map((t) => h("li", {}, t))) : null,
-            g.see ? h("p", { class: "see" }, h("b", {}, "Ne görmelisin? "), g.see) : null) : null));
+            g.see ? h("p", { class: "see" }, h("b", {}, L("Ne görmelisin? ", "What should you see? ")), g.see) : null) : null));
       }
       el.replaceWith(made);
-    } catch (e) { console.error(e); el.replaceWith(errorBox("Araç yüklenemedi: " + e.message)); }
+    } catch (e) { console.error(e); el.replaceWith(errorBox(L("Araç yüklenemedi: ", "The tool could not load: ") + e.message)); }
   }
 }
 
@@ -1349,11 +1349,11 @@ W.countdown = () => {
   const target = new Date("2026-12-17T14:50:00+03:00"), end = new Date("2026-12-17T17:30:00+03:00");
   const paint = () => {
     const now = new Date(), ms = target - now;
-    if (ms <= 0) { box.replaceChildren(h("div", { class: "label" }, now < end ? "Final sürüyor" : "Final bitti"), h("div", { class: "when" }, "17 Aralık 2026 Perşembe, 14:50–17:30"), h("p", { class: "small" }, "Kesin sınav günü ve saati için akademik takvime ve ders platformuna bakın.")); return; }
+    if (ms <= 0) { box.replaceChildren(h("div", { class: "label" }, now < end ? L("Final sürüyor", "The final is under way") : L("Final bitti", "The final is over")), h("div", { class: "when" }, L("17 Aralık 2026 Perşembe, 14:50–17:30", "Thursday 17 December 2026, 14:50–17:30")), h("p", { class: "small" }, L("Kesin sınav günü ve saati için akademik takvime ve ders platformuna bakın.", "Check the academic calendar and the course platform for the exact exam day and time."))); return; }
     const d = Math.floor(ms / 864e5), hh = Math.floor((ms % 864e5) / 36e5), mm = Math.floor((ms % 36e5) / 6e4), ss = Math.floor((ms % 6e4) / 1e3);
-    box.replaceChildren(h("div", { class: "label" }, "Finale kalan"), h("div", { class: "when" }, "17 Aralık 2026 Perşembe, 14:50–17:30 · 204, 205 ve 206 numaralı sınıflar"),
-      h("div", { class: "digits" }, [[d, "gün"], [hh, "saat"], [mm, "dakika"], [ss, "saniye"]].map(([v, l]) => h("div", {}, h("b", {}, String(v).padStart(2, "0")), h("span", {}, l)))),
-      h("p", { class: "small muted", style: { margin: "0.6rem 0 0" } }, "Kâğıt üzerinde · 1–9. ve 11. haftalar · hesap makinesi yok · formül sayfası kitapçıkta"));
+    box.replaceChildren(h("div", { class: "label" }, L("Finale kalan", "Time to the final")), h("div", { class: "when" }, L("17 Aralık 2026 Perşembe, 14:50–17:30 · 204, 205 ve 206 numaralı sınıflar", "Thursday 17 December 2026, 14:50–17:30 · rooms 204, 205 and 206")),
+      h("div", { class: "digits" }, [[d, L("gün", "days")], [hh, L("saat", "hours")], [mm, L("dakika", "minutes")], [ss, L("saniye", "seconds")]].map(([v, l]) => h("div", {}, h("b", {}, String(v).padStart(2, "0")), h("span", {}, l)))),
+      h("p", { class: "small muted", style: { margin: "0.6rem 0 0" } }, L("Kâğıt üzerinde · 1–9. ve 11. haftalar · hesap makinesi yok · formül sayfası kitapçıkta", "On paper · weeks 1–9 and 11 · no calculator · formula sheet in the booklet")));
   };
   paint();
   setInterval(paint, 1000);

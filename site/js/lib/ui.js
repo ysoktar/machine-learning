@@ -106,3 +106,8 @@ export const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
 };
+
+/** Page language. English pages are the *.en.html copies of the Turkish ones and carry <html lang="en">. */
+export const LANG = typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "tr";
+/** The Turkish or the English text, by page language. */
+export const L = (tr, en) => (LANG === "en" ? en : tr);

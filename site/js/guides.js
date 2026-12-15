@@ -257,3 +257,6 @@ export const GUIDE = {
     see: "Her soru bir numarayla tekrar üretilebilir; aynı türden 3 soruyu üst üste doğru yaptıysanız o konu hazır.",
   },
 };
+
+/** The same boxes in English, for the English pages. A widget without an entry here shows no guide there. */
+export const GUIDE_EN = {};

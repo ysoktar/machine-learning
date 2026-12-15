@@ -59,3 +59,32 @@ test("the midterm date is the updated one everywhere", () => {
   for (const [p, src] of Object.entries(html)) assert.doesNotMatch(src, /2 Kasım'da yapılacak|ara sınav 2 Kasım/i, p);
   assert.match(layout, /2026-11-09T16:30:00\+03:00/);
 });
+
+// English copies: <id>.en.html next to <id>.html, listed in EN_READY, with the same sections in the same order
+import { headingIds } from "./headings.mjs";
+const enReady = [...(layout.match(/EN_READY = new Set\(\[([^\]]*)\]\)/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+const enPages = pages.filter((p) => p.endsWith(".en.html"));
+
+test("English pages are listed, marked as English and mirror the Turkish sections", () => {
+  for (const p of enPages) {
+    const id = p.replace(".en.html", "");
+    assert.ok(enReady.includes(id), `${p} exists but is not in EN_READY`);
+    assert.match(html[p], /<html lang="en">/, p);
+    assert.match(html[p], new RegExp(`data-page="${id}"`), p);
+    assert.deepEqual(headingIds(html[p]), headingIds(html[`${id}.html`]), `${p}: headings differ from the Turkish page (run node scripts/en-ids.mjs)`);
+    const tr = [...html[`${id}.html`].matchAll(/data-widget="([^"]+)"/g)].map((m) => m[1]);
+    const en = [...html[p].matchAll(/data-widget="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(en, tr, `${p}: widgets differ from the Turkish page`);
+  }
+  for (const id of enReady) assert.ok(html[`${id}.en.html`], `EN_READY lists ${id} but ${id}.en.html is missing`);
+});
+
+// Proper names keep their Turkish letters; anything else with ğ, ı, ş or İ is text left untranslated.
+const TURKISH_NAMES = /^(BİL|Yumuşak|Türkçe|İngilizce)$/;
+test("English pages contain no untranslated Turkish", () => {
+  for (const p of enPages) {
+    const text = html[p].replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/data-[a-z-]+="[^"]*"/g, "");
+    const left = [...new Set(text.match(/[\p{L}']*[ğışĞİŞ][\p{L}']*/gu) || [])].filter((w) => !TURKISH_NAMES.test(w));
+    assert.deepEqual(left, [], `${p}: Turkish words left`);
+  }
+});
