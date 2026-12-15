@@ -23,9 +23,11 @@
 <div class="formula">z = w₁x₁ + w₂x₂ + … + b &nbsp;&nbsp; h = g(z)</div>
 <p class="formula-legend"><b>Where:</b> xᵢ are the inputs, wᵢ the weights, b the bias (constant term), z the weighted sum, g the activation function and h the neuron's output.</p>
 
+<div data-widget="fig" data-fig="xorplane" data-caption="Left: the four XOR points; no single line separates the positives. Right: after the hidden layer, (0, 1) and (1, 0) land on the same point and one line is enough."></div>
 <h3 id="etkinlestirme-islevleri">Activation functions</h3>
 <p>Without g, that is if every layer only took a weighted sum, the result would still be a single linear function however many layers were chained. A non-linear g lets the network draw curved boundaries. In hidden layers the default is ReLU: max(0, z), which passes a positive number through and turns a negative one into 0. At the output it depends on the task: linear (no g) for regression, sigmoid for binary classification, softmax for several classes.</p>
 <div data-widget="activations"></div>
+<div data-widget="fig" data-fig="actgrid" data-caption="All activation functions side by side: the solid line is the function, the dashed line its derivative."></div>
 <p>Sigmoid and tanh flatten out for large |z|; their derivatives approach 0, so no gradient passes through that neuron (saturation). ReLU's derivative is 0 for negative z: if z is negative for an example, the neuron learns nothing from that example (a dead neuron).</p>
 
 <h3 id="ileri-gecis-ag-nasil-hesaplar">The forward pass: how does the network compute?</h3>
@@ -47,6 +49,7 @@
 
 <h3 id="derin-aglari-egitmenin-zorluklari">Why deep networks are hard to train</h3>
 <p>As layers are added, backpropagation multiplies the gradient by a derivative at every layer. The derivative of the sigmoid is at most 0.25, so after five layers the gradient shrinks at best to 0.25⁵ ≈ 0.001 and the first layers hardly learn (vanishing gradient). The remedies are ReLU, a sensible initialisation, batch normalisation and residual connections.</p>
+<div data-widget="fig" data-fig="earlystop" data-caption="Training loss keeps falling while validation loss turns up after a while; early stopping stops where validation loss is lowest."></div>
 <ul>
 <li><strong>Initialisation:</strong> if all weights start at 0, every hidden neuron gets the same gradient and they stay copies of each other. Training starts from small random values; for ReLU, He initialisation uses Var(w) = 2/n_in.</li>
 <li><strong>Batch normalisation:</strong> centres and scales each channel's values with the mean and standard deviation of the mini-batch (x̂ = (x − μ)/σ), then computes y = γx̂ + β with learned γ and β. It adds 2 parameters per channel. At prediction time the running averages collected during training are used instead of the batch.</li>
@@ -81,6 +84,7 @@
 <p><strong>Choosing k:</strong> J always falls as k grows (it is 0 at k = n), so the smallest J is not chosen. The elbow method picks the k where the fall in J clearly slows down. The silhouette method finds, for each point, a (the mean distance to its own cluster) and b (the mean distance to the nearest other cluster), and s = (b − a)/max(a, b). An s close to 1 means the point sits well, close to 0 means it lies between two clusters, and a negative s means it is most likely in the wrong cluster.</p>
 <div data-widget="kmeans"></div>
 
+<div data-widget="fig" data-fig="kmeansfail" data-caption="k-means splits clusters with straight borders: it cannot find nested rings or clusters of very different sizes."></div>
 <h3 id="hiyerarsik-kumeleme-ve-dendrogram">Hierarchical clustering and the dendrogram</h3>
 <p>Every point starts as its own cluster; at each step the two closest clusters are merged. The “distance” between two clusters depends on the chosen linkage: the smallest distance between members for single linkage, the largest for complete linkage and the mean for average linkage. The merges are drawn as a tree (dendrogram), and the height of each merge is the cluster distance at that moment. Cutting the tree horizontally at some height chooses the number of clusters. Example: between {1, 3} and {8, 12}, single linkage gives 8 − 3 = 5 and complete linkage 12 − 1 = 11.</p>
 <div data-widget="linkage"></div>

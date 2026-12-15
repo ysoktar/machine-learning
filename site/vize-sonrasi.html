@@ -23,9 +23,11 @@
 <div class="formula">z = w₁x₁ + w₂x₂ + … + b &nbsp;&nbsp; h = g(z)</div>
 <p class="formula-legend"><b>Burada:</b> xᵢ girdiler, wᵢ ağırlıklar, b bias (sabit terim), z ağırlıklı toplam, g etkinleştirme işlevi, h nöronun çıktısıdır.</p>
 
+<div data-widget="fig" data-fig="xorplane" data-caption="Solda XOR'un dört noktası: tek doğru pozitifleri ayıramaz. Sağda gizli katmandan sonra: (0, 1) ve (1, 0) aynı noktaya düşer ve tek bir doğru yeter."></div>
 <h3>Etkinleştirme işlevleri</h3>
 <p>g olmasaydı, yani her katman yalnız ağırlıklı toplam alsaydı, katmanlar art arda bağlansa bile sonuç yine tek bir doğrusal işlev olurdu. Doğrusal olmayan g, ağın eğri sınırlar çizmesini sağlar. Gizli katmanlarda varsayılan ReLU'dur: max(0, z), yani pozitif sayıyı geçirir, negatifi 0 yapar. Çıkışta işe göre seçilir: regresyonda doğrusal (g yok), ikili sınıflandırmada sigmoid, çok sınıflıda softmax.</p>
 <div data-widget="activations"></div>
+<div data-widget="fig" data-fig="actgrid" data-caption="Bütün etkinleştirme işlevleri yan yana: sürekli çizgi işlevin kendisi, kesikli çizgi türevi."></div>
 <p>Sigmoid ve tanh büyük |z| değerlerinde düzleşir; türevleri 0'a yaklaştığı için o nörondan gradyan geçmez (doyma). ReLU'nun ise negatif z'deki türevi 0'dır: z bir örnekte negatifse o nöron o örnekten hiçbir şey öğrenmez (ölü nöron).</p>
 
 <h3>İleri geçiş: ağ nasıl hesaplar?</h3>
@@ -47,6 +49,7 @@
 
 <h3>Derin ağları eğitmenin zorlukları</h3>
 <p>Katman sayısı arttıkça geri yayılımda gradyan her katmanda bir türevle çarpılır. Sigmoidin türevi en çok 0.25 olduğu için beş katmandan sonra gradyan en iyi durumda 0.25⁵ ≈ 0.001 kadar küçülür ve ilk katmanlar neredeyse öğrenmez (kaybolan gradyan). Çareler: ReLU, doğru ilk değer, yığın normalleştirme ve artık bağlantılar.</p>
+<div data-widget="fig" data-fig="earlystop" data-caption="Eğitim kaybı hep düşer, doğrulama kaybı bir yerden sonra yükselir; erken durdurma doğrulama kaybının en küçük olduğu yerde durur."></div>
 <ul>
 <li><strong>İlk değer:</strong> ağırlıklar hepsi 0 başlarsa her gizli nöron aynı gradyanı alır ve kopya kalır. Küçük rastgele değerlerle başlanır; ReLU için He: Var(w) = 2/n_giriş.</li>
 <li><strong>Yığın normalleştirme:</strong> her kanalın değerlerini mini yığının ortalaması ve standart sapmasıyla ortalar ve ölçekler (x̂ = (x − μ)/σ), sonra öğrenilen γ ve β ile y = γx̂ + β yapar. Kanal başına 2 parametre ekler. Tahmin zamanında yığın yerine eğitimde biriktirilen ortalamalar kullanılır.</li>
@@ -81,6 +84,7 @@
 <p><strong>k'yı seçmek:</strong> J, k büyüdükçe hep düşer (k = n'de 0 olur), bu yüzden en küçük J seçilmez. Dirsek yönteminde J'nin düşüşünün belirgin biçimde yavaşladığı k seçilir. Siluet yönteminde her nokta için a (kendi kümesine ortalama uzaklık) ve b (en yakın öbür kümeye ortalama uzaklık) bulunur, s = (b − a)/max(a, b). s 1'e yakınsa nokta iyi yerleşmiş, 0'a yakınsa iki kümenin arasında, negatifse büyük olasılıkla yanlış kümededir.</p>
 <div data-widget="kmeans"></div>
 
+<div data-widget="fig" data-fig="kmeansfail" data-caption="k-ortalamalar kümeleri düz sınırlarla böler: iç içe halkaları ve boyutları çok farklı kümeleri doğru bulamaz."></div>
 <h3>Hiyerarşik kümeleme ve dendrogram</h3>
 <p>Her nokta ayrı bir küme olarak başlar; her adımda en yakın iki küme birleştirilir. İki kümenin “uzaklığı” seçilen bağlantıya göre tanımlanır: tekil bağlantıda üyeler arasındaki en küçük uzaklık, tam bağlantıda en büyük uzaklık, ortalama bağlantıda ortalamadır. Birleşmeler bir ağaç olarak çizilir (dendrogram) ve her birleşmenin yüksekliği o andaki küme uzaklığıdır. Ağacı belli bir yükseklikten yatay kesince küme sayısı seçilmiş olur. Örnek: {1, 3} ile {8, 12} arasında tekil bağlantı 8 − 3 = 5, tam bağlantı 12 − 1 = 11'dir.</p>
 <div data-widget="linkage"></div>

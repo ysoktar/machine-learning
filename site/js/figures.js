@@ -1,5 +1,5 @@
 // Explanatory figures (static SVG drawn with the theme's colours). <div data-widget="fig" data-fig="entropy" data-caption="…">
-import { h } from "./lib/ui.js";
+import { h, L } from "./lib/ui.js";
 import { lines } from "./lib/plot.js";
 import * as ml from "./lib/ml.js";
 
@@ -22,7 +22,7 @@ const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) 
 export const FIG = {
   // ---------------------------------------------------------------- week 11
   kmeansit: () => {
-    const P = [[1, 1], [1.5, 2], [3, 4], [5, 7], [3.5, 5], [4.5, 5], [3.5, 4.5]], L = "ABCDEFG";
+    const P = [[1, 1], [1.5, 2], [3, 4], [5, 7], [3.5, 5], [4.5, 5], [3.5, 4.5]], nm = "ABCDEFG";
     const stages = [
       { t: "1. yineleme (C eşitlikte küme 1)", c: [[1, 1], [5, 7]], a: [0, 0, 0, 1, 1, 1, 1] },
       { t: "2. yineleme (C küme 2'ye geçer)", c: [[1.83, 2.33], [4.13, 5.38]], a: [0, 0, 1, 1, 1, 1, 1] },
@@ -33,7 +33,7 @@ export const FIG = {
     stages.forEach((st, k) => {
       const ox = 10 + k * (pw + 10), X = (v) => ox + 14 + (v - 0.5) * S * 1.15, Y = (v) => 176 - (v - 0.3) * S;
       s += `<rect x="${ox}" y="20" width="${pw}" height="162" rx="8" class="fig-box2"/>` + T(ox + pw / 2, 14, st.t, { anchor: "middle", cls: "fig-sub" });
-      P.forEach((p, i) => { const left = L[i] === "C" || L[i] === "G"; s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" class="kc${st.a[i]}"/>` + T(X(p[0]) + (left ? -8 : 7), Y(p[1]) + (L[i] === "G" ? 12 : -5), L[i], { cls: "fig-sub", size: 10, anchor: left ? "end" : null }); });
+      P.forEach((p, i) => { const left = nm[i] === "C" || nm[i] === "G"; s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" class="kc${st.a[i]}"/>` + T(X(p[0]) + (left ? -8 : 7), Y(p[1]) + (nm[i] === "G" ? 12 : -5), nm[i], { cls: "fig-sub", size: 10, anchor: left ? "end" : null }); });
       st.c.forEach((c, j) => { s += `<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="10" class="kring kc${j}"/>`; });
     });
     return svg(10 + 3 * (pw + 10), 192, s, "k-ortalamaların üç yinelemesi");
@@ -266,10 +266,10 @@ export const FIG = {
   ], xlim: [-2, 3], ylim: [0, 3], xstep: 1, ystep: 1, xlabel: "y·f(x) (doğru tarafta ne kadar emin?)", ylabel: "kayıp", aria: "Kayıplar" }),
 
   bowl: () => {
-    const L = (w) => (w - 2) ** 2 + 0.3;
-    const path = (w0, eta, n) => { const p = [[w0, L(w0)]]; let w = w0; for (let i = 0; i < n; i++) { w = w - eta * 2 * (w - 2); p.push([w, L(w)]); } return p; };
+    const loss = (w) => (w - 2) ** 2 + 0.3;
+    const path = (w0, eta, n) => { const p = [[w0, loss(w0)]]; let w = w0; for (let i = 0; i < n; i++) { w = w - eta * 2 * (w - 2); p.push([w, loss(w)]); } return p; };
     return lines({ series: [
-      { pts: range(-1, 5, 100).map((w) => [w, L(w)]), cls: "curve3", name: "kayıp L(w)", color: "s3" },
+      { pts: range(-1, 5, 100).map((w) => [w, loss(w)]), cls: "curve3", name: "kayıp loss(w)", color: "s3" },
       { pts: path(-0.5, 0.1, 8), cls: "curve1", dots: true, name: "küçük η: yavaş ama emin", color: "pos" },
       { pts: path(4.6, 0.9, 6), cls: "curve2", dots: true, name: "büyük η: sağa sola savrulur", color: "neg" },
     ], xlim: [-1, 5], ylim: [0, 8], xstep: 1, ystep: 2, xlabel: "w", ylabel: "L(w)", aria: "Gradyan inişi" });
@@ -716,6 +716,254 @@ Object.assign(FIG, {
     { pts: [[0, 0.31], [1, 0.22], [2, 0.14], [3, 0.18], [4, 0.34]], cls: "curve2", dots: true, name: "doğrulama hatası", color: "neg" },
   ], xlim: [0, 4], ylim: [0, 0.4], xstep: 1, ystep: 0.1, xlabel: "λ: 0 · 0.01 · 0.1 · 1 · 10", ylabel: "hata", aria: "Lambda eğrisi" }),
 });
+
+// ---------------------------------------------------------------- figures for the final topics (weeks 8, 9, 11)
+/** A small framed plot inside a larger SVG: maps [x0,x1]×[y0,y1] to a w×hh box at (ox, oy), draws the axes through 0. */
+let panelId = 0;
+function panel(ox, oy, w, hh, [x0, x1], [y0, y1]) {
+  const X = (v) => ox + ((v - x0) / (x1 - x0)) * w, Y = (v) => oy + hh - ((v - y0) / (y1 - y0)) * hh;
+  // everything drawn in the panel is clipped to its frame, so lines and half-planes can be given generously
+  const id = "pc" + ++panelId, clip = `clip-path="url(#${id})"`;
+  let s = `<clipPath id="${id}"><rect x="${ox}" y="${oy}" width="${w}" height="${hh}" rx="4"/></clipPath><rect x="${ox}" y="${oy}" width="${w}" height="${hh}" rx="4" class="fig-box" style="fill-opacity:0.35"/>`;
+  if (y0 < 0 && y1 > 0) s += `<line x1="${ox}" y1="${Y(0)}" x2="${ox + w}" y2="${Y(0)}" class="fig-grid"/>`;
+  if (x0 < 0 && x1 > 0) s += `<line x1="${X(0)}" y1="${oy}" x2="${X(0)}" y2="${oy + hh}" class="fig-grid"/>`;
+  const poly = (pts, cls, extra = "") => `<polyline points="${pts.map(([a, b]) => `${X(a).toFixed(1)},${Y(Math.max(y0 - (y1 - y0), Math.min(y1 + (y1 - y0), b))).toFixed(1)}`).join(" ")}" class="${cls}" ${clip} ${extra}/>`;
+  const line = (a, b, c, d, cls = "line dash") => `<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" class="${cls}" ${clip}/>`;
+  const dot = (a, b, cls, r = 6) => `<circle cx="${X(a)}" cy="${Y(b)}" r="${r}" class="${cls}"/>`;
+  const area = (pts, cls) => `<polygon points="${pts.map(([a, b]) => `${X(a)},${Y(b)}`).join(" ")}" class="${cls}" ${clip}/>`;
+  return { X, Y, s, poly, line, dot, area };
+}
+const sig = (z) => 1 / (1 + Math.exp(-z));
+
+Object.assign(FIG, {
+  // every activation with its derivative, one small panel each
+  actgrid: () => {
+    const Z = range(-4, 4, 160);
+    const fs = [
+      { n: "step", y: [-0.3, 1.3], g: (z) => (z > 0 ? 1 : 0), d: () => 0, r: "{0, 1}" },
+      { n: "sign", y: [-1.4, 1.4], g: (z) => (z > 0 ? 1 : -1), d: () => 0, r: "{−1, +1}" },
+      { n: "sigmoid σ", y: [-0.3, 1.3], g: sig, d: (z) => sig(z) * (1 - sig(z)), r: "(0, 1), σ′ ≤ 0.25" },
+      { n: "tanh", y: [-1.4, 1.4], g: Math.tanh, d: (z) => 1 - Math.tanh(z) ** 2, r: "(−1, 1), tanh′ ≤ 1" },
+      { n: "ReLU", y: [-1, 4.2], g: (z) => Math.max(0, z), d: (z) => (z > 0 ? 1 : 0), r: "[0, ∞)" },
+      { n: L("doğrusal", "linear"), y: [-4.2, 4.2], g: (z) => z, d: () => 1, r: "ℝ" },
+    ];
+    const pw = 140, ph = 92;
+    let s = "";
+    fs.forEach((F, i) => {
+      const ox = 8 + (i % 3) * (pw + 16), oy = 22 + Math.floor(i / 3) * (ph + 40);
+      const P = panel(ox, oy, pw, ph, [-4, 4], F.y);
+      // a jump is drawn as a vertical segment so step and sign read as steps, not slopes
+      const jump = (fn) => Z.flatMap((z, k) => (k && Math.sign(Z[k - 1]) !== Math.sign(z) && fn(Z[k - 1]) !== fn(z) ? [[0, fn(Z[k - 1])], [0, fn(z)], [z, fn(z)]] : [[z, fn(z)]]));
+      s += P.s + P.poly(jump(F.d), "curve2", 'stroke-dasharray="5 3"') + P.poly(jump(F.g), "curve1");
+      s += T(ox + 6, oy - 7, F.n, {}) + T(ox + pw, oy + ph + 14, F.r, { anchor: "end", cls: "fig-sub" });
+    });
+    s += `<line x1="10" y1="${2 * (ph + 40) + 16}" x2="34" y2="${2 * (ph + 40) + 16}" class="curve1"/>` + T(40, 2 * (ph + 40) + 20, L("g(z): işlevin kendisi", "g(z): the function"), { cls: "fig-sub" });
+    s += `<line x1="200" y1="${2 * (ph + 40) + 16}" x2="224" y2="${2 * (ph + 40) + 16}" class="curve2" stroke-dasharray="5 3"/>` + T(230, 2 * (ph + 40) + 20, L("g′(z): geri yayılımda çarpılan türev", "g′(z): the derivative used in backprop"), { cls: "fig-sub" });
+    return svg(3 * (pw + 16) + 4, 2 * (ph + 40) + 28, s, L("Etkinleştirme işlevleri ve türevleri", "Activation functions and their derivatives"));
+  },
+
+  // XOR: not separable in the input plane, separable after the hidden layer
+  xorplane: () => {
+    const A = panel(30, 28, 190, 190, [-0.4, 1.6], [-0.4, 1.6]), B = panel(320, 28, 190, 190, [-0.4, 1.6], [-0.4, 1.6]);
+    let s = DEFS + A.s + B.s;
+    s += A.area([[-0.4, 0.9], [0.9, -0.4], [1.6, -0.4], [1.6, -0.1], [-0.1, 1.6], [-0.4, 1.6]], "region-pos");
+    s += A.line(-0.4, 0.9, 0.9, -0.4) + A.line(-0.1, 1.6, 1.6, -0.1);
+    s += T(A.X(0.95), A.Y(-0.32), "h₁", { cls: "fig-sub" }) + T(A.X(1.42), A.Y(0.12), "h₂", { cls: "fig-sub" });
+    for (const [a, b, y] of [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]]) s += A.dot(a, b, y ? "pt-pos" : "pt-neg") + T(A.X(a) + 8, A.Y(b) - 8, `(${a}, ${b})`, { cls: "fig-sub" });
+    s += B.area([[0.5, -0.4], [1.6, -0.4], [1.6, 1.1]], "region-pos") + B.line(0.1, -0.4, 1.6, 1.1);
+    s += B.dot(0, 0, "pt-neg") + T(B.X(0) + 8, B.Y(0) - 8, "(0, 0)", { cls: "fig-sub" });
+    s += B.dot(1, 0, "pt-pos", 8) + T(B.X(1) - 6, B.Y(0) + 22, L("(0,1) ve (1,0) buraya", "(0,1) and (1,0) land here"), { cls: "fig-sub", anchor: "middle" });
+    s += B.dot(1, 1, "pt-neg") + T(B.X(1) - 8, B.Y(1) - 8, "(1, 1)", { cls: "fig-sub", anchor: "end" });
+    s += arrow(232, 123, 308, 123) + T(270, 113, L("gizli katman", "hidden layer"), { anchor: "middle", cls: "fig-sub" });
+    s += T(125, 16, L("girdi uzayı (x₁, x₂)", "input space (x₁, x₂)"), { anchor: "middle" }) + T(415, 16, L("gizli uzay (h₁, h₂)", "hidden space (h₁, h₂)"), { anchor: "middle" });
+    s += T(125, 236, L("tek doğru yetmez; iki doğru bir şerit çizer", "one line is not enough; two lines make a band"), { anchor: "middle", cls: "fig-sub" });
+    s += T(415, 236, L("artık tek doğru ayırır: h₁ − h₂ − 0.5", "now one line separates: h₁ − h₂ − 0.5"), { anchor: "middle", cls: "fig-sub" });
+    return svg(540, 246, s, L("XOR'un gizli katmanla ayrılması", "XOR separated by a hidden layer"));
+  },
+
+  // AND, OR and XOR on the unit square: the first two have a line, XOR has none
+  gates: () => {
+    const gs = [
+      { t: "AND: step(x₁ + x₂ − 1.5)", y: (a, b) => a && b, c: 1.5 },
+      { t: "OR: step(x₁ + x₂ − 0.5)", y: (a, b) => a || b, c: 0.5 },
+      { t: L("XOR: tek doğru yok", "XOR: no single line"), y: (a, b) => a !== b, c: null },
+    ];
+    let s = "";
+    gs.forEach((g, i) => {
+      const P = panel(14 + i * 172, 26, 150, 150, [-0.4, 1.4], [-0.4, 1.4]);
+      s += P.s;
+      if (g.c !== null) s += P.area([[g.c - 10, 10], [10, g.c - 10], [10, 10]], "region-pos") + P.line(g.c - 10, 10, 10, g.c - 10, "line accent");
+      else s += T(P.X(0.5), P.Y(0.5) + 6, "?", { anchor: "middle", size: 22 });
+      for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) s += P.dot(a, b, g.y(a, b) ? "pt-pos" : "pt-neg");
+      s += T(14 + i * 172 + 75, 16, g.t, { anchor: "middle", cls: "fig-sub" });
+    });
+    s += T(14, 196, L("dolu mavi: çıktı 1 · kırmızı: çıktı 0 · gölgeli taraf: step 1 verir", "blue: output 1 · red: output 0 · shaded side: step gives 1"), { cls: "fig-sub" });
+    return svg(530, 204, s, L("Mantık kapıları birer doğrudur", "Logic gates are lines"));
+  },
+
+  // the three regions from the table, each edge labelled with its hidden sign unit
+  regions: () => {
+    let s = "";
+    const lab = (P, a, b, t) => T(P.X(a), P.Y(b), t, { cls: "fig-sub", anchor: "middle" });
+    const A = panel(10, 26, 160, 160, [-1, 5], [-1, 5]);
+    s += A.s + A.area([[0, 0], [4, 0], [0, 4]], "region-pos") + A.line(0, -1, 0, 5, "line accent") + A.line(-1, 0, 5, 0, "line accent") + A.line(-1, 5, 5, -1, "line accent");
+    s += lab(A, -0.5, 2, "h₁") + lab(A, 2, -0.6, "h₂") + lab(A, 2.9, 2.0, "h₃") + T(90, 16, L("üçgenin içi (3 nöron)", "inside the triangle (3 units)"), { anchor: "middle", cls: "fig-sub" });
+    const B = panel(190, 26, 160, 160, [0, 4], [0, 3]);
+    s += B.s + B.area([[0, 0], [4, 0], [4, 3], [0, 3]], "region-pos") + B.area([[1, 1], [3, 1], [3, 2], [1, 2]], "fig-box");
+    for (const [a, b, c, d] of [[1, 0, 1, 3], [3, 0, 3, 3], [0, 1, 4, 1], [0, 2, 4, 2]]) s += B.line(a, b, c, d, "line accent");
+    s += lab(B, 0.75, 2.6, "h₁") + lab(B, 3.25, 2.6, "h₂") + lab(B, 3.6, 0.75, "h₃") + lab(B, 3.6, 2.15, "h₄") + T(270, 16, L("dikdörtgenin dışı (4 nöron)", "outside the rectangle (4 units)"), { anchor: "middle", cls: "fig-sub" });
+    const C = panel(370, 26, 160, 160, [-3, 3], [-1, 7]);
+    s += C.s + C.area([[-3, -1], [-1 / 3, -1], [2, 6], [-3, 6]], "region-pos") + C.line(-1 / 3, -1, 7 / 3, 7, "line accent") + C.line(-3, 6, 3, 6, "line accent");
+    s += lab(C, 1.75, 3.2, "h₁") + lab(C, -2.2, 6.4, "h₂") + T(450, 16, L("kama (2 nöron)", "wedge (2 units)"), { anchor: "middle", cls: "fig-sub" });
+    s += T(10, 204, L("gölgeli bölge: ağın 1 verdiği yer · her çizgi bir gizli sign nöronu", "shaded: where the network outputs 1 · each line is one hidden sign unit"), { cls: "fig-sub" });
+    return svg(540, 212, s, L("Bölge tanıyan ağlar", "Networks that recognise regions"));
+  },
+
+  // the same quadratic loss with three learning rates: exact, since w_t = (1 − 2η)^t
+  lrloss: () => lines({ series: [
+    { pts: range(0, 20, 20).map((t) => [t, (1 - 2 * 0.02) ** (2 * t)]), cls: "curve3", dots: true, name: L("η = 0.02: çok küçük, yavaş iner", "η = 0.02: too small, slow"), color: "s3" },
+    { pts: range(0, 20, 20).map((t) => [t, (1 - 2 * 0.3) ** (2 * t)]), cls: "curve1", dots: true, name: L("η = 0.3: uygun, hızla iner", "η = 0.3: good, fast"), color: "pos" },
+    { pts: range(0, 20, 20).map((t) => [t, (1 - 2 * 1.04) ** (2 * t)]), cls: "curve2", dots: true, name: L("η = 1.04: çok büyük, ıraksar", "η = 1.04: too large, diverges"), color: "neg" },
+  ], xlim: [0, 20], ylim: [0, 1.6], xstep: 5, ystep: 0.5, xlabel: L("adım t", "step t"), ylabel: L("kayıp L(w) = w²", "loss L(w) = w²"), aria: L("Öğrenme hızı ve kayıp", "Learning rate and loss") }),
+
+  // plain gradient descent zig-zags across a narrow valley; momentum averages the zig-zag away
+  optpaths: () => {
+    const f = (x, y) => [0.15 * x, 3 * y];          // gradient of 0.5·(0.15x² + 3y²): steep across, flat along
+    const gd = [[-9, 2]], mo = [[-9, 2]];
+    for (let t = 0, p = [-9, 2]; t < 20; t++) { const g = f(...p); p = [p[0] - 0.6 * g[0], p[1] - 0.6 * g[1]]; gd.push(p); }
+    for (let t = 0, p = [-9, 2], m = [0, 0]; t < 20; t++) { const g = f(...p); m = [0.7 * m[0] + g[0], 0.7 * m[1] + g[1]]; p = [p[0] - 0.25 * m[0], p[1] - 0.25 * m[1]]; mo.push(p); }
+    const P = panel(10, 10, 500, 200, [-10, 2], [-2.5, 2.5]);
+    let s = P.s;
+    for (const r of [1, 3, 5, 7, 9]) s += `<ellipse cx="${P.X(0)}" cy="${P.Y(0)}" rx="${P.X(r) - P.X(0)}" ry="${P.Y(0) - P.Y(r / Math.sqrt(20))}" class="fig-grid" fill="none"/>`;
+    s += P.poly(gd, "curve2") + gd.map(([a, b]) => P.dot(a, b, "pt-neg", 2.5)).join("") + P.poly(mo, "curve1") + mo.map(([a, b]) => P.dot(a, b, "pt-pos", 2.5)).join("");
+    s += P.dot(0, 0, "pt-q", 5) + T(P.X(0) + 8, P.Y(0) + 16, L("en küçük", "minimum"), { cls: "fig-sub" });
+    s += `<line x1="16" y1="228" x2="40" y2="228" class="curve2"/>` + T(46, 232, L("SGD (η = 0.6), 20 adım: dar vadide sağa sola salınır, dibe yavaş yaklaşır", "SGD (η = 0.6), 20 steps: zig-zags across the valley and creeps toward the bottom"), { cls: "fig-sub" });
+    s += `<line x1="16" y1="246" x2="40" y2="246" class="curve1"/>` + T(46, 250, L("momentum (η = 0.25, β = 0.7), 20 adım: salınım söner, vadi boyunca hızlanıp dibe varır", "momentum (η = 0.25, β = 0.7), 20 steps: the zig-zag dies out, it speeds along the valley and reaches the bottom"), { cls: "fig-sub" });
+    return svg(520, 258, s, L("SGD ve momentumun yolu", "Paths of SGD and momentum"));
+  },
+
+  // training loss keeps falling, validation loss turns up: stop at its minimum
+  earlystop: () => {
+    const tr = (t) => 2 * Math.exp(-t / 7) + 0.1, va = (t) => 2 * Math.exp(-t / 7) + 0.3 + 0.0016 * t * t;
+    const T0 = range(0, 50, 100), best = T0.reduce((a, t) => (va(t) < va(a) ? t : a), 0);
+    return lines({ series: [
+      { pts: T0.map((t) => [t, tr(t)]), cls: "curve1", name: L("eğitim kaybı: hep düşer", "training loss: keeps falling"), color: "pos" },
+      { pts: T0.map((t) => [t, va(t)]), cls: "curve2", name: L("doğrulama kaybı: bir yerden sonra artar", "validation loss: turns up after a while"), color: "neg" },
+      { pts: [[best, 0], [best, 2.5]], cls: "curve3", name: L(`en iyi epoch ≈ ${Math.round(best)}: ağırlıklar buradan alınır`, `best epoch ≈ ${Math.round(best)}: keep these weights`), color: "s3" },
+    ], xlim: [0, 50], ylim: [0, 2.5], xstep: 10, ystep: 0.5, xlabel: "epoch", ylabel: L("kayıp", "loss"), aria: L("Erken durdurma", "Early stopping") });
+  },
+
+  // dropout: a different random sub-network at every training step
+  dropout: () => {
+    const layers = [3, 4, 4, 2], off = [[], [1, 3], [0, 2], []];
+    const net = (ox, drop, title) => {
+      const pos = layers.map((n, l) => Array.from({ length: n }, (_, i) => [ox + 20 + l * 66, 40 + (i + 0.5) * (150 / n)]));
+      let s = T(ox + 119, 16, title, { anchor: "middle", cls: "fig-sub" });
+      for (let l = 0; l + 1 < layers.length; l++) pos[l].forEach((a, i) => pos[l + 1].forEach((b, j) => {
+        const dead = drop && (off[l].includes(i) || off[l + 1].includes(j));
+        if (!dead) s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="fig-arrow" stroke-opacity="0.55"/>`;
+      }));
+      pos.forEach((col, l) => col.forEach(([x, y], i) => {
+        const dead = drop && off[l].includes(i);
+        s += `<circle cx="${x}" cy="${y}" r="11" class="${l === 0 ? "fig-box2" : l === 3 ? "fig-box3" : "fig-box"}" ${dead ? 'opacity="0.3"' : ""}/>`;
+        if (dead) s += `<path d="M${x - 7},${y - 7} L${x + 7},${y + 7} M${x - 7},${y + 7} L${x + 7},${y - 7}" class="line"/>`;
+      }));
+      return s;
+    };
+    return svg(520, 206, net(0, false, L("tam ağ (test)", "full network (test time)")) + net(270, true, L("bir eğitim adımı: p = 0.5 ile kapananlar", "one training step: units dropped with p = 0.5"))
+      + T(10, 200, L("her adımda başka nöronlar kapanır; testte hepsi açıktır ve çıktılar buna göre ölçeklenir", "different units are dropped at every step; at test time all are on and outputs are scaled"), { cls: "fig-sub" }), "Dropout");
+  },
+
+  // weights of a fully connected first layer vs a convolution layer, on a log scale
+  fcparams: () => {
+    const rows = [
+      [L("5×5 gri, 3 nöron", "5×5 grey, 3 units"), 75, "75", "fig-box"],
+      [L("5×5 renkli, 3 nöron", "5×5 colour, 3 units"), 225, "225", "fig-box"],
+      [L("1000×1000 renkli, 3 nöron", "1000×1000 colour, 3 units"), 9e6, "9·10⁶", "fig-box"],
+      [L("224×224 renkli, 4096 nöron", "224×224 colour, 4096 units"), 6.2e8, "6.2·10⁸", "fig-box"],
+      [L("1000×1000 renkli, 1000 nöron", "1000×1000 colour, 1000 units"), 3e9, "3·10⁹", "fig-box"],
+      [L("evrişim: 64 filtre 3×3×3 (her boyutta)", "conv: 64 filters 3×3×3 (any size)"), 1792, "1792", "fig-box3"],
+    ];
+    const x0 = 210, W = 290, X = (v) => x0 + (Math.log10(v) / 10) * W;
+    let s = "";
+    for (let k = 0; k <= 10; k += 2) s += `<line x1="${X(10 ** k)}" y1="14" x2="${X(10 ** k)}" y2="${20 + rows.length * 30}" class="fig-grid"/>` + T(X(10 ** k), 34 + rows.length * 30, `10${"⁰¹²³⁴⁵⁶⁷⁸⁹"[k] || "¹⁰"}`.replace("10¹⁰", "10¹⁰"), { anchor: "middle", cls: "fig-sub" });
+    rows.forEach(([name, v, txt, cls], i) => {
+      const y = 18 + i * 30;
+      s += T(x0 - 8, y + 15, name, { anchor: "end", cls: "fig-sub" }) + `<rect x="${x0}" y="${y}" width="${X(v) - x0}" height="20" rx="3" class="${cls}"/>` + T(X(v) + 6, y + 15, txt, { cls: "fig-sub" });
+    });
+    s += T(x0, 52 + rows.length * 30, L("ağırlık sayısı (logaritmik ölçek: her çizgi 100 kat)", "number of weights (log scale: each line is 100×)"), { cls: "fig-sub" });
+    return svg(560, 60 + rows.length * 30, s, L("Tam bağlı katmanla evrişimin ağırlık sayısı", "Weights of a fully connected layer vs a convolution"));
+  },
+
+  // year vs depth, bubble area ∝ parameters
+  archs: () => {
+    const A = [["LeNet-5", 1998, 5, 0.06], ["AlexNet", 2012, 8, 60], ["VGG-16", 2014, 16, 138], ["GoogLeNet", 2014, 22, 7], ["ResNet-50", 2015, 50, 25]];
+    const P = panel(46, 14, 440, 200, [1996, 2022], [0, 56]), left = ["VGG-16", "AlexNet", "ResNet-50"];
+    let s = P.s;
+    for (let d = 10; d <= 50; d += 10) s += `<line x1="${P.X(1996)}" y1="${P.Y(d)}" x2="${P.X(2022)}" y2="${P.Y(d)}" class="fig-grid"/>` + T(P.X(1996) - 6, P.Y(d) + 4, String(d), { anchor: "end", cls: "fig-sub" });
+    for (const y of [2000, 2005, 2010, 2015, 2020]) s += T(P.X(y), 230, String(y), { anchor: "middle", cls: "fig-sub" });
+    A.forEach(([n, y, d, p], i) => {
+      const r = 4 + Math.sqrt(p) * 2.1;
+      s += `<circle cx="${P.X(y)}" cy="${P.Y(d)}" r="${r}" class="kc${i % 4}" opacity="0.6"/>` + T(P.X(y) + (left.includes(n) ? -r - 4 : r + 4), P.Y(d) + 4, `${n} (${p < 1 ? L("60 bin", "60k") : p + L(" milyon", "M")})`, { cls: "fig-sub", anchor: left.includes(n) ? "end" : null });
+    });
+    s += T(4, 12, L("katman sayısı", "depth (layers)"), { cls: "fig-sub" }) + T(486, 246, L("daire alanı ∝ parametre sayısı", "circle area ∝ parameters"), { anchor: "end", cls: "fig-sub" });
+    return svg(500, 252, s, L("CNN mimarileri: yıl, derinlik, parametre", "CNN architectures: year, depth, parameters"));
+  },
+
+  // where k-means goes wrong: rings and clusters of very different size
+  kmeansfail: () => {
+    const R = ml.rng(11), ring = [];
+    for (let i = 0; i < 26; i++) { const a = (2 * Math.PI * i) / 26; ring.push([0.6 * Math.cos(a) + 0.1 * (R() - 0.5), 0.6 * Math.sin(a) + 0.1 * (R() - 0.5), 0]); }
+    for (let i = 0; i < 34; i++) { const a = (2 * Math.PI * i) / 34; ring.push([2 * Math.cos(a) + 0.15 * (R() - 0.5), 2 * Math.sin(a) + 0.15 * (R() - 0.5), 1]); }
+    const big = [], g = () => R() + R() + R() - 1.5;
+    for (let i = 0; i < 40; i++) big.push([g() * 2.6, g() * 1.4, 0]);
+    for (let i = 0; i < 10; i++) big.push([3.4 + (R() - 0.5) * 0.5, (R() - 0.5) * 0.5, 1]);
+    const lloyd = (P, c) => { for (let it = 0; it < 20; it++) { const a = P.map((p) => (ml.dist.euclid(p.slice(0, 2), c[0]) <= ml.dist.euclid(p.slice(0, 2), c[1]) ? 0 : 1)); c = [0, 1].map((k) => { const m = P.filter((_, i) => a[i] === k); return m.length ? [ml.sum(m.map((p) => p[0])) / m.length, ml.sum(m.map((p) => p[1])) / m.length] : c[k]; }); } return { c, a: P.map((p) => (ml.dist.euclid(p.slice(0, 2), c[0]) <= ml.dist.euclid(p.slice(0, 2), c[1]) ? 0 : 1)) }; };
+    const draw = (P, ox, rng, init, title) => {
+      const Q = panel(ox, 26, 240, 200, rng[0], rng[1]), r = lloyd(P, init);
+      let s = Q.s + P.map((p, i) => Q.dot(p[0], p[1], `kc${r.a[i]}`, 3.6)).join("") + r.c.map((c, k) => Q.dot(c[0], c[1], `kring kc${k}`, 9)).join("");
+      return s + T(ox + 120, 16, title, { anchor: "middle", cls: "fig-sub" });
+    };
+    return svg(510, 258, draw(ring, 6, [[-2.6, 2.6], [-2.4, 2.4]], [[-1, 0], [1, 0]], L("iç içe halkalar: düz bir sınırla ikiye böler", "nested rings: split by a straight boundary"))
+      + draw(big, 264, [[-3.2, 4.2], [-2.6, 2.6]], [[-1, 0], [3, 0]], L("geniş küme ile küçük küme: geniş kümeyi böler", "a wide and a small cluster: the wide one is cut"))
+      + T(6, 246, L("renkler k-ortalamaların bulduğu kümeler, halkalar merkezler; gerçek gruplar başka", "colours: clusters found by k-means, rings: centres; the true groups differ"), { cls: "fig-sub" }), L("k-ortalamaların zayıflıkları", "Where k-means fails"));
+  },
+
+  // silhouette of one point: a = mean distance to its own cluster, b = to the nearest other one
+  silhouette: () => {
+    const C1 = [[1, 1], [1.6, 1.4], [1.2, 2], [2, 1.8]], C2 = [[4.2, 1.2], [4.8, 1.8], [4.4, 2.4]], p = C1[3];
+    const a = ml.sum(C1.slice(0, 3).map((q) => ml.dist.euclid(p, q))) / 3, b = ml.sum(C2.map((q) => ml.dist.euclid(p, q))) / 3, sv = (b - a) / Math.max(a, b);
+    const P = panel(10, 10, 360, 170, [0.4, 5.4], [0.5, 2.9]);
+    let s = P.s;
+    C1.slice(0, 3).forEach((q) => { s += P.line(p[0], p[1], q[0], q[1], "line accent"); });
+    C2.forEach((q) => { s += P.line(p[0], p[1], q[0], q[1]); });
+    s += C1.map((q) => P.dot(q[0], q[1], "kc0", 6)).join("") + C2.map((q) => P.dot(q[0], q[1], "kc1", 6)).join("") + P.dot(p[0], p[1], "pt-q", 7) + T(P.X(p[0]) - 2, P.Y(p[1]) - 12, "i", { anchor: "middle" });
+    s += T(384, 50, `a(i) = ${f2(a)}`, {}) + T(384, 68, L("kendi kümesine ortalama", "mean to own cluster"), { cls: "fig-sub" });
+    s += T(384, 98, `b(i) = ${f2(b)}`, {}) + T(384, 116, L("en yakın öteki kümeye", "mean to nearest other"), { cls: "fig-sub" });
+    s += T(384, 146, `s(i) = (b − a)/max = ${f2(sv)}`, {}) + T(384, 164, L("1'e yakın: doğru kümede", "near 1: in the right cluster"), { cls: "fig-sub" });
+    return svg(560, 190, s, L("Siluet katsayısı", "Silhouette coefficient"));
+  },
+
+  // two classes with Gaussian likelihoods: Bayes picks the larger p(x|C)·P(C)
+  bayescurves: () => {
+    const N = (x, m, sd) => Math.exp(-((x - m) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI));
+    const a = (x) => 0.6 * N(x, 2, 1), b = (x) => 0.4 * N(x, 5, 1.2), X = range(-1, 9, 200);
+    const cut = X.find((x) => x > 2 && b(x) > a(x));
+    return lines({ series: [
+      { pts: X.map((x) => [x, a(x)]), cls: "curve1", name: "p(x | C₁)·P(C₁), P(C₁) = 0.6", color: "pos" },
+      { pts: X.map((x) => [x, b(x)]), cls: "curve2", name: "p(x | C₂)·P(C₂), P(C₂) = 0.4", color: "neg" },
+      { pts: [[cut, 0], [cut, 0.26]], cls: "curve3", name: L(`karar sınırı x ≈ ${f2(cut)}: solunda C₁, sağında C₂`, `decision boundary x ≈ ${f2(cut)}: C₁ to the left, C₂ to the right`), color: "s3" },
+    ], xlim: [-1, 9], ylim: [0, 0.26], xstep: 1, ystep: 0.05, xlabel: "x", ylabel: L("p(x | C)·P(C)", "p(x | C)·P(C)"), aria: L("Bayes karar sınırı", "Bayes decision boundary") });
+  },
+
+  // −log₂ p: the surprise of an outcome, used by entropy
+  surprise: () => lines({ series: [
+    { pts: range(0.02, 1, 98).map((p) => [p, -Math.log2(p)]), cls: "curve1", name: "−log₂ p", color: "pos" },
+    { pts: range(0.001, 0.999, 120).map((p) => [p, ml.entropy([p, 1 - p])]), cls: "curve2", name: L("H(p) iki sınıf", "H(p), two classes"), color: "neg" },
+    { pts: [0.5, 0.25, 0.125].map((p) => [p, -Math.log2(p)]), cls: "curve3", dots: true, noLine: true, name: L("½ → 1, ¼ → 2, ⅛ → 3 bit", "½ → 1, ¼ → 2, ⅛ → 3 bits"), color: "s3" },
+  ], xlim: [0, 1], ylim: [0, 4], xstep: 0.25, ystep: 1, xlabel: "p", ylabel: L("bit", "bits"), aria: "−log₂ p" }),
+});
+const f2 = (v) => String(+v.toFixed(2));
 
 export function figure(ds) {
   const make = FIG[ds.fig];
