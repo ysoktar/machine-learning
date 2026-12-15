@@ -459,4 +459,5 @@ async function init() {
   if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
 }
 
-init();
+// A page may load this module a second time under another URL (an inline <script> importing NAV); build the page only once.
+if (!window.__layoutDone) { window.__layoutDone = true; init(); }
