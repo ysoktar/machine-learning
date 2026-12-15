@@ -6,6 +6,7 @@ import { scatter, lines } from "./lib/plot.js";
 import { figure } from "./figures.js";
 import * as I from "./interactive.js";
 import { GUIDE } from "./guides.js";
+import { TERMS } from "./glossary-data.js";
 
 const f = ml.fmt;
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉";
@@ -2323,3 +2324,61 @@ W.entplay = I.entplay;
 W.gdplay = I.gdplay;
 W.threshplay = I.threshplay;
 W.adaboost = I.adaboost;
+
+// Section C rehearsal: a definition from the glossary with the term masked, answered by its number in a longer term list.
+W.termquiz = (ds) => {
+  const weeks = (ds.weeks || "1,2,3,4,5,6,7,8,9,11").split(",").map(Number);
+  const pool = TERMS.filter((t) => weeks.includes(t.week) && t.def.length > 50);
+  const { el, body } = frame("C bölümü provası: tarifinden terimi bul", "Alıştırma");
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const mask = (t) => {
+    let d = t.def;
+    const pats = [t.term, t.en, ...t.term.split(/\s*[,(]\s*|\)/)].filter((x) => x && x.trim().length > 2).map((x) => esc(x.trim())).sort((a, b) => b.length - a.length);
+    try { d = d.replace(new RegExp(t.match, "giu"), "___"); } catch { /* the match is not a valid regex here */ }
+    for (const p of pats) d = d.replace(new RegExp(p, "giu"), "___");
+    return d;
+  };
+  let score = store.get("termquiz-score", { ok: 0, all: 0 });
+  const round = () => {
+    const list = shuffle(pool.slice()).slice(0, 12).sort((a, b) => a.term.localeCompare(b.term, "tr"));
+    const asked = shuffle(list.slice()).slice(0, 3);
+    const inputs = asked.map(() => h("input", { type: "text", inputmode: "numeric", size: 3, "aria-label": "terimin numarası" }));
+    const marks = asked.map(() => h("span", { class: "small" }));
+    const check = () => {
+      asked.forEach((t, i) => {
+        const v = inputs[i].value.trim().toLocaleLowerCase("tr");
+        const n = list.indexOf(t) + 1;
+        const ok = v === String(n) || v === t.term.toLocaleLowerCase("tr") || v === (t.en || "").toLocaleLowerCase("tr");
+        marks[i].replaceChildren(ok ? h("span", { class: "good" }, " Doğru") : h("span", {}, h("span", { class: "bad" }, " Yanlış: "), `${n} ${t.term}`));
+        if (!inputs[i].disabled) { score.all++; if (ok) score.ok++; }
+        inputs[i].disabled = true;
+      });
+      store.set("termquiz-score", score); tally.textContent = `Bu tarayıcıda ${score.all} sorudan ${score.ok} doğru.`;
+    };
+    const tally = h("p", { class: "small muted" }, score.all ? `Bu tarayıcıda ${score.all} sorudan ${score.ok} doğru.` : "Her turda üç tarif ve on iki terim gelir; cevabı numarayla ya da terimin adıyla yazabilirsiniz.");
+    body.replaceChildren(
+      h("ol", { class: "term-list" }, list.map((t) => h("li", {}, t.term))),
+      h("ol", { class: "walk" }, asked.map((t, i) => h("li", {}, h("span", {}, mask(t)), h("div", { class: "controls", style: { margin: "0.35rem 0 0.2rem" } }, h("label", {}, "Numara ", inputs[i]), marks[i])))),
+      h("div", { class: "btn-row" }, button("Denetle", check, "primary"), button("Yeni tur", round)), tally);
+  };
+  round();
+  return el;
+};
+
+// A checklist whose ticks are remembered in this browser; the items are the <li> written inside the placeholder.
+W.checklist = (ds, src) => {
+  const key = "check-" + (ds.key || "x");
+  const items = [...src.querySelectorAll("li")].map((li) => li.innerHTML);
+  let done = store.get(key, []);
+  const prog = h("span", { class: "small muted" });
+  const paint = () => { prog.textContent = `${done.length} / ${items.length} tamam`; };
+  const list = h("ul", { class: "checklist" }, items.map((html, i) => {
+    const box = h("input", { type: "checkbox" }); box.checked = done.includes(i);
+    box.addEventListener("change", () => { done = box.checked ? [...new Set([...done, i])] : done.filter((x) => x !== i); store.set(key, done); paint(); });
+    const span = h("span", {}); span.innerHTML = html;
+    return h("li", {}, h("label", {}, box, span));
+  }));
+  paint();
+  return h("div", { class: "checklist-box" }, h("div", { class: "checklist-head" }, h("b", {}, ds.title || "Kontrol listesi"), prog), list);
+};

@@ -28,7 +28,9 @@ export const NAV = [
     { id: "w12-rl", week: 12, title: "Pekiştirmeli öğrenme", desc: "MDP, değer yinelemesi, Q-öğrenme, ε-greedy, TD ve Monte Carlo, DQN; adillik ve MLOps." },
   ] },
   { part: "Sınavlar ve alıştırma", items: [
-    { id: "exam-final", title: "Final rehberi", desc: "17 Aralık: kapsam 1–9 ve 11. haftalar, beş bölümlük biçim, dokuz elle çözülecek kalıp ve final biçiminde deneme." },
+    { id: "final-hazirlik", title: "Finale hazırlık", desc: "Hafta hafta kontrol listesi, C bölümü terim provası, son iki günün sırası ve sınav günü." },
+    { id: "vize-sonrasi", title: "Vize sonrası konular", desc: "8, 9 ve 11. haftalar tek sayfada: sinir ağları, evrişimli ağlar, kümeleme, PCA, Naive Bayes." },
+    { id: "exam-final", title: "Final rehberi", desc: "17 Aralık: kapsam, beş bölümlük biçim, kutuya cevap yazma kuralları, hocanın örnek finalinin çözümü ve ikinci deneme." },
     { id: "exam-midterm", title: "Ara sınav rehberi", desc: "1–7. haftaların soru kalıpları, sık hatalar, kısa sorular." },
     { id: "sample-midterm", title: "Örnek ara sınav: çözüm", desc: "Örnek sınavın bütün soruları adım adım, hesaplar sitede doğrulandı." },
     { id: "drill", title: "Alıştırma üreteci", desc: "Bütün haftaların hesap kalıplarından sınırsız rastgele soru, cevap denetimi ve adım adım çözüm." },
