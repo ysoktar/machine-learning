@@ -253,8 +253,8 @@ print(net(x).shape)</pre></div>
 <div class="problem"><div class="ptitle">B4 · Kod okuma: veri sızıntısı</div><pre class="code">X_s = StandardScaler().fit_transform(X)
 scores = cross_val_score(SVC(), X_s, y, cv=5)</pre><p>Bu kodda yanlış olan nedir, nasıl düzeltilir?</p></div>
 <details class="solution"><summary>Çözümü aç</summary><div class="body"><p>Ölçekleyici bütün veriye uydurulduğu için her katın doğrulama kısmının ortalaması ve standart sapması eğitime sızdı; skorlar iyimser çıkar. Düzeltme: ölçekleyiciyi modelle bir <code>Pipeline</code>'a koymak (<code>make_pipeline(StandardScaler(), SVC())</code>) ve çapraz doğrulamayı bu boru hattıyla yapmak; böylece ölçekleyici her katta yalnız eğitim kısmına uydurulur.</p></div></details>
-<div class="problem"><div class="ptitle">B5 · Tablo okuma: CNN katmanları</div><p>Girdi 1×28×28. Conv 6 filtre 5×5 (p = 0), MaxPool 2, Conv 16 filtre 5×5 (p = 0), MaxPool 2, Flatten, Linear 10. Her katmanın çıktı boyutu ve toplam parametre sayısı?</p></div>
-<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>Conv 1: 6×24×24, parametre (5·5·1 + 1)·6 = 156. Pool: 6×12×12. Conv 2: 16×8×8, parametre (5·5·6 + 1)·16 = 2,416. Pool: 16×4×4 = 256. Linear: 256·10 + 10 = 2,570. Toplam <strong>5,142</strong>.</p></div></details>
+<div class="problem"><div class="ptitle">B5 · Tablo okuma: CNN katmanları</div><p>Girdi 28×28×1 (yükseklik × genişlik × kanal). Conv 6 filtre 5×5 (p = 0), MaxPool 2, Conv 16 filtre 5×5 (p = 0), MaxPool 2, Flatten, Linear 10. Her katmanın çıktı boyutu ve toplam parametre sayısı?</p></div>
+<details class="solution"><summary>Çözümü aç</summary><div class="body"><p>Boyutlar yükseklik × genişlik × kanal sırasıyla. Conv 1: 24×24×6, parametre (5·5·1 + 1)·6 = 156. Pool: 12×12×6. Conv 2: 8×8×16, parametre (5·5·6 + 1)·16 = 2,416. Pool: 4×4×16 = 256. Linear: 256·10 + 10 = 2,570. Toplam <strong>5,142</strong>.</p></div></details>
 
 <h3>C bölümü: terim listesi</h3>
 <p>Her terimi bir cümleyle tanımlayın, sonra karşılaştırın.</p>

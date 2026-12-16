@@ -857,11 +857,11 @@ W.convlayer = () => {
   const inp = h("input", { type: "text", value: "128 128 16", style: { width: "8rem" } }), k = h("input", { type: "text", value: "3 7", style: { width: "5rem" } });
   const F = num(L("filtre sayısı ", "number of filters "), 64, { step: 1, width: "5rem" }), s = h("input", { type: "text", value: "2 3", style: { width: "5rem" } }), p = h("input", { type: "text", value: "1 2", style: { width: "5rem" } });
   const out = outBox();
-  body.append(h("div", { class: "controls" }, h("label", {}, L("girdi H W C ", "input H W C "), inp), h("label", {}, L("filtre kh kw ", "filter kh kw "), k), F.label, h("label", {}, L("adım ", "stride "), s), h("label", {}, L("dolgu ", "padding "), p)), out);
+  body.append(h("div", { class: "controls" }, h("label", {}, L("girdi: yükseklik genişlik kanal ", "input: height width channels "), inp), h("label", {}, L("filtre kh kw ", "filter kh kw "), k), F.label, h("label", {}, L("adım ", "stride "), s), h("label", {}, L("dolgu ", "padding "), p)), out);
   live(body, () => {
     const [H, Wd, C] = parseNums(inp.value), [kh, kw] = parseNums(k.value), S = parseNums(s.value), P = parseNums(p.value);
     const r = ml.convLayer({ inH: H, inW: Wd, inC: C, filters: F.get(), kh, kw, stride: [S[0], S[1] ?? S[0]], pad: [P[0], P[1] ?? P[0]] });
-    put(out, h("p", {}, L(`Yükseklik ⌊(${H} + 2·${P[0]} − ${kh})/${S[0]}⌋ + 1 = ${r.oh}; genişlik ⌊(${Wd} + 2·${P[1] ?? P[0]} − ${kw})/${S[1] ?? S[0]}⌋ + 1 = ${r.ow}; çıktı `, `Height ⌊(${H} + 2·${P[0]} − ${kh})/${S[0]}⌋ + 1 = ${r.oh}; width ⌊(${Wd} + 2·${P[1] ?? P[0]} − ${kw})/${S[1] ?? S[0]}⌋ + 1 = ${r.ow}; output `), h("b", {}, `${r.oh}×${r.ow}×${r.oc}`)),
+    put(out, h("p", {}, L(`Yükseklik ⌊(${H} + 2·${P[0]} − ${kh})/${S[0]}⌋ + 1 = ${r.oh}; genişlik ⌊(${Wd} + 2·${P[1] ?? P[0]} − ${kw})/${S[1] ?? S[0]}⌋ + 1 = ${r.ow}; çıktı `, `Height ⌊(${H} + 2·${P[0]} − ${kh})/${S[0]}⌋ + 1 = ${r.oh}; width ⌊(${Wd} + 2·${P[1] ?? P[0]} − ${kw})/${S[1] ?? S[0]}⌋ + 1 = ${r.ow}; output `), h("b", {}, `${r.oh}×${r.ow}×${r.oc}`), L(" (yükseklik × genişlik × kanal)", " (height × width × channels)")),
       h("p", {}, L(`Ağırlık: ${F.get()} filtre × ${kh}×${kw}×${C} = `, `Weights: ${F.get()} filters × ${kh}×${kw}×${C} = `), h("b", {}, r.weights.toLocaleString("en-US")), " · bias: ", h("b", {}, r.biases), L(` · toplam ${(r.weights + r.biases).toLocaleString("en-US")}`, ` · total ${(r.weights + r.biases).toLocaleString("en-US")}`)),
       h("p", { class: "small muted" }, L("Her filtre girdinin bütün kanallarını kapsar (derinliği C); filtre sayısı çıktı kanal sayısıdır. Parametre sayısı girdinin yüksekliğine/genişliğine bağlı değildir: ağırlık paylaşımı.", "Each filter covers all the input's channels (its depth is C); the number of filters is the number of output channels. The parameter count does not depend on the input's height/width: weight sharing.")));
   });
@@ -1119,11 +1119,11 @@ const GEN = {
     const n = R.pick([28, 32, 64, 100, 128]), k = R.pick([3, 5, 7]), p = R.pick([0, 1, 2]), s = R.pick([1, 2, 3]), C = R.pick([1, 3, 16, 32]), F = R.pick([8, 16, 32, 64]);
     const o = Math.floor((n + 2 * p - k) / s) + 1, par = (k * k * C + 1) * F;
     return {
-      prompt: [h("p", {}, L(`Girdi ${n}×${n}×${C}; ${F} tane ${k}×${k} filtre, dolgu p = ${p}, adım s = ${s}. Çıktının yüksekliği (= genişliği) ve katmanın toplam parametre sayısı?`, `Input ${n}×${n}×${C}; ${F} filters of ${k}×${k}, padding p = ${p}, stride s = ${s}. The output's height (= width) and the layer's total parameter count?`))],
+      prompt: [h("p", {}, L(`Girdi ${n}×${n}×${C} (yükseklik ${n}, genişlik ${n}, kanal ${C}); ${F} tane ${k}×${k} filtre, dolgu p = ${p}, adım s = ${s}. Çıktının yüksekliği (= genişliği) ve katmanın toplam parametre sayısı?`, `Input ${n}×${n}×${C} (height ${n}, width ${n}, ${C} channels); ${F} filters of ${k}×${k}, padding p = ${p}, stride s = ${s}. The output's height (= width) and the layer's total parameter count?`))],
       fields: [{ label: L("çıktı boyu", "output size"), v: o, tol: 0 }, { label: L("parametre", "parameters"), v: par, tol: 0 }],
       solution: () => [steps([
         { what: L("Çıktı boyu formülü (aşağı yuvarla, sonra 1 ekle).", "The output size formula (round down, then add 1)."), formula: "⌊(n + 2p − k)/s⌋ + 1", calc: `⌊(${n} + ${2 * p} − ${k})/${s}⌋ + 1 = ⌊${f((n + 2 * p - k) / s)}⌋ + 1`, result: String(o) },
-        { what: L("Her filtre bütün girdi kanallarına bakar ve bir bias taşır.", "Each filter looks at all input channels and carries one bias."), formula: "(k·k·C_in + 1)·F", calc: `(${k}·${k}·${C} + 1)·${F} = ${k * k * C + 1}·${F}`, result: par.toLocaleString("en-US"), note: L(`Çıktı ${o}×${o}×${F}; parametre sayısı girdinin ${n}×${n} boyutuna bağlı değildir.`, `The output is ${o}×${o}×${F}; the parameter count does not depend on the input's ${n}×${n} size.`) },
+        { what: L("Her filtre bütün girdi kanallarına bakar ve bir bias taşır.", "Each filter looks at all input channels and carries one bias."), formula: "(k·k·C_in + 1)·F", calc: `(${k}·${k}·${C} + 1)·${F} = ${k * k * C + 1}·${F}`, result: par.toLocaleString("en-US"), note: L(`Çıktı ${o}×${o}×${F} (yükseklik × genişlik × kanal); parametre sayısı girdinin ${n}×${n} boyutuna bağlı değildir.`, `The output is ${o}×${o}×${F}; the parameter count does not depend on the input's ${n}×${n} size.`) },
       ])],
     };
   } },
@@ -1973,7 +1973,7 @@ function cnnDiagram(shapes) {
       sv += `<polygon points="${x},${y} ${x + d},${y - d * 0.5} ${x + d + w},${y - d * 0.5} ${x + w},${y}" class="fig-box"/>`;
       sv += `<polygon points="${x + w},${y} ${x + w + d},${y - d * 0.5} ${x + w + d},${base - d * 0.5} ${x + w},${base}" class="fig-box2"/>`;
       sv += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" class="${i === 0 ? "fig-box3" : "fig-box2"}"/>`;
-      sv += `<text x="${x + (w + d) / 2}" y="${base + 16}" text-anchor="middle" class="fig-sub">${s.C}×${s.H}×${s.W}</text>`;
+      sv += `<text x="${x + (w + d) / 2}" y="${base + 16}" text-anchor="middle" class="fig-sub">${s.H}×${s.W}×${s.C}</text>`;
       s.cx = x + (w + d) / 2; x += w + d;
     }
     if (i < shapes.length - 1) {
@@ -1993,33 +1993,33 @@ function cnnDiagram(shapes) {
 
 W.cnnstack = () => {
   const { el, body } = frame(L("Katman katman: boyutlar ve parametreler, çizimiyle", "Layer by layer: shapes and parameters, with a drawing"));
-  const inp = h("input", { type: "text", value: "3 32 32", style: { width: "7rem" } });
+  const inp = h("input", { type: "text", value: "32 32 3", style: { width: "7rem" } });
   const src = area("conv 16 3 1 1\npool 2\nconv 32 3 1 1\npool 2\nflatten\nfc 10", 6);
   const set = (i, s) => { inp.value = i; src.value = s; run(); };
   const add = (line) => { src.value = src.value.replace(/\s*$/, "") + "\n" + line; run(); };
   const presets = h("span", { class: "btn-group" },
-    button(L("SmallCNN (derste)", "SmallCNN (from the lecture)"), () => set("3 32 32", "conv 16 3 1 1\npool 2\nconv 32 3 1 1\npool 2\nflatten\nfc 10")),
-    button(L("LeNet benzeri (Problem 6)", "LeNet-like (Problem 6)"), () => set("1 28 28", "conv 8 5 0 1\npool 2\nconv 16 5 0 1\npool 2\nflatten\nfc 10")),
-    button(L("VGG tarzı blok", "VGG-style block"), () => set("3 64 64", "conv 32 3 1 1\nconv 32 3 1 1\npool 2\nconv 64 3 1 1\nconv 64 3 1 1\npool 2\nflatten\nfc 100\nfc 10")),
-    button(L("havuzlamasız (MLP gibi)", "no pooling (like an MLP)"), () => set("3 32 32", "flatten\nfc 256\nfc 10")));
+    button(L("SmallCNN (derste)", "SmallCNN (from the lecture)"), () => set("32 32 3", "conv 16 3 1 1\npool 2\nconv 32 3 1 1\npool 2\nflatten\nfc 10")),
+    button(L("LeNet benzeri (Problem 6)", "LeNet-like (Problem 6)"), () => set("28 28 1", "conv 8 5 0 1\npool 2\nconv 16 5 0 1\npool 2\nflatten\nfc 10")),
+    button(L("VGG tarzı blok", "VGG-style block"), () => set("64 64 3", "conv 32 3 1 1\nconv 32 3 1 1\npool 2\nconv 64 3 1 1\nconv 64 3 1 1\npool 2\nflatten\nfc 100\nfc 10")),
+    button(L("havuzlamasız (MLP gibi)", "no pooling (like an MLP)"), () => set("32 32 3", "flatten\nfc 256\nfc 10")));
   const adders = h("span", { class: "btn-group" }, button("+ conv 3×3", () => add("conv 32 3 1 1")), button(L("+ adım 2 conv", "+ stride-2 conv"), () => add("conv 64 3 1 2")), button("+ pool 2", () => add("pool 2")), button("+ flatten", () => add("flatten")), button("+ fc 10", () => add("fc 10")), button(L("son satırı sil", "delete last line"), () => { src.value = src.value.trim().split("\n").slice(0, -1).join("\n"); run(); }));
   const out = outBox();
-  body.append(h("div", { class: "controls" }, h("label", {}, L("girdi C H W ", "input C H W "), inp)), h("div", { class: "controls" }, presets), h("div", { class: "controls" }, adders),
+  body.append(h("div", { class: "controls" }, h("label", {}, L("girdi: yükseklik genişlik kanal ", "input: height width channels "), inp)), h("div", { class: "controls" }, presets), h("div", { class: "controls" }, adders),
     h("p", { class: "field-hint" }, L("Her satır bir katman: conv F k p s (filtre sayısı, filtre boyu, dolgu, adım) · pool k · flatten · fc çıktı. Satırları istediğiniz gibi yazın, silin, sıralayın.", "Each line is a layer: conv F k p s (number of filters, filter size, padding, stride) · pool k · flatten · fc outputs. Write, delete and reorder lines as you like.")), src, out);
   const run = live(body, () => {
-    let [C, H, Wd] = parseNums(inp.value);
-    if (!(C > 0 && H > 0 && Wd > 0)) return put(out, errorBox(L("Girdiyi C H W olarak yazın.", "Write the input as C H W.")));
+    let [H, Wd, C] = parseNums(inp.value);
+    if (!(C > 0 && H > 0 && Wd > 0)) return put(out, errorBox(L("Girdiyi yükseklik genişlik kanal sırasıyla yazın (ör. 32 32 3).", "Write the input as height width channels (e.g. 32 32 3).")));
     let flat = null; const rows = [], shapes = [{ kind: L("girdi", "input"), C, H, W: Wd }]; let total = 0, err = null;
     for (const line of src.value.split("\n").map((l) => l.trim()).filter(Boolean)) {
-      const [t, ...a] = line.toLowerCase().split(/\s+/); const n = a.map(Number); const inS = flat ? String(flat) : `${C}×${H}×${Wd}`;
+      const [t, ...a] = line.toLowerCase().split(/\s+/); const n = a.map(Number); const inS = flat ? String(flat) : `${H}×${Wd}×${C}`;
       if (t === "conv") {
         if (flat) { err = L(`“${line}”: düzleştirmeden sonra evrişim yapılamaz.`, `“${line}”: no convolution after flattening.`); break; }
         const [F, k, p = 0, s = 1] = n; const oh = Math.floor((H + 2 * p - k) / s) + 1, ow = Math.floor((Wd + 2 * p - k) / s) + 1, pr = (k * k * C + 1) * F;
         if (!(F > 0 && k > 0) || oh < 1 || ow < 1) { err = L(`“${line}”: filtre girdiden büyük ya da sayılar eksik.`, `“${line}”: the filter is larger than the input, or numbers are missing.`); break; }
-        rows.push([line, inS, `${F}×${oh}×${ow}`, `(${k}·${k}·${C} + 1)·${F}`, pr]); C = F; H = oh; Wd = ow; total += pr; shapes.push({ kind: `conv ${k}×${k}${s > 1 ? ", s=" + s : ""}`, C, H, W: Wd, params: pr });
+        rows.push([line, inS, `${oh}×${ow}×${F}`, `(${k}·${k}·${C} + 1)·${F}`, pr]); C = F; H = oh; Wd = ow; total += pr; shapes.push({ kind: `conv ${k}×${k}${s > 1 ? ", s=" + s : ""}`, C, H, W: Wd, params: pr });
       } else if (t === "pool") {
         const [k = 2] = n; if (flat || H < k) { err = L(`“${line}”: havuzlanacak görüntü kalmadı.`, `“${line}”: there is no image left to pool.`); break; }
-        H = Math.floor(H / k); Wd = Math.floor(Wd / k); rows.push([line, inS, `${C}×${H}×${Wd}`, L("yok", "none"), 0]); shapes.push({ kind: `pool ${k}`, C, H, W: Wd, params: 0 });
+        H = Math.floor(H / k); Wd = Math.floor(Wd / k); rows.push([line, inS, `${H}×${Wd}×${C}`, L("yok", "none"), 0]); shapes.push({ kind: `pool ${k}`, C, H, W: Wd, params: 0 });
       } else if (t === "flatten") {
         flat = C * H * Wd; rows.push([line, inS, String(flat), L("yok", "none"), 0]); shapes.push({ kind: "flatten", flat, params: 0 });
       } else if (t === "fc") {
@@ -2031,7 +2031,7 @@ W.cnnstack = () => {
     if (!rows.length) return put(out, h("p", { class: "small muted" }, L("Bir katman ekleyin.", "Add a layer.")));
     const big = rows.reduce((a, r) => (r[4] > a[4] ? r : a), rows[0]);
     put(out, cnnDiagram(shapes),
-      table([L("Katman", "Layer"), L("Girdi", "Input"), L("Çıktı", "Output"), L("Parametre formülü", "Parameter formula"), L("Parametre", "Parameters"), L("Pay", "Share")], rows.map((r) => ({ cls: r === big && total ? "hl" : "", row: [r[0], r[1], r[2], r[3], { v: r[4].toLocaleString("en-US"), cls: "num" }, { html: `<span class="bar" style="width:${total ? Math.round((80 * r[4]) / total) : 0}px"></span> ${total ? Math.round((100 * r[4]) / total) : 0}%` }] })),
+      table([L("Katman", "Layer"), L("Girdi (Y×G×K)", "Input (H×W×C)"), L("Çıktı (Y×G×K)", "Output (H×W×C)"), L("Parametre formülü", "Parameter formula"), L("Parametre", "Parameters"), L("Pay", "Share")], rows.map((r) => ({ cls: r === big && total ? "hl" : "", row: [r[0], r[1], r[2], r[3], { v: r[4].toLocaleString("en-US"), cls: "num" }, { html: `<span class="bar" style="width:${total ? Math.round((80 * r[4]) / total) : 0}px"></span> ${total ? Math.round((100 * r[4]) / total) : 0}%` }] })),
         { cls: "compact", foot: [L("Toplam", "Total"), "", "", "", { v: total.toLocaleString("en-US"), cls: "num" }, ""] }),
       h("p", { class: "small" }, L(`En çok parametre “${big[0]}” katmanında. Çizimde bloklar derinleştikçe (kanal arttıkça) kısalıyor (uzamsal boyut küçülüyor): CNN'lerin ortak kalıbı. Evrişimin parametresi yalnız filtreye bağlıdır; tam bağlı katmanınki girdisinin tamamına bağlı olduğu için genellikle en büyüğüdür. “havuzlamasız” ön ayarını deneyip farkı görün.`, `Most parameters are in the “${big[0]}” layer. In the drawing the blocks get shorter (smaller spatial size) as they get deeper (more channels): the usual CNN pattern. A convolution's parameters depend only on the filter; a fully connected layer's depend on its whole input, so it is usually the largest. Try the “no pooling” preset to see the difference.`)));
   });
