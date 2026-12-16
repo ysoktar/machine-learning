@@ -2193,7 +2193,8 @@ W.adaboost = I.adaboost;
 // Section C rehearsal: a definition from the glossary with the term masked, answered by its number in a longer term list.
 W.termquiz = (ds) => {
   const weeks = (ds.weeks || "1,2,3,4,5,6,7,8,9,11").split(",").map(Number);
-  const pool = TERMS.filter((t) => weeks.includes(t.week) && t.def.length > 50);
+  // on English pages the English name and definition are used; the Turkish matcher is turned off
+  const pool = TERMS.map((t) => (LANG === "en" ? { ...t, term: t.termEn || t.term, def: t.defEn || t.def, match: "(?!)" } : t)).filter((t) => weeks.includes(t.week) && t.def.length > 50);
   const { el, body } = frame(L("C bölümü provası: tarifinden terimi bul", "Section C rehearsal: find the term from its description"), L("Alıştırma", "Practice"));
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2211,7 +2212,7 @@ W.termquiz = (ds) => {
   };
   let score = store.get("termquiz-score", { ok: 0, all: 0 });
   const round = () => {
-    const list = shuffle(pool.slice()).slice(0, 12).sort((a, b) => a.term.localeCompare(b.term, "tr"));
+    const list = shuffle(pool.slice()).slice(0, 12).sort((a, b) => a.term.localeCompare(b.term, LANG === "en" ? "en" : "tr"));
     const asked = shuffle(list.slice()).slice(0, 3);
     const inputs = asked.map(() => h("input", { type: "text", size: 12, autocomplete: "off", "aria-label": L("terimin numarası ya da adı", "the term's number or name") }));
     const marks = asked.map(() => h("span", { class: "small" }));

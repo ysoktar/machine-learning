@@ -1,7 +1,15 @@
 // Hover definitions. The first use of each glossary term on a page gets a dotted underline; hovering, focusing or
 // tapping it shows a one-paragraph definition with a link to the glossary page. Data: glossary-data.js (generated from
 // the same list as sozluk.html).
-import { TERMS } from "./glossary-data.js";
+import { TERMS as TERMS_TR } from "./glossary-data.js";
+
+// English pages match the English names and show the English definitions
+const EN = document.documentElement.lang === "en";
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const TERMS = EN
+  ? TERMS_TR.filter((t) => t.termEn).map((t) => ({ ...t, term: t.termEn, def: t.defEn, en: "", lower: false, auto: t.auto,
+      match: [...new Set([t.termEn.replace(/\s*\(.*\)$/, ""), t.en].filter((x) => x && !x.includes("/") && x.length > 2))].map(esc).join("|") || "(?!)" }))
+  : TERMS_TR;
 
 const SKIP = "h1, h2, h3, h4, .h-en, .en-tag, .no-gl, a, code, pre, button, summary, textarea, input, select, svg, .widget, .fig, .formula, .m, .term, .words, .quiz-options, .page-toc, .section-toc, .toc-rail, .toc-bar, .kicker, .studied, .tree, .glossary, .letter-nav, .table-wrap th";
 // a term may take Turkish suffixes (entropisi, marjı, kNN'de…) but must start at a word boundary
@@ -98,10 +106,10 @@ export function installTermPopover() {
     current = el;
     pop.innerHTML = "";
     const b = document.createElement("strong");
-    b.textContent = el.dataset.term + (el.dataset.en && el.dataset.en.toLowerCase() !== el.dataset.term.toLowerCase() ? ` (İng. ${el.dataset.en})` : "") + ": ";
+    b.textContent = el.dataset.term + (el.dataset.en && el.dataset.en.toLowerCase() !== el.dataset.term.toLowerCase() ? (EN ? "" : ` (İng. ${el.dataset.en})`) : "") + ": ";
     const more = document.createElement("a");
-    more.href = "sozluk.html#" + el.dataset.id;
-    more.textContent = "Sözlükte aç →";
+    more.href = (EN ? "sozluk.en.html#" : "sozluk.html#") + el.dataset.id;
+    more.textContent = EN ? "Open in the glossary →" : "Sözlükte aç →";
     pop.append(b, document.createTextNode(el.dataset.def), " ", more);
     pop.hidden = false;
     const r = el.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 24);

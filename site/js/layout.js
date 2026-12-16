@@ -41,7 +41,7 @@ const NAV_SRC = [
 export const NAV = NAV_SRC.map((p) => ({ ...p, part: L(p.part, p.en), short: p.short && L(p.short, "W1–12"),
   items: p.items.map((it) => ({ ...it, title: L(it.title, it.en), desc: L(it.desc, it.enDesc) })) }));
 /** Pages that have an English copy (<id>.en.html). The rest open in Turkish from the English site. */
-export const EN_READY = new Set(["index", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup"]);
+export const EN_READY = new Set(["index", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup", "sozluk"]);
 const ALL = NAV.flatMap((p) => p.items.map((it) => ({ ...it, part: p.part })));
 export const PAGES = ALL;
 export const pageInfo = (id) => ALL.find((p) => p.id === id);
@@ -506,8 +506,8 @@ async function init() {
     mountAll(content);
   }
   if (info?.week) await buildWords(content, info.week);
-  // the English glossary popovers need English definitions; until a term has one, English pages go without
-  if (id !== "sozluk" && LANG === "tr") {
+  // English pages match the English term names and show the English definitions (glossary.js)
+  if (id !== "sozluk") {
     const { annotateTerms, installTermPopover } = await import("./glossary.js");
     annotateTerms(content, info?.week || 0, id);
     installTermPopover();

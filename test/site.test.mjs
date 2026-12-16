@@ -79,11 +79,11 @@ test("English pages are listed, marked as English and mirror the Turkish section
   for (const id of enReady) assert.ok(html[`${id}.en.html`], `EN_READY lists ${id} but ${id}.en.html is missing`);
 });
 
-// Proper names keep their Turkish letters; anything else with ğ, ı, ş or İ is text left untranslated.
+// Proper names keep their Turkish letters, and text marked lang="tr" (the Turkish names in the glossary) is Turkish on purpose; anything else with ğ, ı, ş or İ is text left untranslated.
 const TURKISH_NAMES = /^(BİL|Yumuşak|Türkçe|İngilizce)$/;
 test("English pages contain no untranslated Turkish", () => {
   for (const p of enPages) {
-    const text = html[p].replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/data-[a-z-]+="[^"]*"/g, "");
+    const text = html[p].replace(/<script[\s\S]*?<\/script>/g, "").replace(/<span[^>]*lang="tr"[^>]*>[^<]*<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/data-[a-z-]+="[^"]*"/g, "");
     const left = [...new Set(text.match(/[\p{L}']*[ğışĞİŞ][\p{L}']*/gu) || [])].filter((w) => !TURKISH_NAMES.test(w));
     assert.deepEqual(left, [], `${p}: Turkish words left`);
   }

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary of terms and formulas · Machine Learning</title>
+<meta name="description" content="Every term of the course in plain English, and the formulas symbol by symbol.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="sozluk">
+<main><div class="content">
+
+<h1>Glossary of terms and formulas</h1>
+<p class="lead">Every term of the course in plain English, with the Turkish name and the page where it appears. Come here when you get stuck on a word: each explanation is written as if for someone who has never heard it. Below are the most common formulas, with the meaning of every symbol and a small numeric example.</p>
+
+<h2 id="terimler-ve-anlamlari">Terms and their meanings</h2>
+<p><input type="search" class="glossary-filter" id="gfilter" placeholder="Search: e.g. margin, recall, entropy" aria-label="Search the glossary"></p>
+<nav class="letter-nav" aria-label="Letters"><a href="#t-accuracy-dogruluk">A</a><a href="#t-geri-yayilim">B</a><a href="#t-kategorik-oznitelik">C</a><a href="#t-veri-cogaltma">D</a><a href="#t-erken-durdurma">E</a><a href="#t-f1">F</a><a href="#t-kazanc-orani">G</a><a href="#t-gizli-katman">H</a><a href="#t-i-i-d">I</a><a href="#t-k-ortalamalar-k-means">K</a><a href="#t-etiket">L</a><a href="#t-cogunluk-sinifi-taban-cizgisi">M</a><a href="#t-naive-bayes">N</a><a href="#t-one-hot-kodlama">O</a><a href="#t-dolgu">P</a><a href="#t-q-ogrenme">Q</a><a href="#t-rag">R</a><a href="#t-skor">S</a><a href="#t-t-sne-ve-umap">T</a><a href="#t-yetersiz-uyum">U</a><a href="#t-dogrulama-kumesi">V</a><a href="#t-agirlik">W</a><a href="#t-xor-problemi">X</a><a href="#t-z-score">Z</a></nav>
+<dl class="glossary" id="glossary">
+<dt id="t-accuracy-dogruluk" data-letter="A">Accuracy<span class="en" lang="tr">Accuracy (doğruluk)</span></dt>
+<dd>What share of all predictions is correct? The most intuitive measure, but it misleads when the classes are imbalanced: if 20 of 1000 transactions are fraud, a model that says “all normal” scores 98%. <span class="m">(TP + TN) / n</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-etkinlestirme-islevi">Activation function<span class="en" lang="tr">Etkinleştirme işlevi</span></dt>
+<dd>The non-linear function that turns the sum of a neuron (z) into its output: sigmoid, tanh, ReLU, step, sign. <span class="m">h = g(z)</span> <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-adaboost">AdaBoost</dt>
+<dd>Trains weak models (usually one-question decision stumps) one after another; each round raises the weight of the misclassified examples so that the next model focuses on them. At the end the models vote with weights α. <span class="m">α = ½ ln((1 − ε)/ε)</span> <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-anomali-tespiti">Anomaly detection<span class="en" lang="tr">Anomali tespiti</span></dt>
+<dd>Finding examples that differ clearly from the vast majority of the data (fraud, faults); usually done without supervision. <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-dikkat-mekanizmasi">Attention mechanism<span class="en" lang="tr">Dikkat mekanizması</span></dt>
+<dd>Each word looking at all the words and deciding how important each one is: the similarities of the query with the keys are turned into weights by softmax, and the values are summed with these weights. <span class="m">softmax(Q·Kᵀ/√dₖ)·V</span> <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-auc">AUC</dt>
+<dd>The area under the ROC curve. The probability of giving a randomly chosen positive a higher score than a randomly chosen negative. 0.5 is random, 1 is perfect; it does not depend on choosing a threshold. <span class="m">correctly ordered (positive, negative) pairs / (P·N)</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-otokodlayici">Autoencoder<span class="en" lang="tr">Otokodlayıcı</span></dt>
+<dd>A network that learns to reproduce its input by passing it through a narrow middle layer; the middle layer is a compressed representation. Also used for denoising and anomaly detection. <span class="m">loss = ‖x − x̂‖²</span> <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-geri-yayilim" data-letter="B">Backpropagation<span class="en" lang="tr">Geri yayılım</span></dt>
+<dd>Computing the derivative of the loss with respect to every weight of a neural network efficiently, with the chain rule, from the output back to the input. <span class="m">δ = δ_next·v·g′(z)</span> <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-bagging-torbalama">Bagging<span class="en" lang="tr">Bagging (torbalama)</span></dt>
+<dd>Drawing many samples with replacement (bootstrap) from the data, training a separate model on each and combining their votes. Reduces the variance of individually unstable models (deep trees). <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-toplu-normallestirme-bn">Batch normalisation (BN)<span class="en" lang="tr">Toplu normalleştirme (BN)</span></dt>
+<dd>Scaling the values of a layer within each mini-batch to mean 0 and variance 1, then rescaling them with the learned γ and β. Speeds up and stabilises training. <span class="m">x̂ = (x − μ_B)/√(σ²_B + ε), y = γx̂ + β</span> <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-batch-mini-batch-sgd">Batch, mini-batch, SGD</dt>
+<dd>How many examples the gradient is computed with at each step: all of them (batch), a single example (SGD) or 32–512 examples (mini-batch, the standard in deep learning). <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-bert-ve-gpt">BERT and GPT<span class="en" lang="tr">BERT ve GPT</span></dt>
+<dd>Two families of the Transformer. BERT is encoder-only, looks in both directions and predicts a masked word; GPT is decoder-only, sees only the past and predicts the next word. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-yanlilik-model">Bias (of a model)<span class="en" lang="tr">Yanlılık (model)</span></dt>
+<dd>The systematic error that comes from the simplicity of a model: fitting a line to a sine curve. More data does not fix it. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-bias-yanlilik-terimi-b">Bias term (b)<span class="en" lang="tr">Bias (yanlılık terimi, b)</span></dt>
+<dd>The constant number in a linear model: it shifts the decision boundary away from the origin. The same word as the bias in “bias-variance” but a different concept. <span class="m">ŷ = w·x + <b>b</b></span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-yanlilik-varyans-ayrisimi">Bias-variance decomposition<span class="en" lang="tr">Yanlılık-varyans ayrışımı</span></dt>
+<dd>Expected test error = bias² + variance + noise. As flexibility grows, bias falls and variance rises. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-boosting-artirma">Boosting<span class="en" lang="tr">Boosting (artırma)</span></dt>
+<dd>An ensemble method that trains models one after another and focuses each new one on the errors of the previous ones (AdaBoost, gradient boosting). Reduces bias. <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-bootstrap-orneklemi">Bootstrap sample<span class="en" lang="tr">Bootstrap örneklemi</span></dt>
+<dd>Drawing n examples with replacement from n examples. Some examples are picked several times, and on average 37% are never picked (out of bag). <span class="m">(1 − 1/n)ⁿ → 0.368</span> <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-bptt-zamanda-geri-yayilim">BPTT (backpropagation through time)<span class="en" lang="tr">BPTT (zamanda geri yayılım)</span></dt>
+<dd>Unrolling an RNN in time and backpropagating as in a deep network. All steps share the same weights, so the gradients of the steps are added up. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-dal">Branch<span class="en" lang="tr">Dal</span></dt>
+<dd>The arm of a decision tree that corresponds to one answer of a question (for example the “Wind = Light” branch). <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-kategorik-oznitelik" data-letter="C">Categorical feature<span class="en" lang="tr">Kategorik öznitelik</span></dt>
+<dd>A feature whose values are categories, not numbers (city, colour, size). It is encoded as numbers before use. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-sinif">Class<span class="en" lang="tr">Sınıf</span></dt>
+<dd>One of the categories a label can take in classification: Yes/No, +/−, spam/not spam. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-siniflandirma">Classification<span class="en" lang="tr">Sınıflandırma</span></dt>
+<dd>A supervised task where the predicted thing is a category: spam or not, which digit. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-kumeleme">Clustering<span class="en" lang="tr">Kümeleme</span></dt>
+<dd>Putting similar examples in the same group and different ones in separate groups; no labels are used. <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-kavram">Concept<span class="en" lang="tr">Kavram</span></dt>
+<dd>The labelling that says which of all possible examples are positive; the true rule we are trying to learn. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-karmasiklik-matrisi">Confusion matrix<span class="en" lang="tr">Karmaşıklık matrisi</span></dt>
+<dd>The 2×2 table that counts the examples by their true class (row) and prediction (column): TP, FN, FP, TN. All classification metrics come from it. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-evrisim">Convolution<span class="en" lang="tr">Evrişim</span></dt>
+<dd>Sliding a small filter over an image (or signal) and taking the sum of the products at every position. The same filter is used everywhere, so there are few parameters. <span class="m">output = ⌊(n + 2p − k)/s⌋ + 1</span> <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-kosinus-benzerligi">Cosine similarity<span class="en" lang="tr">Kosinüs benzerliği</span></dt>
+<dd>The cosine of the angle between two vectors: it looks only at the direction and ignores the length. 1 same direction, 0 unrelated, −1 opposite direction. <span class="m">cos(u, v) = u·v / (‖u‖·‖v‖)</span> <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-kovaryans">Covariance<span class="en" lang="tr">Kovaryans</span></dt>
+<dd>How two variables change together: positive if one increases while the other increases too. <span class="m">Σ(x − x̄)(y − ȳ)/(n − 1)</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-capraz-dogrulama">Cross-validation<span class="en" lang="tr">Çapraz doğrulama</span></dt>
+<dd>Splitting the data into k parts and evaluating k times, each time using one part for validation and the rest for training; the result is the mean ± std. More reliable than a single split on small data. <span class="m">k-fold CV</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-boyut-laneti">Curse of dimensionality<span class="en" lang="tr">Boyut laneti</span></dt>
+<dd>As the number of features grows, the space grows so fast that the data becomes sparse and all distances look alike; “nearest neighbour” loses its meaning. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-veri-cogaltma" data-letter="D">Data augmentation<span class="en" lang="tr">Veri çoğaltma</span></dt>
+<dd>Producing new examples from the training examples with transformations that do not change the label (cropping, flipping, rotating). Applied only to the training set. <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-veri-sizintisi">Data leakage<span class="en" lang="tr">Veri sızıntısı</span></dt>
+<dd>Test (or future) information leaking into training: fitting the scaler on all the data, using a feature that gives the label away. The score comes out too good to be true. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-dbscan">DBSCAN</dt>
+<dd>An algorithm that finds clusters as dense regions (radius ε, minPts); it finds clusters of any shape and marks noise separately. <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-karar-siniri">Decision boundary<span class="en" lang="tr">Karar sınırı</span></dt>
+<dd>The line or surface where a model switches from one class to another. In a linear model, the line w·x + b = 0. <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-karar-kutugu">Decision stump<span class="en" lang="tr">Karar kütüğü</span></dt>
+<dd>A decision tree with a single split (depth 1): “Yes if x₂ ≥ 0.5”. The weak model used most often in AdaBoost. <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-dendrogram">Dendrogram</dt>
+<dd>The tree that shows the order and distance of the merges in hierarchical clustering; a horizontal cut sets the number of clusters. <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-i-ndirim-carpani">Discount factor (γ)<span class="en" lang="tr">İndirim çarpanı</span></dt>
+<dd>A number between 0 and 1 that shrinks future rewards; distant rewards are multiplied by powers of γ. <span class="m">G = r₁ + γr₂ + γ²r₃ + …</span> <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-i-c-carpim">Dot product<span class="en" lang="tr">İç çarpım</span></dt>
+<dd>Multiplying the matching elements of two vectors and adding them: w·x = w₁x₁ + w₂x₂ + … This is the score of linear models. <span class="m">w·x</span> <a class="see" href="on-bilgi.html">→ page</a></dd>
+<dt id="t-dqn-derin-q-agi">DQN (deep Q-network)<span class="en" lang="tr">DQN (derin Q ağı)</span></dt>
+<dd>A neural network that predicts the Q values from the state instead of a Q table; trained with experience replay and a target network. <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-dropout-seyreltme">Dropout<span class="en" lang="tr">Dropout (seyreltme)</span></dt>
+<dd>Switching off a random part of the neurons at every training step; the network does not learn to rely on a single neuron. It is a regulariser. <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-erken-durdurma" data-letter="E">Early stopping<span class="en" lang="tr">Erken durdurma</span></dt>
+<dd>Stopping training if the validation error does not improve for a few epochs; staying at the best point before overfitting starts. <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-dirsek-yontemi">Elbow method<span class="en" lang="tr">Dirsek yöntemi</span></dt>
+<dd>In k-means, plotting the within-cluster sum of squares for different values of k and choosing the k where the curve bends (flattens). <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-gomme-vektoru">Embedding<span class="en" lang="tr">Gömme vektörü</span></dt>
+<dd>Representing a word (or an image, a sentence) with a short, dense vector of numbers; things similar in meaning fall close to each other in the space. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-ampirik-risk">Empirical risk<span class="en" lang="tr">Ampirik risk</span></dt>
+<dd>The average loss on the training data, that is the training error. The true risk (the average loss over all possible examples) is unknown, so we minimise this instead. <span class="m">R̂(h) = (1/n)Σ L</span> <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-entropi">Entropy<span class="en" lang="tr">Entropi</span></dt>
+<dd>How “mixed” a set is. 0 if all examples are of the same class, 1 bit if two classes are half and half. “On average, how many yes/no questions are needed to learn the class of this example?” <span class="m">H = −Σ pᵢ log₂ pᵢ</span> <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-epoch">Epoch</dt>
+<dd>One pass over the whole training data. <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-greedy">ε-greedy</dt>
+<dd>Balancing exploration and exploitation by choosing a random action with probability ε and the best known action with probability 1 − ε. <span class="m">P(best) = 1 − ε + ε/|A|</span> <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-kesif-ve-somuru">Exploration vs exploitation<span class="en" lang="tr">Keşif ve sömürü</span></dt>
+<dd>The balance between trying new actions (exploration) and using the best known action (exploitation). <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-f1" data-letter="F">F1 score<span class="en" lang="tr">F1</span></dt>
+<dd>The harmonic mean of precision and recall: high only if both are high. Much more informative than accuracy on imbalanced data. <span class="m">2·Precision·Recall / (Precision + Recall) = 2TP / (2TP + FP + FN)</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-adillik">Fairness<span class="en" lang="tr">Adillik</span></dt>
+<dd>A model not treating different groups systematically differently; measured with criteria such as demographic parity and equal opportunity. <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-oznitelik">Feature<span class="en" lang="tr">Öznitelik</span></dt>
+<dd>A measurable property that describes an example: age, income, a pixel value. A column of the table. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-oznitelik-onemi">Feature importance<span class="en" lang="tr">Öznitelik önemi</span></dt>
+<dd>A measure of how much a feature contributes to the decisions of a model; in trees, the sum of the impurity decreases, or measured by permutation. <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-oznitelik-secimi-cikarimi">Feature selection / extraction<span class="en" lang="tr">Öznitelik seçimi / çıkarımı</span></dt>
+<dd>Selection: keeping a subset of the existing columns (interpretable). Extraction: deriving new columns from the old ones (PCA). <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-find-s">Find-S</dt>
+<dd>A concept learning algorithm that starts from the most specific hypothesis and, at every positive example, generalises the constraints that do not fit (turns them into “?”). <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-i-nce-ayar">Fine-tuning<span class="en" lang="tr">İnce ayar</span></dt>
+<dd>Training a pretrained model a little more on your own small labelled data with a low learning rate. <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-i-leri-yayilim">Forward pass<span class="en" lang="tr">İleri yayılım</span></dt>
+<dd>Computing the output and the loss layer by layer, starting from the input. <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-kazanc-orani" data-letter="G">Gain ratio<span class="en" lang="tr">Kazanç oranı</span></dt>
+<dd>Information gain divided by the split information; it corrects the preference for features with many values (such as a customer number) (C4.5). <span class="m">IG / SplitInfo</span> <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-genelleme">Generalisation<span class="en" lang="tr">Genelleme</span></dt>
+<dd>A model working well on new data it has not seen. The real goal of machine learning. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-gini-safsizligi">Gini impurity<span class="en" lang="tr">Gini safsızlığı</span></dt>
+<dd>A measure of mixedness similar to entropy (used by CART): the probability that two randomly drawn examples are of different classes. <span class="m">1 − Σ pᵢ²</span> <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-gmm-ve-em">GMM and EM<span class="en" lang="tr">GMM ve EM</span></dt>
+<dd>A soft clustering that models the data as a mixture of Gaussian distributions; the parameters are found with the E (responsibilities) and M (update) steps. <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-gradyan">Gradient<span class="en" lang="tr">Gradyan</span></dt>
+<dd>The vector of the derivatives of the loss with respect to each parameter; the direction in which the loss increases fastest. One moves in the opposite direction. <span class="m">∇L</span> <a class="see" href="on-bilgi.html">→ page</a></dd>
+<dt id="t-gradyan-artirma">Gradient boosting<span class="en" lang="tr">Gradyan artırma</span></dt>
+<dd>In every round, fitting a small tree to the residuals (errors) of the model so far and adding it multiplied by η. <span class="m">F ← F + η·f</span> <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-gradyan-kirpma">Gradient clipping<span class="en" lang="tr">Gradyan kırpma</span></dt>
+<dd>When the length of the gradient exceeds a threshold, shrinking it to the threshold length while keeping its direction. Prevents exploding gradients; does not solve vanishing ones. <span class="m">if ‖g‖ > c, g ← c·g/‖g‖</span> <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-gradyan-inisi">Gradient descent<span class="en" lang="tr">Gradyan inişi</span></dt>
+<dd>Updating the parameters with small steps in the direction opposite to the gradient in order to reduce the loss. <span class="m">w ← w − η∇L</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-gru">GRU</dt>
+<dd>A simpler form of the LSTM: no separate memory, two gates (reset and update). About 25% fewer parameters. <span class="m">hₜ = (1 − zₜ)⊙hₜ₋₁ + zₜ⊙h′ₜ</span> <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-gizli-katman" data-letter="H">Hidden layer<span class="en" lang="tr">Gizli katman</span></dt>
+<dd>A layer of neurons between the input and the output; each of its neurons works like a line or a feature. <span class="m">h = g(Wx + b)</span> <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-gizli-durum">Hidden state<span class="en" lang="tr">Gizli durum</span></dt>
+<dd>The vector that carries a summary of what an RNN has read so far. It is updated with the new input at every step. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-mentese-kaybi">Hinge loss<span class="en" lang="tr">Menteşe kaybı</span></dt>
+<dd>The loss of the SVM: 0 if the point is on the right side and outside the margin, otherwise as much as it has entered the margin. <span class="m">max(0, 1 − y·f(x))</span> <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-hiperparametre">Hyperparameter<span class="en" lang="tr">Hiperparametre</span></dt>
+<dd>A setting that is not learned in training but chosen by us: k in kNN, depth in a tree, C and γ in an SVM, the learning rate. Chosen with a validation set or CV. <a class="see" href="hyper.html">→ page</a></dd>
+<dt id="t-hipotez-uzayi">Hypothesis space<span class="en" lang="tr">Hipotez uzayı</span></dt>
+<dd>All the functions a model can express. The hypothesis space of a linear model is all lines; learning is searching this space for a good hypothesis. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-i-i-d" data-letter="I">i.i.d.</dt>
+<dd>The assumption that the training and test examples come from the same distribution and independently of each other. If it breaks (time series, images of the same patient), the scores come out optimistic. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-id3">ID3</dt>
+<dd>A decision tree building algorithm: at every node split on the feature with the highest information gain, and repeat in the branches. <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-tumevarimsal-yanlilik">Inductive bias<span class="en" lang="tr">Tümevarımsal yanlılık</span></dt>
+<dd>The assumptions (linear, simple, smooth…) that let a learning algorithm choose one of the hypotheses that fit the data equally well. A learning algorithm with no assumptions cannot generalise. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-bilgi-kazanci">Information gain<span class="en" lang="tr">Bilgi kazancı</span></dt>
+<dd>How much the uncertainty (entropy) decreases when splitting on a feature. ID3 chooses the feature with the largest gain at every node. <span class="m">IG = H(D) − Σ (|D_v|/|D|)·H(D_v)</span> <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-ornek-gozlem">Instance (example)<span class="en" lang="tr">Örnek (gözlem)</span></dt>
+<dd>One row of the data table: a customer, an email, a day. The model makes a prediction for each example. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-k-ortalamalar-k-means" data-letter="K">k-means<span class="en" lang="tr">k-ortalamalar (k-means)</span></dt>
+<dd>A clustering algorithm that assigns every point to the nearest centre and makes the centres the means of the clusters, repeating until the assignments stop changing. <span class="m">SSE = Σⱼ Σ ‖x − mⱼ‖²</span> <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-cekirdek-kernel">Kernel<span class="en" lang="tr">Çekirdek (kernel)</span></dt>
+<dd>A function that measures the “similarity” of two points; in SVMs it computes the dot product in a high-dimensional space without moving the data there explicitly (the kernel trick). <span class="m">RBF: exp(−γ‖x − z‖²)</span> <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-knn">kNN</dt>
+<dd>Classifying a new example by the majority vote of its k nearest neighbours in the training data. It learns nothing in training and only stores the data. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-etiket" data-letter="L">Label<span class="en" lang="tr">Etiket</span></dt>
+<dd>The correct answer of an example: whether an email is spam, the price of a house. In supervised learning the model learns from the labels. <span class="m">y</span> <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-laplace-duzeltmesi">Laplace smoothing<span class="en" lang="tr">Laplace düzeltmesi</span></dt>
+<dd>Adding 1 to the counts so that a value never seen in training does not get probability 0. <span class="m">(count + 1)/(total + |V|)</span> <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-lasso">Lasso (L1)<span class="en" lang="tr">Lasso</span></dt>
+<dd>Regularisation that penalises the sum of the absolute values of the weights; it selects features by making some weights exactly zero. <span class="m">L + λΣ|wⱼ|</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-yaprak">Leaf<span class="en" lang="tr">Yaprak</span></dt>
+<dd>The final node of a decision tree where no question is asked and a class (or a number) is predicted. <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-ogrenme-orani">Learning rate (η)<span class="en" lang="tr">Öğrenme oranı</span></dt>
+<dd>The size of each step in gradient descent. If small, slow; if large, it bounces around or diverges. <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-en-kucuk-kareler">Least squares<span class="en" lang="tr">En küçük kareler</span></dt>
+<dd>Finding the line that minimises the sum of the squared differences between the predictions and the true values. <span class="m">w₁ = Σ(x − x̄)(y − ȳ)/Σ(x − x̄)², w₀ = ȳ − w₁x̄</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-llm-buyuk-dil-modeli">LLM (large language model)<span class="en" lang="tr">LLM (büyük dil modeli)</span></dt>
+<dd>A Transformer trained on a huge text corpus by next-word prediction, then improved with instruction tuning and human feedback. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-log-loss-capraz-entropi">Log-loss (cross-entropy)<span class="en" lang="tr">Log-loss (çapraz entropi)</span></dt>
+<dd>The loss of probability predictions: the negative logarithm of the probability given to the correct class. Punishes being confident and wrong very heavily. <span class="m">−[y ln p + (1 − y) ln(1 − p)]</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-lojistik-regresyon">Logistic regression<span class="en" lang="tr">Lojistik regresyon</span></dt>
+<dd>A classifier that passes a linear score through the sigmoid to give the probability of the positive class. Called “regression” but it classifies. <span class="m">p = σ(w·x + b)</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-kayip-fonksiyonu">Loss function<span class="en" lang="tr">Kayıp (fonksiyonu)</span></dt>
+<dd>A number that measures how bad a single prediction is. Training is minimising the average loss. <span class="m">squared: (y − ŷ)², log-loss, hinge</span> <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-lstm">LSTM</dt>
+<dd>An RNN cell with a separate cell state (memory) and three gates (forget, input, output). It updates the memory by addition, so it can learn long dependencies. <span class="m">cₜ = fₜ⊙cₜ₋₁ + iₜ⊙gₜ, hₜ = oₜ⊙tanh(cₜ)</span> <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-cogunluk-sinifi-taban-cizgisi" data-letter="M">Majority baseline<span class="en" lang="tr">Çoğunluk sınıfı (taban çizgisi)</span></dt>
+<dd>Saying the most frequent class for every example without learning anything. Every model should at least beat this. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-marj">Margin<span class="en" lang="tr">Marj</span></dt>
+<dd>In an SVM, the distance between the decision boundary and the nearest points. The SVM chooses the boundary that makes it largest. <span class="m">1/‖w‖</span> <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-mdp-markov-karar-sureci">MDP (Markov decision process)<span class="en" lang="tr">MDP (Markov karar süreci)</span></dt>
+<dd>A decision problem defined by states, actions, transition probabilities, rewards and a discount factor; the future depends only on the current state. <span class="m">(S, A, T, R, γ)</span> <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-min-max-olcekleme">Min-max scaling<span class="en" lang="tr">min-max ölçekleme</span></dt>
+<dd>Squeezing the values into the interval [0, 1]. <span class="m">(x − min)/(max − min)</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-mlops-ve-veri-kaymasi">MLOps and data drift<span class="en" lang="tr">MLOps ve veri kayması</span></dt>
+<dd>Monitoring, versioning and retraining models in production; data drift is the input distribution changing over time and lowering performance. <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-mlp-cok-katmanli-algilayici">MLP (multilayer perceptron)<span class="en" lang="tr">MLP (çok katmanlı algılayıcı)</span></dt>
+<dd>A neural network whose neurons are connected in layers; thanks to its hidden layers it solves non-linear problems such as XOR. <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-model">Model</dt>
+<dd>A rule or function learned from data that takes an input and produces a prediction (a line, a tree, a neural network). <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-momentum-ve-adam">Momentum and Adam<span class="en" lang="tr">Momentum ve Adam</span></dt>
+<dd>Accelerated forms of gradient descent: momentum moves with a running average of past gradients; Adam combines this with a separate scaling for each parameter. <span class="m">m ← βm + g, θ ← θ − ηm</span> <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-mse-mae-rmse">MSE, MAE, RMSE</dt>
+<dd>Regression error measures: the mean of the squared errors, the mean of their absolute values, and the square root of the MSE. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-naive-bayes" data-letter="N">Naive Bayes</dt>
+<dd>A probabilistic classifier that assumes the features are independent given the class; the prior is multiplied by the probability of each feature. <span class="m">P(C | x) ∝ P(C)·Π P(xᵢ | C)</span> <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-dugum">Node<span class="en" lang="tr">Düğüm</span></dt>
+<dd>A point in a decision tree where a question is asked; the topmost node of the tree is the root. <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-normallestirme">Normalisation<span class="en" lang="tr">Normalleştirme</span></dt>
+<dd>Bringing the features to comparable scales (min-max, z-score). Essential for distance- and gradient-based methods. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-one-hot-kodlama" data-letter="O">One-hot encoding<span class="en" lang="tr">One-hot kodlama</span></dt>
+<dd>Representing an unordered category with a separate 0/1 column for each value: Ankara = (1, 0, 0). <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-oob-torba-disi-hata">OOB (out-of-bag) error<span class="en" lang="tr">OOB (torba dışı) hata</span></dt>
+<dd>The error measured by predicting each example with the vote of the trees that never saw it in training: free validation in bagging. <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-asiri-uyum">Overfitting<span class="en" lang="tr">Aşırı uyum</span></dt>
+<dd>The model memorising the training data together with its noise: very low training error, high error on new data. Like a student who memorised the exam without understanding the subject. <span class="m">training ≪ validation error</span> <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-dolgu" data-letter="P">Padding<span class="en" lang="tr">Dolgu</span></dt>
+<dd>Adding zeros (or the edge value) around the edges of an image or signal before convolution; “same” padding keeps the output the same size as the input. <span class="m">p = (k − 1)/2 (same, with stride 1)</span> <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-parametre">Parameter<span class="en" lang="tr">Parametre</span></dt>
+<dd>The numbers a model learns from data during training (the weights in a linear model, the split thresholds in a tree). The settings we choose are hyperparameters. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-pca">PCA</dt>
+<dd>Rotating the data onto the orthogonal directions in which it spreads most (largest variance) and summarising it with a few directions. Uses no labels. <span class="m">λₖ/Σλ explained variance</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-perceptron-algilayici">Perceptron<span class="en" lang="tr">Perceptron (algılayıcı)</span></dt>
+<dd>The simplest linear classifier: +1 if the score ≥ 0. It pulls its weights towards an example only when it misclassifies that example. <span class="m">on an error w ← w + η·y·x</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-politika">Policy<span class="en" lang="tr">Politika</span></dt>
+<dd>The rule that decides which action the agent chooses in each state: π(s). <span class="m">π(s)</span> <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-havuzlama">Pooling<span class="en" lang="tr">Havuzlama</span></dt>
+<dd>Splitting an image into small blocks and keeping a single value (the largest or the mean) from each block. Shrinks the size and has no parameters. <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-konum-kodlamasi">Positional encoding<span class="en" lang="tr">Konum kodlaması</span></dt>
+<dd>Attention does not know the order, so a vector specific to each position is added to the word's embedding. <span class="m">PE(p, 2i) = sin(p/10000^(2i/d))</span> <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-precision-kesinlik">Precision<span class="en" lang="tr">Precision (kesinlik)</span></dt>
+<dd>“How many of those I called positive are really positive?” Important when a false alarm (FP) is expensive (a spam filter). <span class="m">TP/(TP + FP)</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-tahmin">Prediction<span class="en" lang="tr">Tahmin</span></dt>
+<dd>The answer a model gives for an example; written ŷ (y hat). <span class="m">ŷ</span> <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-budama">Pruning<span class="en" lang="tr">Budama</span></dt>
+<dd>Making a decision tree smaller: either stopping it before it grows (pre-pruning) or growing it fully and cutting useless branches (post-pruning). Against overfitting. <span class="m">R_α(T) = R(T) + α·|T|</span> <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-q-ogrenme" data-letter="Q">Q-learning<span class="en" lang="tr">Q-öğrenme</span></dt>
+<dd>A model-free method that learns state-action values from experience; the target uses the best Q of the state reached. <span class="m">Q ← Q + α[r + γ max Q(s′, ·) − Q]</span> <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-rag" data-letter="R">RAG</dt>
+<dd>Retrieval-augmented generation: finding the documents related to a question by embedding similarity and adding them to the prompt so that a language model produces the answer. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-rastgele-orman">Random forest<span class="en" lang="tr">Rastgele orman</span></dt>
+<dd>The vote of many trees trained on bootstrap samples with a random subset of features at every split. <span class="m">m ≈ √p</span> <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-rbf-cekirdegi">RBF kernel<span class="en" lang="tr">RBF çekirdeği</span></dt>
+<dd>A kernel that measures the similarity of two points with a bell curve that decreases with their distance; the bumps get narrower as γ grows. <span class="m">K(x, z) = exp(−γ‖x − z‖²)</span> <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-recall-duyarlilik-tpr">Recall (sensitivity, TPR)<span class="en" lang="tr">Recall (duyarlılık, TPR)</span></dt>
+<dd>“How many of the real positives did I catch?” Important when missing one (FN) is expensive (cancer screening). <span class="m">TP/(TP + FN)</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-regresyon">Regression<span class="en" lang="tr">Regresyon</span></dt>
+<dd>A supervised task where the predicted thing is a number: price, temperature, duration. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-regresyon-agaci-cart">Regression tree (CART)<span class="en" lang="tr">Regresyon ağacı (CART)</span></dt>
+<dd>A decision tree that predicts a number in its leaves; the split is chosen with the threshold that reduces the squared error (variance) in the branches most. <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-duzenlilestirme">Regularisation<span class="en" lang="tr">Düzenlileştirme</span></dt>
+<dd>Forcing a model to stay simple by adding a “complexity penalty” to the loss (ridge, lasso, pruning, dropout). Reduces overfitting and adds a little bias. <span class="m">min loss + λ·penalty</span> <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-pekistirmeli-ogrenme">Reinforcement learning<span class="en" lang="tr">Pekiştirmeli öğrenme</span></dt>
+<dd>An agent learning, by interacting with an environment, the behaviour that maximises the total reward, with only a reward signal and without being told the correct action. <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-relu">ReLU</dt>
+<dd>An activation that sets negatives to 0 and passes positives as they are; its derivative is 1 in the positive region, so the gradient does not vanish. <span class="m">max(0, z)</span> <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-kalinti-artik">Residual<span class="en" lang="tr">Kalıntı (artık)</span></dt>
+<dd>The difference between the true value and the prediction: y − ŷ. <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-artik-baglanti">Residual (skip) connection<span class="en" lang="tr">Artık bağlantı</span></dt>
+<dd>Adding the input of a block directly to its output (ResNet). The gradient flows back through the shortcut undisturbed. <span class="m">y = F(x) + x</span> <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-ridge">Ridge (L2)<span class="en" lang="tr">Ridge</span></dt>
+<dd>Regularisation that penalises the sum of the squares of the weights; it shrinks the weights but does not make them zero. <span class="m">L + λΣwⱼ²</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-rnn-ozyinelemeli-sinir-agi">RNN (recurrent neural network)<span class="en" lang="tr">RNN (özyinelemeli sinir ağı)</span></dt>
+<dd>A network that processes a sequence by reading its elements one by one. At every step it combines the new input with the previous hidden state; the same weights are used at every step. <span class="m">hₜ = tanh(W·xₜ + U·hₜ₋₁ + b)</span> <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-roc-egrisi">ROC curve<span class="en" lang="tr">ROC eğrisi</span></dt>
+<dd>The curve traced by the (FPR, TPR) points as the threshold changes. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-kok">Root<span class="en" lang="tr">Kök</span></dt>
+<dd>The topmost node of a decision tree; in ID3 the feature with the largest information gain is placed here. <a class="see" href="w5-trees.html">→ page</a></dd>
+<dt id="t-r">R²</dt>
+<dd>How much better a regression model is than “always saying the mean”: 1 perfect, 0 as good as the mean, negative worse. <span class="m">1 − SSE/SST</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-skor" data-letter="S">Score<span class="en" lang="tr">Skor</span></dt>
+<dd>The raw number a model produces for an example (for example z = w·x + b); it is turned into a class by comparing it with a threshold. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-sigmoid">Sigmoid</dt>
+<dd>An S-shaped function that squeezes every number into the interval between 0 and 1; read like a probability. <span class="m">σ(z) = 1/(1 + e⁻ᶻ)</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-siluet-katsayisi">Silhouette coefficient<span class="en" lang="tr">Siluet katsayısı</span></dt>
+<dd>A value between −1 and 1 that measures how well a point fits its own cluster by comparing it with the neighbouring cluster. <span class="m">s = (b − a)/max(a, b)</span> <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-tek-tam-baglanti">Single / complete linkage<span class="en" lang="tr">Tek / tam bağlantı</span></dt>
+<dd>The distance between two clusters in hierarchical clustering: in single linkage the distance of the closest pair of points, in complete linkage that of the farthest pair. <span class="m">min d(a, b) / max d(a, b)</span> <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-gevsek-degisken">Slack variable (ξ)<span class="en" lang="tr">Gevşek değişken</span></dt>
+<dd>In a soft-margin SVM, how much a point violates the margin rule: 0 = no problem, between 0 and 1 inside the street, above 1 on the wrong side. <span class="m">ξ = max(0, 1 − y·f(x))</span> <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-yumusak-marj">Soft margin<span class="en" lang="tr">Yumuşak marj</span></dt>
+<dd>The form of the SVM that lets a few points violate the margin at a cost set by C; needed for data that is not separable or has outliers. <span class="m">½‖w‖² + C·Σξ</span> <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-softmax">Softmax</dt>
+<dd>Turns the scores of several classes into probabilities that sum to 1. <span class="m">e^{zₖ}/Σe^{zⱼ}</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-specificity-ozgulluk">Specificity (TNR)<span class="en" lang="tr">Specificity (özgüllük)</span></dt>
+<dd>“How many of the real negatives did I correctly leave alone?” <span class="m">TN/(TN + FP)</span> <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-stacking-yiginlama">Stacking<span class="en" lang="tr">Stacking (yığınlama)</span></dt>
+<dd>Combining different models with a second model (a meta model) that takes their predictions as input. <a class="see" href="w6-ensembles.html">→ page</a></dd>
+<dt id="t-gozetimli-ogrenme">Supervised learning<span class="en" lang="tr">Gözetimli öğrenme</span></dt>
+<dd>Learning where the correct answer (label) of every example is given; the model learns the rule that goes from the input to the label. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-destek-vektoru">Support vector<span class="en" lang="tr">Destek vektörü</span></dt>
+<dd>In an SVM, the points closest to the decision boundary that touch the edge of the “street”. The solution depends only on them; deleting the other points does not change the boundary. <span class="m">y·(w·x + b) = 1</span> <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-svm">SVM</dt>
+<dd>A linear classifier that separates the classes with the widest “street”; with kernels it also draws non-linear boundaries. <span class="m">min ½‖w‖²</span> <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-t-sne-ve-umap" data-letter="T">t-SNE and UMAP<span class="en" lang="tr">t-SNE ve UMAP</span></dt>
+<dd>Methods that reduce high-dimensional data to two dimensions for visualisation while preserving the local neighbourhood; distances between clusters are not interpreted. <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-tanh">tanh</dt>
+<dd>An activation with output between −1 and 1, centred at zero and differentiable; a smooth form of the sign function. <span class="m">tanh′(z) = 1 − tanh²(z)</span> <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-td-ogrenme">TD learning<span class="en" lang="tr">TD öğrenme</span></dt>
+<dd>Learning by shifting a value a little towards the reward plus the estimate of the next state after every transition; it does not wait for the episode to end. <span class="m">V(s) ← V(s) + α[r + γV(s′) − V(s)]</span> <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-test-kumesi">Test set<span class="en" lang="tr">Test kümesi</span></dt>
+<dd>Data used only at the very end, once, to estimate the real performance of the model. If it is used to make decisions it is no longer “unseen”. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-esik">Threshold<span class="en" lang="tr">Eşik</span></dt>
+<dd>The boundary that turns a score into a class: positive if p ≥ 0.5. Changing the threshold changes the balance of precision and recall. The 4 in a tree split “x ≤ 4” is also a threshold. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-token">Token</dt>
+<dd>The smallest piece of text a language model processes: a word or a piece of a word. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-egitim">Training<span class="en" lang="tr">Eğitim</span></dt>
+<dd>The process of setting the parameters of a model by looking at the training data; usually it means minimising the loss. <a class="see" href="w1-intro.html">→ page</a></dd>
+<dt id="t-aktarimli-ogrenme">Transfer learning<span class="en" lang="tr">Aktarımlı öğrenme</span></dt>
+<dd>Taking a model pretrained on a large data set and training only its last layers on your own small data (or fine-tuning it lightly). The early layers have already learned general patterns such as edges and textures. <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-transformer">Transformer</dt>
+<dd>A network without recurrence, built only from attention layers, feed-forward networks, residual connections and positional encoding (2017). BERT and GPT use this architecture. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-yetersiz-uyum" data-letter="U">Underfitting<span class="en" lang="tr">Yetersiz uyum</span></dt>
+<dd>The model is too simple to capture the data: both the training error and the test error are high. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-gozetimsiz-ogrenme">Unsupervised learning<span class="en" lang="tr">Gözetimsiz öğrenme</span></dt>
+<dd>Finding the structure in data without labels: clustering, dimensionality reduction, density estimation, anomaly detection. <a class="see" href="w11-unsup.html">→ page</a></dd>
+<dt id="t-dogrulama-kumesi" data-letter="V">Validation set<span class="en" lang="tr">Doğrulama kümesi</span></dt>
+<dd>Data set aside for choosing hyperparameters and comparing models. The test set is kept for the very end. <a class="see" href="w2-data.html">→ page</a></dd>
+<dt id="t-deger-fonksiyonu">Value function<span class="en" lang="tr">Değer fonksiyonu</span></dt>
+<dd>The expected discounted total reward that a state (V) or a state-action pair (Q) will bring in the future. <span class="m">V(s), Q(s, a)</span> <a class="see" href="w12-rl.html">→ page</a></dd>
+<dt id="t-kaybolan-patlayan-gradyan">Vanishing / exploding gradient<span class="en" lang="tr">Kaybolan / patlayan gradyan</span></dt>
+<dd>In backpropagation the gradient passes through many factors; if the factors are below 1 it approaches zero (the first layers or the first steps cannot learn), if they are above 1 it explodes (the loss becomes NaN). <span class="m">|J|ᵗ</span> <a class="see" href="w9-cnn.html">→ page</a></dd>
+<dt id="t-varyans-model">Variance (of a model)<span class="en" lang="tr">Varyans (model)</span></dt>
+<dd>How much a model changes when the training data changes a little. High in complex models. <a class="see" href="w3-knn.html">→ page</a></dd>
+<dt id="t-vc-boyutu">VC dimension<span class="en" lang="tr">VC boyutu</span></dt>
+<dd>The largest number of points that a model family can separate under every possible labelling; a measure of capacity. 3 for lines in the plane. <a class="see" href="w7-svm.html">→ page</a></dd>
+<dt id="t-agirlik" data-letter="W">Weight<span class="en" lang="tr">Ağırlık</span></dt>
+<dd>One of the numbers a model learns: how much, and in which direction, a feature contributes to the decision. If w = (2, −1), the score rises as x₁ grows and falls as x₂ grows. <span class="m">ŷ = w·x + b</span> <a class="see" href="w4-linear.html">→ page</a></dd>
+<dt id="t-word2vec">Word2Vec</dt>
+<dd>Learning word embeddings with a shallow network that predicts each word's neighbours in a window. Skip-gram predicts the neighbour from the centre, CBOW the centre from the neighbours. <a class="see" href="w10-seq.html">→ page</a></dd>
+<dt id="t-xor-problemi" data-letter="X">XOR problem<span class="en" lang="tr">XOR problemi</span></dt>
+<dd>The function that gives 1 when exactly one of its inputs is 1; it cannot be separated by a single line, so it needs a hidden layer. <a class="see" href="w8-nn.html">→ page</a></dd>
+<dt id="t-z-score" data-letter="Z">z-score</dt>
+<dd>Subtracting the mean from a value and dividing by the standard deviation: “how many standard deviations from the mean?” <span class="m">(x − μ)/σ</span> <a class="see" href="w2-data.html">→ page</a></dd>
+</dl>
+
+<h2 id="sinavda-gereken-formuller-ve-ne-ise-yaradiklari">Formulas needed in the exam and what they are for</h2>
+<p>When reading a formula, first say what the symbols are, then put in a small number: the meaning usually shows itself. All formulas on one page: <a href="cheatsheet.html">formula sheet</a>; symbols and maths: <a href="on-bilgi.html">background</a>.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>What?</th><th>Formula</th><th>Symbols</th><th>Mini example</th></tr></thead>
+<tbody>
+<tr><td><strong>Entropy</strong></td><td class="m">H(D) = −Σᵢ pᵢ log₂ pᵢ</td><td>pᵢ: the share of class i in the set. For each class “share × −log₂ share”, then add.</td><td class="small">5 Yes / 2 No: (5/7)(0.485) + (2/7)(1.807) = 0.863</td></tr>
+<tr><td><strong>Information gain</strong></td><td class="m">IG = H(D) − Σᵥ (|Dᵥ|/|D|)·H(Dᵥ)</td><td>Dᵥ: the examples where the feature takes value v; |Dᵥ|/|D| is the share of that branch.</td><td class="small">0.863 − (3/7)(0.918) = 0.470</td></tr>
+<tr><td><strong>Gini</strong></td><td class="m">Gini = 1 − Σᵢ pᵢ²</td><td>pᵢ: class shares.</td><td class="small">5/2: 1 − 0.510 − 0.082 = 0.408</td></tr>
+<tr><td><strong>Accuracy · Precision · Recall · F1</strong></td><td class="m">(TP+TN)/n · TP/(TP+FP) · TP/(TP+FN) · 2TP/(2TP+FP+FN)</td><td>TP true positive, FP false alarm, FN missed, TN true negative.</td><td class="small">TP 4, FN 2, FP 1, TN 3 → 0.70 · 0.80 · 0.67 · 0.73</td></tr>
+<tr><td><strong>min-max · z-score</strong></td><td class="m">(x − min)/(max − min) · (x − μ)/σ</td><td>min, max, μ, σ from the training data only.</td><td class="small">x = 7, μ = 4, σ = 3 → z = 1</td></tr>
+<tr><td><strong>Euclidean distance</strong></td><td class="m">d(x, z) = √Σⱼ (xⱼ − zⱼ)²</td><td>j: feature index. Do not take the root just for ranking.</td><td class="small">(1,2)–(4,6): √25 = 5</td></tr>
+<tr><td><strong>Least squares (one variable)</strong></td><td class="m">w₁ = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)², w₀ = ȳ − w₁x̄</td><td>x̄, ȳ are the means.</td><td class="small">for x = 1, 2, 3, 4 and y = 2, 3, 5, 6 → w₁ = 7/5 = 1.4, w₀ = 0.5</td></tr>
+<tr><td><strong>Gradient descent</strong></td><td class="m">w ← w − η·∇L(w)</td><td>η the learning rate, ∇L the derivative of the loss. Minus: downhill.</td><td class="small">∇L = −10, η = 0.1 → w: 0 → 1</td></tr>
+<tr><td><strong>Sigmoid</strong></td><td class="m">σ(z) = 1/(1 + e⁻ᶻ)</td><td>z = w·x + b the score; σ(0) = 0.5.</td><td class="small">σ(1) = 1/1.368 = 0.731</td></tr>
+<tr><td><strong>Log-loss</strong></td><td class="m">L = −[y ln p + (1 − y) ln(1 − p)]</td><td>y the true label (0/1), p the model's estimate of P(y = 1).</td><td class="small">y = 1, p = 0.5 → ln 2 = 0.693</td></tr>
+<tr><td><strong>Logistic regression update</strong></td><td class="m">w ← w − η(p − y)x, b ← b − η(p − y)</td><td>(p − y) the prediction error.</td><td class="small">p = 0.5, y = 1, x = (1,2), η = 0.4 → w = (0.2, 0.4)</td></tr>
+<tr><td><strong>Perceptron update</strong></td><td class="m">if wrong w ← w + η·y·x, b ← b + η·y</td><td>y ∈ {−1, +1}; z ≥ 0 → +1.</td><td class="small">y = +1, x = (2,3), η = 0.4 → w += (0.8, 1.2)</td></tr>
+<tr><td><strong>Softmax</strong></td><td class="m">pₖ = e^{zₖ} / Σⱼ e^{zⱼ}</td><td>zₖ: the score of class k.</td><td class="small">z = (2,1,0) → (0.665, 0.245, 0.090)</td></tr>
+<tr><td><strong>Distance to a line</strong></td><td class="m">|w·x + b| / ‖w‖</td><td>‖w‖ = √(w₁² + w₂²).</td><td class="small">w = (2,−1), b = −1, x = (1,0): 1/√5 = 0.45</td></tr>
+<tr><td><strong>AdaBoost</strong></td><td class="m">ε = Σ_wrong wᵢ · α = ½ ln((1−ε)/ε) · wrong × 1/(2ε), right × 1/(2(1−ε))</td><td>wᵢ the example weights (sum 1).</td><td class="small">ε = 0.2 → α = 0.693, wrong 0.1 → 0.25</td></tr>
+<tr><td><strong>Majority vote error</strong></td><td class="m">Σ_{k > n/2} C(n,k)(1−p)ᵏ pⁿ⁻ᵏ</td><td>p the accuracy of a single member.</td><td class="small">n = 3, p = 0.8 → 0.104</td></tr>
+<tr><td><strong>SVM margin</strong></td><td class="m">margin = 1/‖w‖, street = 2/‖w‖</td><td>canonical form: |w·x + b| = 1 at the support vectors.</td><td class="small">w = (1,1) → 0.707</td></tr>
+<tr><td><strong>Hinge / slack variable</strong></td><td class="m">ξ = max(0, 1 − y·f(x))</td><td>f(x) = w·x + b.</td><td class="small">y = +1, f = 0 → 1</td></tr>
+<tr><td><strong>Convolution output</strong></td><td class="m">⌊(n + 2p − k)/s⌋ + 1</td><td>n input, k filter, p padding, s stride.</td><td class="small">32, k = 5, p = 0, s = 1 → 28</td></tr>
+<tr><td><strong>Attention</strong></td><td class="m">softmax(Q·Kᵀ / √dₖ)·V</td><td>Q queries, K keys, V values; dₖ the key size. Softmax is applied to each row separately.</td><td class="small">q = (1, 1), keys (1, 0), (0, 1), (1, 1) → weights 0.248, 0.248, 0.503</td></tr>
+<tr><td><strong>Cosine similarity</strong></td><td class="m">u·v / (‖u‖·‖v‖)</td><td>u·v the dot product, ‖u‖ the length.</td><td class="small">(2, 1, 0) and (1, 2, 0): 4/5 = 0.8</td></tr>
+<tr><td><strong>LSTM / GRU parameters</strong></td><td class="m">k·(h·(d + h) + h)</td><td>d input, h hidden size; k = 1 (RNN), 4 (LSTM), 3 (GRU).</td><td class="small">d = 4, h = 3: RNN 24, LSTM 96, GRU 72</td></tr>
+<tr><td><strong>LSTM cell</strong></td><td class="m">cₜ = fₜ⊙cₜ₋₁ + iₜ⊙gₜ,  hₜ = oₜ⊙tanh(cₜ)</td><td>f forget, i input, o output gate; g the candidate.</td><td class="small">f = 0.9, c = 1, i = 0.5, g = 0.6 → cₜ = 1.2</td></tr>
+<tr><td><strong>k-means</strong></td><td class="m">mⱼ = (1/|Cⱼ|)·Σ_(x∈Cⱼ) x</td><td>Every point is assigned to the nearest centre, and a centre becomes the mean of its cluster.</td><td class="small">the centre of the cluster {1, 2} is 1.5</td></tr>
+<tr><td><strong>Silhouette</strong></td><td class="m">(b − a) / max(a, b)</td><td>a the mean distance to its own cluster, b to the nearest neighbouring cluster.</td><td class="small">a = 1, b = 5.33 → 0.81</td></tr>
+<tr><td><strong>Naive Bayes</strong></td><td class="m">P(C)·Π (count + 1)/(total + |V|)</td><td>The Laplace-smoothed word probabilities are multiplied by the prior.</td><td class="small">spam 9/1331, normal 6/1331 → 0.6</td></tr>
+<tr><td><strong>Q-learning</strong></td><td class="m">Q ← Q + α·[r + γ·max Q(s′, ·) − Q]</td><td>α the learning rate, γ the discount factor.</td><td class="small">Q = 2, r = 1, max = 4, α = 0.5, γ = 0.9 → 3.3</td></tr>
+<tr><td><strong>Discounted return</strong></td><td class="m">G = r₁ + γr₂ + γ²r₃ + …</td><td>γ the discount of future rewards.</td><td class="small">−1, −1, 10 and γ = 0.9 → 6.2</td></tr>
+</tbody></table></div>
+
+<script type="module">
+  const inp = document.getElementById("gfilter");
+  const dl = document.getElementById("glossary");
+  inp.addEventListener("input", () => {
+    const q = inp.value.trim().toLocaleLowerCase("en");
+    for (const dt of dl.querySelectorAll("dt")) {
+      const dd = dt.nextElementSibling;
+      const hit = !q || (dt.textContent + " " + dd.textContent).toLocaleLowerCase("en").includes(q);
+      dt.hidden = dd.hidden = !hit;
+    }
+  });
+</script>
+
+</div></main>
+</body>
+</html>
