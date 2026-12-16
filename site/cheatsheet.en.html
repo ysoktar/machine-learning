@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula sheet and glossary · Machine Learning</title>
+<meta name="description" content="All formulas of the term on one page, log2 and exp tables for the no-calculator exam, and Turkish-English terms.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="cheatsheet">
+<main><div class="content">
+
+<h1>Formula sheet and glossary</h1>
+<p class="lead">The formulas of the whole term on one page, log₂ and eˣ tables of the kind given in the exam, and the Turkish–English terms. It is printable (the browser's print command hides the menus).</p>
+
+<h2 id="veriyi-hazirlamak-ve-modeli-degerlendirmek">Preparing data and evaluating models</h2>
+<div class="table-wrap"><table class="simple">
+<tbody>
+<tr><td>min-max</td><td class="m">x′ = (x − min)/(max − min)</td></tr>
+<tr><td>z-score</td><td class="m">z = (x − μ)/σ, &nbsp;σ² = Σ(x − μ)²/n</td></tr>
+<tr><td>Accuracy · Precision · Recall</td><td class="m">(TP+TN)/n · TP/(TP+FP) · TP/(TP+FN)</td></tr>
+<tr><td>Specificity · FPR</td><td class="m">TN/(TN+FP) · FP/(FP+TN) = 1 − spec.</td></tr>
+<tr><td>F1</td><td class="m">2·Precision·Recall / (Precision + Recall) = 2TP / (2TP + FP + FN)</td></tr>
+<tr><td>AUC</td><td>correctly ordered (positive, negative) pairs / (P·N)</td></tr>
+<tr><td>MSE · RMSE · MAE</td><td class="m">(1/n)Σ(y−ŷ)² · √MSE · (1/n)Σ|y−ŷ|</td></tr>
+<tr><td>R²</td><td class="m">1 − Σ(y−ŷ)²/Σ(y−ȳ)²</td></tr>
+<tr><td>Covariance (PCA)</td><td class="m">s_jk = Σ(x_j − μ_j)(x_k − μ_k)/(n − 1)</td></tr>
+<tr><td>2×2 eigenvalues</td><td class="m">λ² − (s₁₁+s₂₂)λ + (s₁₁s₂₂ − s₁₂²) = 0; &nbsp;equal diagonal: a ± c, direction (1,±1)</td></tr>
+<tr><td>Explained variance</td><td class="m">λ_k / Σλ</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Symbols:</b> x is a value; min and max are the smallest and largest values in the training data; μ is the mean, σ the standard deviation and n the number of examples. TP is the number of true positives, TN of true negatives, FP of false positives (false alarms) and FN of false negatives (misses); P and N are the numbers of actual positives and negatives. y is the true value, ŷ the prediction and ȳ the mean of the true values. s_jk is the covariance of columns j and k (the variance if j = k), and μ_j is the mean of column j. λ is an eigenvalue; s₁₁ and s₂₂ are the variances on the diagonal and s₁₂ is the covariance; a and c are the equal diagonal value and the off-diagonal value.</p>
+
+<h2 id="knn-risk-ve-yanlilik-varyans-dengesi">kNN, risk and the bias-variance trade-off</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>Euclidean · Manhattan</td><td class="m">√Σ(x_j − z_j)² · Σ|x_j − z_j|</td></tr>
+<tr><td>Cosine distance</td><td class="m">1 − x·z/(‖x‖‖z‖)</td></tr>
+<tr><td>Empirical risk</td><td class="m">R̂(h) = (1/n)Σ L(yᵢ, h(xᵢ))</td></tr>
+<tr><td>Decomposition</td><td class="m">E[(y − ĥ)²] = bias² + variance + σ²</td></tr>
+<tr><td>Regularized ERM</td><td class="m">min R̂(h) + λΩ(h)</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Symbols:</b> x and z are two points; x_j and z_j are their j-th features, ‖x‖ is the length of x and x·z is the dot product. h is the model (hypothesis); L(y, h(x)) is the loss of a single prediction and R̂(h) is the average loss on the training data (empirical risk). ĥ is the trained model, E[…] is the average over different training sets and σ² is the noise. Ω(h) is the complexity of the model and λ is the weight of this penalty.</p>
+
+<h2 id="dogrusal-ve-lojistik-regresyon-algilayici">Linear and logistic regression, perceptron</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>Least squares</td><td class="m">w = (XᵀX)⁻¹Xᵀy; &nbsp;w₁ = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², w₀ = ȳ − w₁x̄</td></tr>
+<tr><td>Ridge</td><td class="m">w = (XᵀX + λI)⁻¹Xᵀy</td></tr>
+<tr><td>Gradient descent</td><td class="m">θ ← θ − η∂L/∂θ for every θ (all at once); &nbsp;MSE: ∂L/∂w = (2/n)Σ(ŷ − y)x, ∂L/∂b = (2/n)Σ(ŷ − y)</td></tr>
+<tr><td>Sigmoid</td><td class="m">σ(z) = 1/(1+e⁻ᶻ), σ(−z) = 1 − σ(z), σ′ = σ(1−σ) ≤ 0.25</td></tr>
+<tr><td>Log-loss</td><td class="m">−[y ln p + (1−y) ln(1−p)]</td></tr>
+<tr><td>LR gradient</td><td class="m">∂L/∂w = (1/n)Σ(p − y)x, ∂L/∂b = (1/n)Σ(p − y); 1 if p ≥ 0.5</td></tr>
+<tr><td>Perceptron</td><td class="m">+1 if z ≥ 0; on a mistake w ← w + ηyx, b ← b + ηy</td></tr>
+<tr><td>Softmax · cross-entropy</td><td class="m">p_k = e^{z_k}/Σe^{z_j} · −ln p_y</td></tr>
+<tr><td>Distance to the boundary</td><td class="m">|w·x + b|/‖w‖</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Symbols:</b> X is the data matrix with one example per row, y is the vector of targets and w are the weights; ᵀ is the transpose, ⁻¹ the inverse matrix, I the identity matrix and λ the ridge penalty. x̄ and ȳ are means, w₁ is the slope and w₀ the intercept. η is the learning rate and ∇L the gradient of the loss. z = w·x + b is the score, σ the sigmoid and p = σ(z) the probability that y = 1; y is the true label (0/1 in logistic regression, ±1 in the perceptron). p_k is the softmax probability of class k, z_k its raw score and p_y the probability of the correct class. ‖w‖ is the length of w.</p>
+
+<h2 id="karar-agaclari-ve-topluluk-yontemleri">Decision trees and ensemble methods</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>Entropy · Gini</td><td class="m">−Σpᵢ log₂ pᵢ · 1 − Σpᵢ²</td></tr>
+<tr><td>Information gain</td><td class="m">IG = H(D) − Σ(|D_v|/|D|)H(D_v)</td></tr>
+<tr><td>Gain ratio</td><td class="m">IG / SplitInfo, SplitInfo = −Σ(|D_v|/|D|)log₂(|D_v|/|D|)</td></tr>
+<tr><td>Cost-complexity</td><td class="m">R_α(T) = R(T) + α|T|</td></tr>
+<tr><td>Majority-vote error</td><td class="m">Σ_{k>n/2} C(n,k)(1−p)ᵏ pⁿ⁻ᵏ</td></tr>
+<tr><td>Out-of-bag (OOB)</td><td>only the trees whose bootstrap sample does not contain an example vote on it</td></tr>
+<tr><td>Left out of a bootstrap</td><td class="m">(1 − 1/n)ⁿ → e⁻¹ = 0.368</td></tr>
+<tr><td>AdaBoost</td><td class="m">ε = Σ_wrong w, &nbsp;α = ½ ln((1−ε)/ε); &nbsp;wrong × 1/(2ε), right × 1/(2(1−ε)); &nbsp;H = sign(Σαh)</td></tr>
+<tr><td>Gradient boosting</td><td class="m">F₀ = ȳ, r = y − F, F ← F + η·f(r)</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Symbols:</b> pᵢ is the share of class i in the node and H(D) is the entropy of the set D; D_v is the subset where attribute A takes the value v, and |D| is the size of a set. T is the tree, R(T) its error, |T| the number of leaves and α the penalty per leaf. n is the number of members, p the accuracy of each member and C(n, k) the number of ways to choose k of n members. ε is the sum of the weights of the wrong examples, α the voting weight of the stump, h the prediction of the stump and H the final decision. F is the model's prediction, F₀ the first prediction (the mean), r the residual (y − F), f(r) the tree fitted to the residuals and η the learning rate.</p>
+
+<h2 id="destek-vektor-makineleri-svm">Support vector machines (SVM)</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>Hard margin</td><td class="m">min ½‖w‖² s.t. yᵢ(w·xᵢ + b) ≥ 1</td></tr>
+<tr><td>Margin · street</td><td class="m">1/‖w‖ · 2/‖w‖</td></tr>
+<tr><td>Support vector</td><td class="m">yᵢ(w·xᵢ + b) = 1 (α &gt; 0)</td></tr>
+<tr><td>Dual</td><td class="m">w = Σαᵢyᵢxᵢ, Σαᵢyᵢ = 0, αᵢ ≥ 0</td></tr>
+<tr><td>Soft margin</td><td class="m">min ½‖w‖² + CΣξᵢ, ξᵢ = max(0, 1 − yᵢf(xᵢ))</td></tr>
+<tr><td>Kernels</td><td class="m">(γx·z + r)^d · exp(−γ‖x − z‖²)</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Symbols:</b> w is the weight vector, b the intercept, xᵢ the i-th point and yᵢ its label (+1 or −1); ‖w‖ is the length of w and “s.t.” means “subject to”. αᵢ is the dual coefficient of the i-th point and is greater than 0 for support vectors. C is the penalty for violations, ξᵢ the margin violation of the i-th point (slack variable) and f(x) = w·x + b the score. γ, r and d in the kernels are chosen settings.</p>
+
+<h2 id="sinir-aglari-8-hafta">Neural networks (week 8)</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>One unit (neuron)</td><td class="m">z = Σ wⱼxⱼ + b, &nbsp;h = g(z)</td></tr>
+<tr><td>Parameters of a fully connected layer</td><td class="m">a inputs, b units: a·b weights + b biases</td></tr>
+<tr><td>Activations and their derivatives</td><td class="m">ReLU(z) = max(0, z), ReLU′ = 1 (z &gt; 0) or 0 (z &lt; 0) · σ′ = σ(1 − σ) · tanh ∈ (−1, 1), tanh′ = 1 − tanh²</td></tr>
+<tr><td>Matching output and loss</td><td class="m">linear + MSE · sigmoid + binary cross-entropy · softmax + cross-entropy; in every pair δ_out = ŷ − y</td></tr>
+<tr><td>Error of a hidden unit</td><td class="m">δ_hidden = δ_out · (weight from that unit to the output) · g′(z_hidden)</td></tr>
+<tr><td>Gradient of a weight</td><td class="m">(δ of the unit it enters) × (output of the unit it leaves); gradient of a bias = δ of its unit</td></tr>
+<tr><td>Training step · momentum</td><td class="m">forward pass, loss, backpropagation, update · v ← βv + g, θ ← θ − ηv</td></tr>
+<tr><td>Building a Boolean expression with step neurons</td><td class="m">AND: weights +1 / −1, b = −(number of positive variables) + 0.5 · OR: weights 1, b = −0.5</td></tr>
+</tbody></table></div>
+<div data-widget="fig" data-fig="actgrid" data-caption="Activation functions (solid) and their derivatives (dashed)."></div>
+<p class="formula-legend"><b>Here:</b> xⱼ are the inputs, wⱼ the weights, b the bias (intercept), g the activation function and h the output of the unit. ŷ is the prediction, y the true value and δ the error of a unit (the derivative of the loss with respect to that unit's z). g′ is the derivative of the activation. η is the learning rate, g the gradient, v the accumulated velocity and β the momentum coefficient (usually 0.9).</p>
+
+<h2 id="derin-ogrenme-ve-evrisimli-aglar-9-hafta">Deep learning and CNNs (week 9)</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>Output size of convolution and pooling</td><td class="m">⌊(n + 2p − k)/s⌋ + 1</td></tr>
+<tr><td>Convolution (the filter is not flipped)</td><td class="m">output cell = Σ (input × filter) over the window + bias</td></tr>
+<tr><td>Pooling</td><td class="m">max: the largest value in the window · average: the mean of the window · no parameters</td></tr>
+<tr><td>Parameters of a convolution layer</td><td class="m">(k_h·k_w·C_in + 1)·C_out</td></tr>
+<tr><td>Tensor shapes (PyTorch)</td><td class="m">(batch, channels, height, width); nn.Linear(a, b): (N, a) → (N, b)</td></tr>
+<tr><td>Batch normalization</td><td class="m">x̂ = (x − μ_B)/√(σ²_B + ε), y = γx̂ + β; statistics across the examples (and the positions in a convolution), 2 learned parameters (γ, β) per neuron or channel</td></tr>
+<tr><td>Initialization (He · Xavier)</td><td class="m">Var(w) = 2/n_in (ReLU) · Var(w) = 2/(n_in + n_out)</td></tr>
+<tr><td>Dropout</td><td class="m">in training every unit is switched off with probability p and the rest are multiplied by 1/(1 − p); nothing is switched off at test time</td></tr>
+<tr><td>Early stopping with patience P</td><td class="m">stop when the validation loss fails to beat its best value for P epochs in a row; keep the weights of the best epoch</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Here:</b> n is one side of the input, k one side of the filter, p the padding (the number of zeros added at the edge) and s the stride; ⌊ ⌋ means rounding down. k_h and k_w are the height and width of the filter, and C_in and C_out are the numbers of input and output channels (C_out = the number of filters). μ_B and σ²_B are the mean and variance of the mini-batch, and γ and β are the learned scale and shift. n_in and n_out are the numbers of units entering and leaving the layer.</p>
+
+<h2 id="gozetimsiz-ogrenme-ve-naive-bayes-11-hafta">Unsupervised learning and naive Bayes (week 11)</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>k-means iteration</td><td class="m">assign every point to the nearest centre, then move every centre to the mean of its points</td></tr>
+<tr><td>Objective J (within-cluster sum of squares)</td><td class="m">J = Σ (distance of a point to its own centre)²; it never increases at any step</td></tr>
+<tr><td>Elbow · silhouette</td><td class="m">the k after which J drops only a little · s = (b − a)/max(a, b), s ∈ [−1, 1], larger is better</td></tr>
+<tr><td>Single · complete · average linkage</td><td class="m">smallest · largest · average distance between members; dendrogram height = merge distance</td></tr>
+<tr><td>DBSCAN (ε, minPts)</td><td class="m">core: ≥ minPts points within ε (itself included) · border: an ε-neighbour of a core point · the rest: noise</td></tr>
+<tr><td>PCA</td><td class="m">centre the data, S = XᵀX/(n − 1); directions = eigenvectors of S; share of component j = λⱼ/Σλ</td></tr>
+<tr><td>2×2 eigenvalues</td><td class="m">λ² − (s₁₁ + s₂₂)λ + (s₁₁s₂₂ − s₁₂²) = 0</td></tr>
+<tr><td>Anomaly (z-score)</td><td class="m">z = (x − μ)/σ; flag it if |z| &gt; 3</td></tr>
+<tr><td>Bayes' rule</td><td class="m">P(c | x) = P(x | c)·P(c)/P(x)</td></tr>
+<tr><td>Naive Bayes (with Laplace smoothing)</td><td class="m">P(c)·Π P(w | c), &nbsp;P(w | c) = (count(w, c) + 1)/(total words in c + |V|)</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Here:</b> a is the average distance of a point to the points in its own cluster and b the average distance to the nearest other cluster. ε is the neighbourhood radius and minPts the number of points needed to be a core point. X is the centred data matrix, S the covariance matrix and λ an eigenvalue; s₁₁ and s₂₂ are the variances on the diagonal and s₁₂ the covariance. μ and σ are the mean and standard deviation of the normal data. P(c) is the prior of the class (the share of documents in that class) and |V| the number of distinct words in the vocabulary.</p>
+
+<h2 id="finalde-yok-diziler-10-hafta-ve-pekistirmeli-ogrenme-12-hafta">Not on the final: sequences (week 10) and reinforcement learning (week 12)</h2>
+<details class="aside"><summary>Show the formulas of these two weeks (not asked on the final)</summary><div class="body">
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>RNN</td><td class="m">hₜ = tanh(W·xₜ + U·hₜ₋₁ + b)</td></tr>
+<tr><td>LSTM</td><td class="m">cₜ = fₜ⊙cₜ₋₁ + iₜ⊙gₜ, hₜ = oₜ⊙tanh(cₜ)</td></tr>
+<tr><td>GRU</td><td class="m">hₜ = (1 − zₜ)⊙hₜ₋₁ + zₜ⊙h′ₜ</td></tr>
+<tr><td>RNN / LSTM / GRU parameters</td><td class="m">k·(h·(d + h) + h), k = 1 / 4 / 3</td></tr>
+<tr><td>Attention</td><td class="m">softmax(Q·Kᵀ/√dₖ)·V (softmax on every row)</td></tr>
+<tr><td>Cosine similarity</td><td class="m">u·v / (‖u‖·‖v‖)</td></tr>
+<tr><td>Number of skip-gram pairs</td><td class="m">sum over the words of the number of neighbours in the window (window 1: 2(n − 1))</td></tr>
+<tr><td>Discounted return</td><td class="m">G = r₁ + γr₂ + γ²r₃ + …</td></tr>
+<tr><td>Q-learning</td><td class="m">Q ← Q + α·[r + γ·max Q(s′, ·) − Q]</td></tr>
+<tr><td>TD(0)</td><td class="m">V(s) ← V(s) + α·[r + γV(s′) − V(s)]</td></tr>
+<tr><td>ε-greedy</td><td class="m">P(best) = 1 − ε + ε/|A|, the other actions ε/|A|</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Here:</b> xₜ is the input, hₜ the hidden state and cₜ the cell state; f, i and o are the forget, input and output gates, g the candidate and z the update gate; ⊙ is element-wise multiplication. d is the input size and h the hidden size. Q, K and V are the query, key and value matrices and dₖ is the key size. r is the reward, γ the discount factor, α the learning rate, s′ the next state and |A| the number of actions.</p>
+</div></details>
+
+<h2 id="log2-tablosu">log₂ and entropy table for the no-calculator exam</h2>
+<div class="two-col">
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>p = k/n</th><th class="num">−log₂ p</th><th class="num">H(p) two classes</th></tr></thead><tbody>
+<tr><td>1/2</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+<tr><td>1/3</td><td class="num">1.585</td><td class="num">0.918</td></tr>
+<tr><td>2/3</td><td class="num">0.585</td><td class="num">0.918</td></tr>
+<tr><td>1/4</td><td class="num">2.000</td><td class="num">0.811</td></tr>
+<tr><td>3/4</td><td class="num">0.415</td><td class="num">0.811</td></tr>
+<tr><td>1/5</td><td class="num">2.322</td><td class="num">0.722</td></tr>
+<tr><td>2/5</td><td class="num">1.322</td><td class="num">0.971</td></tr>
+<tr><td>3/5</td><td class="num">0.737</td><td class="num">0.971</td></tr>
+<tr><td>4/5</td><td class="num">0.322</td><td class="num">0.722</td></tr>
+<tr><td>1/6</td><td class="num">2.585</td><td class="num">0.650</td></tr>
+<tr><td>5/6</td><td class="num">0.263</td><td class="num">0.650</td></tr>
+<tr><td>1/7</td><td class="num">2.807</td><td class="num">0.592</td></tr>
+<tr><td>2/7</td><td class="num">1.807</td><td class="num">0.863</td></tr>
+<tr><td>3/7</td><td class="num">1.222</td><td class="num">0.985</td></tr>
+<tr><td>4/7</td><td class="num">0.807</td><td class="num">0.985</td></tr>
+<tr><td>5/7</td><td class="num">0.485</td><td class="num">0.863</td></tr>
+<tr><td>6/7</td><td class="num">0.222</td><td class="num">0.592</td></tr>
+<tr><td>1/8</td><td class="num">3.000</td><td class="num">0.544</td></tr>
+<tr><td>3/8</td><td class="num">1.415</td><td class="num">0.954</td></tr>
+<tr><td>5/8</td><td class="num">0.678</td><td class="num">0.954</td></tr>
+<tr><td>7/8</td><td class="num">0.193</td><td class="num">0.544</td></tr>
+</tbody></table></div>
+<div data-widget="fig" data-fig="surprise" data-caption="The curves of the two columns of the table. −log₂ p is the amount of information of an outcome with probability p: it grows by one bit every time p is halved. The two-class entropy H(p) takes its largest value, 1 bit, at p = 0.5 and is zero in a pure node (p = 0 or 1)."></div>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>x</th><th class="num">e⁻ˣ</th><th class="num">eˣ</th><th class="num">σ(x)</th></tr></thead><tbody>
+<tr><td>0</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.500</td></tr>
+<tr><td>0.2</td><td class="num">0.819</td><td class="num">1.221</td><td class="num">0.550</td></tr>
+<tr><td>0.4</td><td class="num">0.670</td><td class="num">1.492</td><td class="num">0.599</td></tr>
+<tr><td>0.5</td><td class="num">0.607</td><td class="num">1.649</td><td class="num">0.622</td></tr>
+<tr><td>0.6</td><td class="num">0.549</td><td class="num">1.822</td><td class="num">0.646</td></tr>
+<tr><td>0.8</td><td class="num">0.449</td><td class="num">2.226</td><td class="num">0.690</td></tr>
+<tr><td>1</td><td class="num">0.368</td><td class="num">2.718</td><td class="num">0.731</td></tr>
+<tr><td>1.2</td><td class="num">0.301</td><td class="num">3.320</td><td class="num">0.769</td></tr>
+<tr><td>1.4</td><td class="num">0.247</td><td class="num">4.055</td><td class="num">0.802</td></tr>
+<tr><td>1.5</td><td class="num">0.223</td><td class="num">4.482</td><td class="num">0.818</td></tr>
+<tr><td>1.6</td><td class="num">0.202</td><td class="num">4.953</td><td class="num">0.832</td></tr>
+<tr><td>1.8</td><td class="num">0.165</td><td class="num">6.050</td><td class="num">0.858</td></tr>
+<tr><td>2</td><td class="num">0.135</td><td class="num">7.389</td><td class="num">0.881</td></tr>
+<tr><td>2.5</td><td class="num">0.082</td><td class="num">12.182</td><td class="num">0.924</td></tr>
+<tr><td>3</td><td class="num">0.050</td><td class="num">20.086</td><td class="num">0.953</td></tr>
+<tr><td>3.5</td><td class="num">0.030</td><td class="num">33.115</td><td class="num">0.971</td></tr>
+<tr><td>4</td><td class="num">0.018</td><td class="num">54.598</td><td class="num">0.982</td></tr>
+<tr><td>5</td><td class="num">0.007</td><td class="num">148.413</td><td class="num">0.993</td></tr>
+</tbody></table></div>
+</div>
+<p class="small">ln 2 = 0.693 · ln 3 = 1.099 · ln 4 = 1.386 · ln 5 = 1.609 · ln 6 = 1.792 · ln 7 = 1.946 · ln 11 = 2.398 · √2 = 1.414 · √5 = 2.236 · σ(−x) = 1 − σ(x).</p>
+
+<h2 id="terimlerin-ingilizce-karsiliklari">Turkish–English term list</h2>
+<div class="table-wrap"><table class="simple compact">
+<thead><tr><th>English</th><th>Turkish</th><th>English</th><th>Turkish</th></tr></thead>
+<tbody>
+<tr><td>supervised learning</td><td><span lang="tr">gözetimli / denetimli öğrenme</span></td><td>unsupervised learning</td><td><span lang="tr">gözetimsiz öğrenme</span></td></tr>
+<tr><td>reinforcement learning</td><td><span lang="tr">pekiştirmeli öğrenme</span></td><td>feature</td><td><span lang="tr">öznitelik</span></td></tr>
+<tr><td>feature selection / extraction</td><td><span lang="tr">öznitelik seçimi / çıkarımı</span></td><td>label</td><td><span lang="tr">etiket</span></td></tr>
+<tr><td>hypothesis space</td><td><span lang="tr">hipotez uzayı</span></td><td>inductive bias</td><td><span lang="tr">tümevarımsal yanlılık</span></td></tr>
+<tr><td>generalization</td><td><span lang="tr">genelleme</span></td><td>overfitting / underfitting</td><td><span lang="tr">aşırı / yetersiz uyum</span></td></tr>
+<tr><td>bias · variance</td><td><span lang="tr">yanlılık · varyans</span></td><td>regularization</td><td><span lang="tr">düzenlileştirme</span></td></tr>
+<tr><td>cross-validation</td><td><span lang="tr">çapraz doğrulama</span></td><td>data leakage</td><td><span lang="tr">veri sızıntısı</span></td></tr>
+<tr><td>confusion matrix</td><td><span lang="tr">karmaşıklık (karışıklık) matrisi</span></td><td>precision · recall (sensitivity)</td><td><span lang="tr">kesinlik · duyarlılık</span></td></tr>
+<tr><td>specificity</td><td><span lang="tr">özgüllük</span></td><td>AUC</td><td><span lang="tr">eğri altındaki alan</span></td></tr>
+<tr><td>PCA</td><td><span lang="tr">temel bileşen analizi</span></td><td>curse of dimensionality</td><td><span lang="tr">boyut laneti</span></td></tr>
+<tr><td>least squares</td><td><span lang="tr">en küçük kareler</span></td><td>gradient descent</td><td><span lang="tr">gradyan inişi</span></td></tr>
+<tr><td>learning rate</td><td><span lang="tr">öğrenme oranı</span></td><td>decision boundary</td><td><span lang="tr">karar sınırı</span></td></tr>
+<tr><td>perceptron</td><td><span lang="tr">algılayıcı</span></td><td>log-loss / cross-entropy</td><td><span lang="tr">log kaybı / çapraz entropi</span></td></tr>
+<tr><td>information gain · gain ratio</td><td><span lang="tr">bilgi kazancı · kazanç oranı</span></td><td>pruning</td><td><span lang="tr">budama</span></td></tr>
+<tr><td>decision stump</td><td><span lang="tr">karar kütüğü</span></td><td>bagging</td><td><span lang="tr">torbalama</span></td></tr>
+<tr><td>bootstrap sample</td><td><span lang="tr">önyükleme örneklemi</span></td><td>out-of-bag (OOB) error</td><td><span lang="tr">torba dışı hata</span></td></tr>
+<tr><td>boosting</td><td><span lang="tr">artırma</span></td><td>stacking</td><td><span lang="tr">yığma</span></td></tr>
+<tr><td>support vector</td><td><span lang="tr">destek vektörü</span></td><td>margin</td><td><span lang="tr">marj(in)</span></td></tr>
+<tr><td>soft margin</td><td><span lang="tr">esnek/yumuşak marj</span></td><td>hinge loss</td><td><span lang="tr">menteşe kaybı</span></td></tr>
+<tr><td>slack variable</td><td><span lang="tr">gevşek değişken</span></td><td>kernel trick</td><td><span lang="tr">çekirdek hilesi</span></td></tr>
+<tr><td>activation function</td><td><span lang="tr">etkinleştirme işlevi</span></td><td>backpropagation</td><td><span lang="tr">geri yayılım</span></td></tr>
+<tr><td>forward pass</td><td><span lang="tr">ileri yayılım</span></td><td>vanishing gradient</td><td><span lang="tr">kaybolan gradyan</span></td></tr>
+<tr><td>early stopping</td><td><span lang="tr">erken durdurma</span></td><td>dropout</td><td><span lang="tr">seyreltme</span></td></tr>
+<tr><td>batch normalization</td><td><span lang="tr">toplu normalleştirme</span></td><td>convolution · padding · stride</td><td><span lang="tr">evrişim · dolgu · adım</span></td></tr>
+<tr><td>pooling</td><td><span lang="tr">havuzlama</span></td><td>transfer learning · fine-tuning</td><td><span lang="tr">aktarımlı öğrenme · ince ayar</span></td></tr>
+</tbody></table></div>
+
+</div></main>
+
+</body>
+</html>
