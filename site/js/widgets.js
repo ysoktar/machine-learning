@@ -1517,7 +1517,7 @@ W.rnnparams = () => {
 
 W.w2v = () => {
   const { el, body } = frame(L("Word2Vec eğitim çiftleri: skip-gram ve CBOW", "Word2Vec training pairs: skip-gram and CBOW"));
-  const sent = h("input", { type: "text", value: L("öğrenci sınav öncesi evde ders çalışmayı sever", "the student likes to study at home before exams"), style: { width: "100%" } });
+  const sent = h("input", { type: "text", value: L("öğrenci sınav öncesi evde ders çalışmayı sever", "the student likes to study before exams"), style: { width: "100%" } });
   const win = h("input", { type: "text", value: "2", style: { width: "3rem" } });
   const out = outBox();
   body.append(h("label", { class: "block" }, L("cümle ", "sentence "), sent), h("div", { class: "controls" }, h("label", {}, L("pencere (her yönde komşu) ", "window (neighbours on each side) "), win)), out);

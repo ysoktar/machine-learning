@@ -258,7 +258,7 @@ export const FIG = {
   },
 
   w2vwin: () => {
-    const w = L(["öğrenci", "sınav", "öncesi", "evde", "ders", "çalışmayı", "sever"], ["students", "love", "studying", "at", "home", "before", "exams"]);
+    const w = L(["öğrenci", "sınav", "öncesi", "evde", "ders", "çalışmayı", "sever"], ["the", "student", "likes", "to", "study", "before", "exams"]);
     const bw = 68, gap = 6;
     let s = DEFS;
     w.forEach((t, i) => {
