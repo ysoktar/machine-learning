@@ -1581,16 +1581,26 @@ W.kmeans = () => {
   const pts = area("1 1\n1.5 2\n3 4\n5 7\n3.5 5\n4.5 5\n3.5 4.5", 5), cen = area("1 1\n5 7", 3);
   const its = h("input", { type: "text", value: "3", style: { width: "3rem" } });
   const out = outBox();
+  let shown = 0, cache = [];
+  const title = h("strong");
+  const back = button(L("Önceki yineleme", "Previous iteration"), () => { shown--; show(); });
+  const fwd = button(L("Sonraki yineleme", "Next iteration"), () => { shown++; show(); }, "primary");
+  const show = () => {
+    title.textContent = L(`${shown + 1}. yineleme / ${cache.length}`, `Iteration ${shown + 1} / ${cache.length}`);
+    back.disabled = shown === 0; fwd.disabled = shown >= cache.length - 1;
+    put(out, ...cache[shown]);
+  };
   body.append(h("div", { class: "two-col" }, h("div", {}, h("p", { class: "field-hint" }, L("Noktalar (her satır bir nokta; tek ya da iki sayı)", "Points (one point per line; one or two numbers)")), pts), h("div", {}, h("p", { class: "field-hint" }, L("Başlangıç merkezleri (k satır)", "Starting centres (k lines)")), cen)),
-    h("div", { class: "controls" }, h("label", {}, L("yineleme sayısı ", "number of iterations "), its)), out);
+    h("div", { class: "controls" }, h("label", {}, L("yineleme sayısı ", "number of iterations "), its)), h("div", { class: "controls" }, back, fwd, title), out);
   live(body, () => {
+    cache = []; back.disabled = fwd.disabled = true; title.textContent = "";
     const P = matRows(pts.value), C0 = matRows(cen.value);
     if (P.length < 2 || !C0.length) return put(out, errorBox(L("Noktaları ve en az bir merkezi yazın.", "Write the points and at least one centre.")));
     const dim = P[0].length;
     if (P.some((p) => p.length !== dim) || C0.some((c) => c.length !== dim)) return put(out, errorBox(L("Bütün noktalar ve merkezler aynı boyutta olmalı.", "All points and centres must have the same size.")));
     const n = Math.min(10, Math.max(1, Math.round(readNumber(its.value)) || 1));
     let C = C0.map((c) => c.slice()), prev = null;
-    const blocks = [];
+    const pages = [];
     let assign = [];
     for (let t = 1; t <= n; t++) {
       const D = P.map((p) => C.map((c) => d2(p, c)));
@@ -1599,16 +1609,17 @@ W.kmeans = () => {
       const sse = ml.sum(P.map((p, i) => d2(p, NC[assign[i]])));
       const groups = C.map((_, j) => P.map((p, i) => [p, i]).filter(([, i]) => assign[i] === j).map(([p]) => ptTxt(p)));
       const same = prev && prev.every((a, i) => a === assign[i]);
-      blocks.push(h("h4", {}, L(`${t}. yineleme`, `Iteration ${t}`)),
+      pages.push([clusterPic(P, assign, C),
         table([L("Nokta", "Point"), ...C.map((c, j) => L(`m${sub(j + 1)} = ${ptTxt(c)} uzaklık²`, `m${sub(j + 1)} = ${ptTxt(c)} distance²`)), L("küme", "cluster")], P.map((p, i) => [ptTxt(p), ...D[i].map((v, j) => ({ v: f(v), cls: j === assign[i] ? "num hlc" : "num" })), `${L("küme", "cluster")} ${assign[i] + 1}`]), { cls: "center compact" }),
         steps([
           { what: L("Her nokta, uzaklık karesi en küçük olan merkezin kümesine atanır.", "Each point is assigned to the cluster of the centre with the smallest squared distance."), calc: groups.map((g, j) => `${L("küme", "cluster")} ${j + 1}: {${g.join(", ")}}`).join(";  ") },
           { what: L("Her merkez, kümesindeki noktaların ortalaması olur.", "Each centre becomes the mean of the points in its cluster."), formula: "mⱼ = (1/|Cⱼ|)·Σ x", calc: NC.map((c, j) => `m${sub(j + 1)} = ${ptTxt(c)}`).join(";  ") },
           { what: L("Kare hataların toplamı (küçük olması iyi).", "The sum of squared errors (smaller is better)."), formula: "SSE = Σ ‖x − m‖²", calc: "SSE", result: f(sse), note: same ? L("Atamalar bir önceki yinelemeyle aynı: algoritma yakınsadı.", "The assignments are the same as in the previous iteration: the algorithm has converged.") : null },
-        ]));
+        ])]);
       prev = assign; C = NC;
     }
-    put(out, clusterPic(P, assign, C), ...blocks);
+    // one iteration at a time: the picture and its tables, stepped with buttons kept outside the output
+    cache = pages; shown = Math.min(shown, pages.length - 1); show();
   });
   return el;
 };

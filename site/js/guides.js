@@ -38,7 +38,7 @@ export const GUIDE = {
   },
   kmeans: {
     what: "Verdiğiniz noktalar ve başlangıç merkezleriyle k-ortalamaları yineleme yineleme yürütür: her yinelemede uzaklık kareleri tablosu, atama, yeni merkezler ve SSE.",
-    tryit: ["Varsayılan veri derste çözülen örnektir: 2. yinelemede C'nin ikinci kümeye geçtiğini görün.", "Merkezleri “3 4” ve “4.5 5” yapın: Problem 1(a).", "Kendi noktalarınızı ve merkezlerinizi yazın; tek boyutlu veri de olur."],
+    tryit: ["Varsayılan veri derste çözülen örnektir. “Sonraki yineleme” düğmesiyle ilerleyin ve 2. yinelemede C'nin ikinci kümeye geçtiğini görün.", "Merkezleri “3 4” ve “4.5 5” yapın: Problem 1(a).", "Kendi noktalarınızı ve merkezlerinizi yazın; tek boyutlu veri de olur."],
     see: "SSE her yinelemede azalır ya da aynı kalır; atamalar değişmeyince algoritma durur. Kötü başlangıç daha çok yineleme gerektirir.",
   },
   linkage: {
@@ -297,7 +297,7 @@ export const GUIDE_EN = {
   },
   kmeans: {
     what: "This tool runs k-means iteration by iteration with the points and the starting centres you give: in every iteration it shows the table of squared distances, the assignment, the new centres and the SSE.",
-    tryit: ["The default data is the example solved in class: see that C moves to the second cluster in iteration 2.", "Set the centres to “3 4” and “4.5 5”: this is Problem 1(a).", "Write your own points and centres; one-dimensional data also works."],
+    tryit: ["The default data is the example solved in class. Step forward with “Next iteration” and see that C moves to the second cluster in iteration 2.", "Set the centres to “3 4” and “4.5 5”: this is Problem 1(a).", "Write your own points and centres; one-dimensional data also works."],
     see: "The SSE decreases or stays the same in every iteration; when the assignments stop changing, the algorithm stops. A bad start needs more iterations.",
   },
   linkage: {
