@@ -13,7 +13,9 @@
 <body data-page="index">
 <main><div class="content">
 
-<section class="hero">
+<div data-widget="countdown" data-size="big"></div>
+
+<section class="hero solo">
   <div>
     <h1>Yapay Öğrenme</h1>
     <p class="lead">Dersin tamamı tek yerde: 12 haftanın konusu birbirine bağlanan tek bir akışla, sınavda elle yapılan her hesap için
@@ -25,7 +27,6 @@
       <a class="btn" href="drill.html">Alıştırma üreteci</a>
     </div>
   </div>
-  <div data-widget="countdown"></div>
 </section>
 
 
@@ -48,18 +49,18 @@
 <div class="table-wrap"><table class="simple compact">
   <thead><tr><th>Hafta</th><th>Tarih</th><th>Konu</th><th>Uygulama (son teslim çarşamba 23:59)</th></tr></thead>
   <tbody>
-    <tr><td>1</td><td>14–18 Eyl</td><td><a href="w1-intro.html">Giriş ve temel kavramlar</a></td><td>— (U1: 27 Eyl pazar)</td></tr>
-    <tr><td>2</td><td>21–25 Eyl</td><td><a href="w2-data.html">Veri, öznitelik ve değerlendirme</a></td><td>U1 veri ve değerlendirme · 27 Eyl</td></tr>
-    <tr><td>3</td><td>28 Eyl–2 Eki</td><td><a href="w3-knn.html">Gözetimli öğrenme, kNN, model seçimi</a></td><td>U2 kNN · 7 Eki; proje önerisi 2 Eki</td></tr>
-    <tr><td>4</td><td>5–9 Eki</td><td><a href="w4-linear.html">Doğrusal modeller</a></td><td>U3 · 14 Eki</td></tr>
-    <tr><td>5</td><td>12–16 Eki</td><td><a href="w5-trees.html">Karar ağaçları</a></td><td>U4 · 21 Eki</td></tr>
-    <tr><td>6</td><td>19–23 Eki</td><td><a href="w6-ensembles.html">Topluluk yöntemleri</a></td><td>U5 · 28 Eki</td></tr>
-    <tr><td>7</td><td>26–30 Eki</td><td><a href="w7-svm.html">Destek vektör makineleri</a></td><td>U6 · 4 Kas</td></tr>
-    <tr><td>8</td><td>2–6 Kas</td><td><a href="w8-nn.html">Yapay sinir ağları</a> (iki normal ders, sınav yok)</td><td>U7 MLP · <strong>18 Kas</strong></td></tr>
-    <tr><td>9</td><td>9–13 Kas</td><td><strong>ARA SINAV 9 Kas 16:30</strong>; <a href="w9-cnn.html">derin öğrenme pratiği ve CNN</a></td><td>U8 · 25 Kas; proje ara raporu 20 Kas</td></tr>
-    <tr><td>10</td><td>16–20 Kas</td><td><a href="w10-seq.html">RNN/LSTM, dikkat, Transformer, gömmeler, LLM</a></td><td>U9 · 2 Ara</td></tr>
-    <tr><td>11</td><td>23–27 Kas</td><td><a href="w11-unsup.html">Gözetimsiz ve olasılıksal öğrenme (k-ortalamalar, GMM/EM, Naive Bayes)</a></td><td>U10 · 9 Ara</td></tr>
-    <tr><td>12</td><td>30 Kas–4 Ara</td><td><a href="w12-rl.html">Pekiştirmeli öğrenme, güvenilir ML</a>, proje sunumları</td><td>Proje videosu 4 Ara</td></tr>
+    <tr><td>1 <span class="fin-tag in">finalde var</span></td><td>14–18 Eyl</td><td><a href="w1-intro.html">Giriş ve temel kavramlar</a></td><td>— (U1: 27 Eyl pazar)</td></tr>
+    <tr><td>2 <span class="fin-tag in">finalde var</span></td><td>21–25 Eyl</td><td><a href="w2-data.html">Veri, öznitelik ve değerlendirme</a></td><td>U1 veri ve değerlendirme · 27 Eyl</td></tr>
+    <tr><td>3 <span class="fin-tag in">finalde var</span></td><td>28 Eyl–2 Eki</td><td><a href="w3-knn.html">Gözetimli öğrenme, kNN, model seçimi</a></td><td>U2 kNN · 7 Eki; proje önerisi 2 Eki</td></tr>
+    <tr><td>4 <span class="fin-tag in">finalde var</span></td><td>5–9 Eki</td><td><a href="w4-linear.html">Doğrusal modeller</a></td><td>U3 · 14 Eki</td></tr>
+    <tr><td>5 <span class="fin-tag in">finalde var</span></td><td>12–16 Eki</td><td><a href="w5-trees.html">Karar ağaçları</a></td><td>U4 · 21 Eki</td></tr>
+    <tr><td>6 <span class="fin-tag in">finalde var</span></td><td>19–23 Eki</td><td><a href="w6-ensembles.html">Topluluk yöntemleri</a></td><td>U5 · 28 Eki</td></tr>
+    <tr><td>7 <span class="fin-tag in">finalde var</span></td><td>26–30 Eki</td><td><a href="w7-svm.html">Destek vektör makineleri</a></td><td>U6 · 4 Kas</td></tr>
+    <tr><td>8 <span class="fin-tag in">finalde var</span></td><td>2–6 Kas</td><td><a href="w8-nn.html">Yapay sinir ağları</a> (iki normal ders, sınav yok)</td><td>U7 MLP · <strong>18 Kas</strong></td></tr>
+    <tr><td>9 <span class="fin-tag in">finalde var</span></td><td>9–13 Kas</td><td><strong>ARA SINAV 9 Kas 16:30</strong>; <a href="w9-cnn.html">derin öğrenme pratiği ve CNN</a></td><td>U8 · 25 Kas; proje ara raporu 20 Kas</td></tr>
+    <tr class="fin-off"><td>10 <span class="fin-tag out">finalde yok</span></td><td>16–20 Kas</td><td><a href="w10-seq.html">RNN/LSTM, dikkat, Transformer, gömmeler, LLM</a></td><td>U9 · 2 Ara</td></tr>
+    <tr><td>11 <span class="fin-tag in">finalde var</span></td><td>23–27 Kas</td><td><a href="w11-unsup.html">Gözetimsiz ve olasılıksal öğrenme (k-ortalamalar, GMM/EM, Naive Bayes)</a></td><td>U10 · 9 Ara</td></tr>
+    <tr class="fin-off"><td>12 <span class="fin-tag out">finalde yok</span></td><td>30 Kas–4 Ara</td><td><a href="w12-rl.html">Pekiştirmeli öğrenme, güvenilir ML</a>, proje sunumları</td><td>Proje videosu 4 Ara</td></tr>
     <tr class="hl"><td>Final</td><td>17 Ara Perşembe 14:50</td><td><a href="exam-final.html">Final sınavı</a> (1–9. ve 11. haftalar)</td><td>Video ve son rapor 18 Ara</td></tr>
   </tbody>
 </table></div>

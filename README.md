@@ -4,8 +4,6 @@ BİL/YAP 470 – BİL 570 Yapay Öğrenme (2026–2027 Güz) dersinin baştan so
 tek bir akış olarak anlatılır: her hafta bir önceki haftanın eksiğini kapatır ve bir sonrakine bağlanır. Sınavlar kâğıt
 üzerinde ve hesap makinesizdir; site bu yüzden her elle hesabı adım adım öğretir ve sınırsız alıştırma üretir.
 
-**Site:** GitHub Pages
-
 ## Ne var?
 
 **Konular (12 hafta, tek bölüm).** Giriş ve temel kavramlar; veri, öznitelik ve değerlendirme (PCA, ROC-AUC); kNN ve

@@ -2,9 +2,15 @@
 // A page only contains its article; <div data-widget="name"> placeholders are filled by js/widgets.js.
 import { h, $, $$, store, L, LANG } from "./lib/ui.js";
 
-export const REPO = "";
 /** Midterm: 9 November 2026, 16:30 Istanbul time (UTC+3). */
 export const MIDTERM = new Date("2026-11-09T16:30:00+03:00");
+
+/** Weeks that the final (17 December) does not cover: week 12 slide 28, "10. ve 12. haftalar sınavda yok". */
+export const OFF_FINAL = new Set([10, 12]);
+/** A small "on the final / not on the final" tag for a week. */
+export const finTag = (week) => (OFF_FINAL.has(Number(week))
+  ? h("span", { class: "fin-tag out", title: L("Final sınavının kapsamında değil (12. hafta slaytı, s. 28)", "Not covered by the final exam (week 12 slides, p. 28)") }, L("finalde yok", "not on final"))
+  : h("span", { class: "fin-tag in", title: L("Final sınavının kapsamında", "Covered by the final exam") }, L("finalde var", "on final")));
 
 /** Site map: one list of topics for the whole course, then exams and practice. */
 const NAV_SRC = [
@@ -114,9 +120,7 @@ function buildHeader() {
   const pill = left
     ? h("a", { class: "exam-pill", href: "exam-midterm.html", title: "Ara sınav: 9 Kasım 2026 Pazartesi, 16:30" }, h("span", { class: "ic ic-clock", "aria-hidden": "true" }), h("span", { class: "long" }, "Ara sınava "), left.d > 0 ? `${left.d} g ${left.h} sa` : `${left.h} sa ${left.m} dk`)
     : h("a", { class: "exam-pill", href: href("exam-final"), title: L("Final: 17 Aralık Perşembe 14:50", "Final: Thursday 17 December, 14:50") }, L("Final: 17 Aralık", "Final: 17 Dec"));
-  const gh = h("a", { class: "icon-btn", href: REPO, target: "_blank", rel: "noopener", title: L("GitHub'daki kaynak kod", "Source code on GitHub"), "aria-label": L("GitHub'daki kaynak kod", "Source code on GitHub") });
-  gh.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg>';
-  return h("header", { class: "site-header" }, menu, brand, h("div", { class: "header-spacer" }), h("div", { class: "header-actions" }, pill, langBtn, enBtn, gh, themeBtn));
+  return h("header", { class: "site-header" }, menu, brand, h("div", { class: "header-spacer" }), h("div", { class: "header-actions" }, pill, langBtn, enBtn, themeBtn));
 }
 
 const studiedKey = (id) => `studied:${id}`;
@@ -129,6 +133,7 @@ function buildSidebar(current) {
         h("span", {}, it.title,
           store.get(studiedKey(it.id), false) ? h("span", { class: "nav-check", title: L("Çalıştım olarak işaretlendi", "Marked as studied") }, "✓") : null),
         it.week ? h("span", { class: "nav-week" }, `${L("H", "W")}${it.week}`) : null);
+      if (it.week && OFF_FINAL.has(it.week)) { a.classList.add("nav-off"); a.title = L("Finalde yok", "Not on the final"); }
       if (LANG === "en" && !EN_READY.has(it.id)) a.append(h("span", { class: "nav-tr", title: "Not translated yet: opens in Turkish" }, "TR"));
       if (it.id === current) a.setAttribute("aria-current", "page");
       ol.append(h("li", {}, a));
@@ -141,7 +146,7 @@ function buildSidebar(current) {
 function buildKicker(info) {
   // only the week number tells the reader where they are; the part name above every title was noise
   if (!info?.week) return null;
-  return h("div", { class: "kicker" }, h("span", { class: "chip" }, L(`${info.week}. hafta`, `Week ${info.week}`)));
+  return h("div", { class: "kicker" }, h("span", { class: "chip" }, L(`${info.week}. hafta`, `Week ${info.week}`)), " ", finTag(info.week));
 }
 function buildPager(id) {
   const i = ALL.findIndex((p) => p.id === id);
@@ -157,7 +162,7 @@ function buildFooter() {
         "An unofficial study site made by a student for BİL/YAP 470 – BİL 570 Machine Learning (Fall 2026–2027). "),
       L("Ders slaytlarının kendisi burada yok; anlatımlar ve örnekler yeniden yazıldı, bütün sayısal çözümler sitedeki hesaplayıcılarla (ve testlerle) doğrulandı. ",
         "The course slides themselves are not here; the explanations and examples were rewritten, and every numerical solution was checked with the site's calculators (and tests). "),
-      L("Kesin bilgi için ders platformunu ve izlenceyi esas alın. ", "For authoritative information, go by the course platform and the syllabus. "), h("a", { href: REPO }, L("Kaynak kod", "Source code"))));
+      L("Kesin bilgi için ders platformunu ve izlenceyi esas alın.", "For authoritative information, go by the course platform and the syllabus.")));
 }
 
 /** "Studied" toggle under the H1 (stored per browser). */
@@ -481,6 +486,12 @@ async function init() {
   const content = $(".content", main);
   const h1 = $("h1", content);
   const kicker = buildKicker(info);
+  // glossary: a term whose page links all point to weeks 10 or 12 is not on the final
+  for (const dd of $$("dl dd", main)) {
+    const pages = [...dd.querySelectorAll("a.see")].map((x) => x.getAttribute("href") || "");
+    const dt = dd.previousElementSibling;
+    if (dt?.tagName === "DT" && pages.length && pages.every((p) => /^w1[02]-/.test(p))) dt.append(" ", finTag(pages[0].startsWith("w10-") ? 10 : 12));
+  }
   if (h1 && kicker) h1.before(kicker);
   if (h1 && id !== "index") ($(":scope > .lead", content) || h1).after(buildStudied(id));
   const howto = buildHowto(id, info);

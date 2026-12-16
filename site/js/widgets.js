@@ -959,16 +959,17 @@ export const HYPER = L(HYPER_TR, HYPER_EN);
 W.hyper = (ds) => {
   const { el, body } = frame(L("“X artarsa?” alıştırması", "“What if X increases?” practice"), L("Alıştırma", "Practice"));
   const models = ml.uniq(HYPER.map((r) => r.m));
-  const filt = select("model ", [["", L("hepsi", "all")], ...models.map((m) => [m, m])], ds.model || "");
+  const offM = (m) => /^(RNN|Pekiştirmeli|Reinforcement)/.test(m);
+  const filt = select("model ", [["final", L("finaldeki konuların hepsi", "all final topics")], ["", L("hepsi (finalde olmayanlar dahil)", "all (including topics not on the final)")], ...models.map((m) => [m, offM(m) ? `${m}${L(" (finalde yok)", " (not on final)")}` : m])], ds.model || "final");
   const out = outBox();
   const opts = [["", "?"], ["↑", L("artar ↑", "increases ↑")], ["↓", L("azalır ↓", "decreases ↓")], ["=", L("değişmez =", "unchanged =")]];
   body.append(h("p", { class: "field-hint" }, L("Her satırda yanlılık, varyans ve aşırı uyum riskini seçin, sonra denetleyin. Kural: model esnekleşiyorsa yanlılık düşer, varyans ve risk yükselir; katılaşıyorsa tersi.", "In each row choose bias, variance and overfitting risk, then check. The rule: if the model gets more flexible, bias falls and variance and risk rise; if it gets stiffer, the opposite.")),
     h("div", { class: "controls" }, filt.label, button(L("Denetle", "Check"), () => check(), "primary"), button(L("Cevapları göster", "Show the answers"), () => check(true)), button(L("Sıfırla", "Reset"), () => draw())), out);
   let rows = [];
   const draw = () => {
-    const sel = HYPER.filter((r) => !filt.get() || r.m === filt.get());
+    const sel = HYPER.filter((r) => (filt.get() === "final" ? !offM(r.m) : !filt.get() || r.m === filt.get()));
     rows = sel.map((r) => ({ r, s: [0, 1, 2].map(() => h("select", {}, opts.map(([v, t]) => h("option", { value: v }, t)))), why: h("td", { class: "small muted" }), tr: null }));
-    const tb = h("tbody", {}, rows.map((x) => (x.tr = h("tr", { class: "hp-row" }, h("td", {}, h("span", { class: "muted small" }, x.r.m + " · "), x.r.hp), ...x.s.map((s) => h("td", {}, s)), x.why))));
+    const tb = h("tbody", {}, rows.map((x) => (x.tr = h("tr", { class: "hp-row" }, h("td", {}, h("span", { class: "muted small" }, x.r.m + " · "), x.r.hp, offM(x.r.m) ? [" ", h("span", { class: "fin-tag out" }, L("finalde yok", "not on final"))] : null), ...x.s.map((s) => h("td", {}, s)), x.why))));
     put(out, h("div", { class: "table-wrap" }, h("table", { class: "simple" }, h("thead", {}, h("tr", {}, h("th", {}, L("Arttıkça…", "As it increases…")), h("th", {}, L("Yanlılık", "Bias")), h("th", {}, L("Varyans", "Variance")), h("th", {}, L("Aşırı uyum riski", "Overfitting risk")), h("th", {}, L("Neden", "Why")))), tb)), h("p", { class: "hp-score" }));
   };
   const check = (reveal = false) => {
@@ -1354,7 +1355,9 @@ W.drill = (ds) => {
   const types = Object.entries(GEN).filter(([, g]) => !scope || scope.includes(String(g.wk)));
   const skey = "drill-type" + (scope ? scope.join("") : "");
   const saved = store.get(skey, "any");
-  const typ = select(L("soru türü ", "question type "), [["any", L("karışık", "mixed")], ...types.map(([k, g]) => [k, g.title])], ds.type || (types.some(([k]) => k === saved) ? saved : "any"));
+  const off = (g) => g.wk === 10 || g.wk === 12;
+  const mixed = scope ? [["any", L("karışık", "mixed")]] : [["final", L("karışık: yalnız finaldeki haftalar", "mixed: final weeks only")], ["any", L("karışık: bütün haftalar (10 ve 12 dahil)", "mixed: all weeks (10 and 12 included)")]];
+  const typ = select(L("soru türü ", "question type "), [...mixed, ...types.map(([k, g]) => [k, scope ? g.title : `${g.title}${off(g) ? L(" (finalde yok)", " (not on final)") : ""}`])], ds.type || (types.some(([k]) => k === saved) || saved === "final" ? saved : scope ? "any" : "final"));
   const seedIn = h("input", { type: "number", value: Math.floor(Math.random() * 99999), style: { width: "6.5rem" } });
   const out = outBox();
   let stats = store.get("drill-stats", { ok: 0, all: 0 });
@@ -1365,7 +1368,8 @@ W.drill = (ds) => {
     store.set(skey, typ.get());
     const seed = Number(seedIn.value) || 1;
     const R = ml.rng(seed);
-    const key = typ.get() === "any" ? types[seed % types.length][0] : typ.get();
+    const pool = typ.get() === "final" ? types.filter(([, g]) => !off(g)) : types;
+    const key = typ.get() === "any" || typ.get() === "final" ? pool[seed % pool.length][0] : typ.get();
     const g = GEN[key];
     const p = g.make(R);
     const inputs = p.fields.map((fl) => ({ fl, input: h("input", { type: "text", inputmode: "decimal", "aria-label": fl.label }) }));
@@ -1396,8 +1400,8 @@ W.drill = (ds) => {
 };
 
 // ======================================================================= index
-W.countdown = () => {
-  const box = h("div", { class: "countdown" });
+W.countdown = (ds) => {
+  const box = h("div", { class: ds.size === "big" ? "countdown big" : "countdown" });
   // the final period opens on 7 December; the exact exam slot comes from the academic calendar
   const target = new Date("2026-12-17T14:50:00+03:00"), end = new Date("2026-12-17T17:30:00+03:00");
   const paint = () => {
