@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear models · Machine Learning</title>
+<meta name="description" content="Least squares, gradient descent, the decision boundary, logistic regression, the perceptron, softmax, and ridge and lasso, with exam-style problems.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w4-linear">
+<main><div class="content">
+
+<h1>Linear models</h1>
+<p class="lead">From regression to classification, they all follow the same pattern: <span class="m">ŷ = f(wᵀx + b)</span>. This page covers least squares, gradient descent, logistic regression, the perceptron, softmax, and ridge/lasso. Part C of the midterm (17 points) is <strong>one update step of logistic regression or the perceptron</strong>. Know the update rule by heart and write z explicitly on every row.</p>
+<div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> kNN stored the data but did not learn a rule. Linear models summarize the data with a few weights: they define a loss, reduce it with gradient descent, and draw a decision boundary.</p><p><strong>What comes next?</strong> A linear model can only draw a straight boundary and weighs the features one by one. Week 5 moves on to decision trees, which split the data with yes/no questions of the kind a person would ask. <a href="w5-trees.html">Next page</a></p></div>
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
+<p class="small"><b>How to use this table:</b> skim it before reading the page, because it tells you what to focus on. It is fine if you do not know the terms yet; come back at the end of the page and check whether you can do every row yourself.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Question type</th><th>How is it asked?</th><th>What earns the points</th></tr></thead><tbody>
+<tr><td>A perceptron epoch (part C)</td><td>4–7 points, initial w, b, η; z, ŷ and the update on every row; a confusion matrix with the final weights</td><td>writing z explicitly on every row; the rule of saying +1 when z = 0; the sign</td></tr>
+<tr><td>A logistic regression step (C)</td><td>a single example, w = 0; p, the loss, the gradient, the new w and b; the new p (a table is given)</td><td>w ← w − η(p − y)x; showing that the loss decreases</td></tr>
+<tr><td>Least squares</td><td>4–5 points; w₁, w₀, ŷ, MSE, R²</td><td>a table with the columns x − x̄ and y − ȳ</td></tr>
+<tr><td>Decision boundary / logic gate</td><td>w and b are given: draw the line, classify the points, the distance; find (w, b) for AND/OR; why XOR is impossible</td><td>the line equation x₂ = …; a short XOR proof</td></tr>
+<tr><td>Concepts</td><td>why log-loss, MSE ↔ Gaussian, batch / stochastic gradient descent (SGD), the learning rate, ridge/lasso, OvR/softmax</td><td>a two-sentence justification</td></tr>
+</tbody></table></div><p class="small">Part C is worth 17 points: one update step of logistic regression or the perceptron. Know the update rule by heart.</p></div>
+<div class="words"><div class="words-title">Words you will learn on this page (click: glossary)</div><a href="sozluk.html#t-agirlik">Weight</a> · <a href="sozluk.html#t-bias-yanlilik-terimi-b">Bias</a> · <a href="sozluk.html#t-gradyan-inisi">Gradient descent</a> · <a href="sozluk.html#t-ogrenme-orani">Learning rate</a> · <a href="sozluk.html#t-karar-siniri">Decision boundary</a> · <a href="sozluk.html#t-sigmoid">Sigmoid</a> · <a href="sozluk.html#t-log-loss-capraz-entropi">Log-loss</a> · <a href="sozluk.html#t-lojistik-regresyon">Logistic regression</a> · <a href="sozluk.html#t-perceptron-algilayici">Perceptron</a> · <a href="sozluk.html#t-softmax">Softmax</a> · <a href="sozluk.html#t-ridge">Ridge</a> · <a href="sozluk.html#t-lasso">Lasso</a></div>
+<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>The essence: this page in five sentences</div><ol><li>A linear model is a weighted sum of the inputs: ŷ = w·x + b; least squares gives the w and b that minimize the squared error.</li><li>Gradient descent takes small steps in the direction opposite to the slope of the loss: w ← w − η·∇L.</li><li>Logistic regression passes the same sum through a sigmoid and turns it into a probability; its update is surprisingly simple: w ← w − η·(p − y)·x.</li><li>The perceptron pulls the weight towards an example only when that example is misclassified; if the data is linearly separable, it stops.</li><li>The three models differ in their loss: squared error, log-loss, and a penalty only when wrong; the decision boundary in all of them is the line w·x + b = 0.</li></ol></div>
+
+
+<h2 id="noktalardan-en-iyi-dogruyu-gecirmek-dogrusal-regresyon-ve-en-kucuk-kareler">Fitting the best line: linear regression and least squares</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>The best line through the points</div><p>If there is a roughly linear relationship between the floor area of a house and its price, we can draw a line through the points and read the price of a new house from that line. Which line is the “best”? Every point has a vertical distance (error) to the line; <strong>least squares</strong> chooses the line that minimizes the sum of the squares of these errors.</p><p>In the formula, w₁ (the slope) means “how much y increases on average when x increases by one unit”, and w₀ (the intercept) is “y when x = 0”.</p></div>
+<p>The linear regression model multiplies every feature by a weight, adds them up and adds a constant: ŷ = w₀ + w₁x₁ + … + w_dx_d. In short one also writes ŷ = w·x + b; here w is the weights and b (or w₀) the intercept. The model's error is measured with the mean squared error (MSE). The word “linear” means linear in the parameters; curves can also be fitted by adding derived features such as x² or log x.</p>
+<p>The weights that minimize the MSE have a closed formula. In the exam the single-variable form is used:</p>
+<div class="formula">w₁ = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²<br>w₀ = ȳ − w₁x̄</div>
+<div class="read-formula"><b>How to read it</b><ul><li>This is the single-variable form used in the exam: first find the means (x̄, ȳ), then write the differences (x − x̄) and (y − ȳ) for every point.</li><li><b>w₁ (the slope)</b> = Σ(x difference × y difference) / Σ(x difference)². If x and y increase together, the numerator is positive and so is the slope.</li><li><b>w₀ (the intercept)</b> = ȳ − w₁x̄: the line passes through the point (x̄, ȳ).</li></ul></div>
+<details class="aside"><summary>The multi-feature form: the normal equations (not required by hand in the exam)</summary><p>When there are several features, the same solution is written with matrices: <span class="m">w* = (XᵀX)⁻¹Xᵀy</span>. Here X is the data matrix in which every row is an example (a column of 1s is added at the front for the constant term), y is the vector of target values, ᵀ is the transpose and ⁻¹ the inverse matrix. With a single feature this formula reduces to the w₁ and w₀ formulas above.</p></details>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Try it now</div><p>x = (1, 2, 3), y = (1, 2, 3). What are w₁ and w₀?</p><details><summary>Show the answer</summary><p>x̄ = ȳ = 2; Σ(x − x̄)(y − ȳ) = 1 + 0 + 1 = 2; since Σ(x − x̄)² = 2, w₁ = 2/2 = <strong>1</strong> and w₀ = 2 − 1·2 = <strong>0</strong>. The line is y = x, and the points lie exactly on it.</p></details></div>
+<div data-widget="lsq"></div>
+<div data-widget="fig" data-fig="residuals" data-caption="The least squares line: the line that minimizes the sum of the squares of the red vertical segments (the residuals)."></div>
+<p>Three properties of this solution are useful. If there is an intercept term, the sum of the residuals (y − ŷ) is zero, so check your computation this way. The matrix formula works as long as XᵀX can be inverted; when there are very many features it becomes expensive, and ridge or gradient descent is used instead. The justification of the squared error is this: if the noise is Gaussian, least squares gives the most probable weights (maximum likelihood); in the exam this sentence is enough.</p>
+
+<h2 id="kaybi-adim-adim-kucultmek-gradyan-inisi">Minimising the loss step by step: gradient descent</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Gradient descent: like coming down a foggy mountain</div><p>Blindfolded, you are looking for the lowest point of a valley. The only thing you can do is look at the slope under your feet, take a small step downhill, and look again. This is gradient descent: compute the slope (the derivative) of the loss and take a step of size η in the direction opposite to the slope.</p><p>If the step is too small, reaching the valley takes very long; if it is too large, you jump to the opposite slope of the valley and may be thrown higher and higher (divergence).</p></div>
+<div class="formula" style="font-size:1.25rem">w ← w − η·∇L(w)</div>
+<div class="read-formula"><b>How to read it</b><ul><li>“←” means “let the new value be this”. ∇L(w) is the slope (the derivative) of the loss, and η (eta) is the step size.</li><li>If the slope is positive (the loss increases when moving right), w decreases; if it is negative, w increases: always downhill. That is why there is a <b>minus sign</b>; it is the thing most often forgotten in the exam.</li><li>In the single-variable model ŷ = w·x the derivative of the MSE is dL/dw = (2/n)·Σ(w·xᵢ − yᵢ)·xᵢ; the gradient descent questions in the exam are solved with this.</li></ul></div>
+<details class="aside"><summary>The matrix form (not required by hand in the exam)</summary><p>In multi-feature linear regression the gradient of the MSE is written as <span class="m">∇L(w) = (2/n)·Xᵀ(Xw − y)</span>: Xw is the vector of all predictions and Xw − y the vector of errors; multiplying by Xᵀ gives, for every weight, the sum “error × that feature”.</p></details>
+<div data-widget="fig" data-fig="bowl" data-formula="w ← w − η·dL/dw" data-legend="w is the weight being updated. η is the learning rate, that is, the size of each step. dL/dw is the derivative of the loss with respect to w, that is, the slope at that point. The ← sign means “the new value of w is this”." data-caption="Gradient descent on the loss curve: a small η descends with sure steps, while a large η swings to both sides of the minimum."></div>
+<p>For “bowl-shaped” (convex) losses such as the MSE there is a single lowest point, and with a suitable learning rate gradient descent always reaches it. If the learning rate is small, the steps progress slowly; if it is large, it swings to both sides of the minimum and may even move further and further away (divergence). To stop, one waits until the change in the loss becomes very small or a set number of steps is reached.</p>
+<p>Why do we use gradient descent when there is a closed formula? Because when the number of features or examples is very large, inverting a matrix is very expensive, and models such as logistic regression and neural networks have no closed-form solution at all.</p>
+<div data-widget="gdplay"></div>
+<div data-widget="gd"></div>
+<p>Depending on how many examples we use to compute the gradient at every step, there are three kinds of gradient descent:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th></th><th>Batch</th><th>Stochastic (SGD)</th><th>Mini-batch</th></tr></thead>
+<tbody>
+<tr><td>Used at every step</td><td>all examples</td><td>a single random example</td><td>32–512 examples</td></tr>
+<tr><td>Cost of one step</td><td>high</td><td>very low</td><td>medium</td></tr>
+<tr><td>Noise of the gradient</td><td>none, the loss decreases smoothly</td><td>high (this also helps to escape local minima)</td><td>medium</td></tr>
+<tr><td>Where is it used?</td><td>small data</td><td>streaming data, online learning</td><td>the standard method of deep learning</td></tr>
+</tbody></table></div>
+<p>In SGD and mini-batch the data is shuffled before every epoch. If the features are not scaled, the loss surface turns into a long, narrow valley and gradient descent slows down by zigzagging; this is another reason for scaling.</p>
+
+<h2 id="siniflari-bir-dogruyla-ayirmak-karar-siniri">Separating classes with a line: the decision boundary</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Separating two classes with a line</div><p>Suppose the points of two classes are scattered on the plane. A linear classifier draws a line between them: one side is “+” and the other side “−”. In mathematics this line is w·x + b = 0; when we compute w·x + b for a point, its sign tells which side the point is on, and its size (divided by ‖w‖) tells how far it is from the line.</p></div>
+<div data-widget="fig" data-fig="neuron" data-formula="ŷ = g(w·x + b) = g(w₁x₁ + w₂x₂ + … + wₙxₙ + b)" data-legend="x₁, …, xₙ are the inputs, w₁, …, wₙ the weights, and b the constant term (the bias). w·x means the dot product: w₁x₁ + … + wₙxₙ. g is the function that shapes the output: in linear regression it does nothing, in logistic regression it is the sigmoid, and in the perceptron it is sign. ŷ is the model's prediction." data-caption="All linear models share the same skeleton: multiply the inputs by the weights and add them up, add the bias, then pass the result through a function."></div>
+<p>A linear classifier looks at the sign of the score: ŷ = sign(w·x + b). The points where the score is exactly zero form the <strong>decision boundary</strong>; in two dimensions this is a line, and in more dimensions a plane (a hyperplane). The vector w is perpendicular to the boundary and points to the positive side; b shifts the boundary parallel to itself. The distance of a point from the boundary is computed with |w·x + b| / ‖w‖.</p>
+<p>In the game below you can see these three sentences yourself by changing w₁, w₂ and b with the sliders.</p>
+<div data-widget="lineplay"></div>
+<h3 id="tek-noronla-mantik-kapilari-ve-xor-un-neden-ayrilamadigi">Logic gates with a single neuron and why XOR cannot be separated</h3>
+<p>With binary inputs a single neuron can compute some logic gates: for AND, w = (1, 1) and b = −1.5 (the score is positive only when both inputs are 1), and for OR, b = −0.5; for NAND the signs of AND are flipped. XOR, however, cannot be separated by any line: (0, 1) and (1, 0) must be on one side and (0, 0) and (1, 1) on the other, but these pairs lie diagonally. The algebraic proof is in the problems below; the solution is a network with a hidden layer (week 8).</p>
+<div data-widget="gates"></div>
+
+<h2 id="skordan-olasiliga-lojistik-regresyon">From score to probability: logistic regression</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Turning the score into a probability with the sigmoid</div><p>The linear score z = w·x + b can be any number between −∞ and +∞; but for the question “is this e-mail spam?” we want a probability between 0 and 1. The sigmoid function squeezes every number into the interval (0, 1): a large positive score goes to a value close to 1 and a large negative score to a value close to 0; if the score is exactly 0, the result is 0.5.</p><p>Training needs a loss: <strong>log-loss</strong> is the negative logarithm of the probability you gave to the correct class. If you gave 0.9 to the correct class, the loss is small (0.105); if you gave 0.01, it is very large (4.6): being sure and wrong is punished heavily.</p></div>
+<div class="formula">p(y = 1 | x) = σ(wᵀx + b)<br>σ(z) = 1/(1 + e⁻ᶻ)</div>
+<div class="read-formula"><b>How to read it</b><ul><li>p(y = 1 | x) is “the probability that the class of an example with these features (x) is 1”. wᵀx is the same as w·x: the dot product.</li><li>First the linear score z = w·x + b is computed, then σ (the sigmoid) squeezes it between 0 and 1. The values of e⁻ᶻ are given in a table in the exam.</li></ul></div>
+<div data-widget="fig" data-fig="sigmoid" data-caption="The sigmoid: it is 0.5 at z = 0, approaches 1 for large z, and approaches 0 for small z."></div>
+<p>Three properties of the sigmoid are often used in computations: σ(0) = 0.5; σ(−z) = 1 − σ(z), so the probability of a negative score is found symmetrically; and its derivative σ(z)(1 − σ(z)) is at most 0.25. The model says positive when p ≥ 0.5; since this means w·x + b ≥ 0, the decision boundary of logistic regression is again a line. If a value other than 0.5 is chosen as the threshold, the balance between precision and recall changes. The weights are interpreted like this: when a feature increases by one unit, the “odds” (p/(1 − p)) are multiplied by e^w; this is an association, not cause and effect.</p>
+<p>To train the model the <strong>log-loss</strong> (cross-entropy) is used. Let us first look at a single example; we will move to the average over all the data later.</p>
+<div class="formula">L = −[ y·ln p + (1 − y)·ln(1 − p) ]</div>
+<p class="formula-legend"><b>Here:</b> y is the true label of the example and is 0 or 1. p = σ(z) is the model's probability that “this example is 1”, and z = w·x + b is the score. ln is the natural logarithm.</p>
+<p>Inside the square brackets only one term works at a time. If y = 1, the second term disappears (because it is multiplied by 1 − y = 0) and the loss becomes −ln p; if y = 0, the first term disappears and the loss becomes −ln(1 − p). So the loss is “minus the logarithm of the probability the model gave to the correct class”: if a probability close to 1 is given to the correct class, the loss is close to 0, and if a probability close to 0 is given, it is very large.</p>
+<p><strong>Updating the weights.</strong> At every step the weights are updated with these two formulas; in the exam you use them directly:</p>
+<div class="formula" style="font-size:1.3rem">w ← w − η·(p − y)·x<br>b ← b − η·(p − y)</div>
+<p class="formula-legend"><b>Here:</b> the ← sign means “the new value is this”. η is the learning rate, that is, the size of each step. p is the model's predicted probability and y the true label (0 or 1); their difference p − y is the prediction error. x is the feature vector of the example.</p>
+<p>The (p − y)·x in the formula is the gradient of the loss; the minus sign shows that we go against the gradient to reduce the loss. For example, if p = 0.8 and y = 1, the error is p − y = −0.2; then w ← w − η·(−0.2)·x = w + 0.2·η·x, so the weights increase in the direction of x and the next prediction moves closer to 1. If y were 0, the error would be +0.8 and the weights would decrease in the opposite direction.</p>
+<details class="aside"><summary>Why is the gradient (p − y)·x? (not required in the exam)</summary>
+<p>L depends on w in three steps: w → z = w·x + b → p = σ(z) → L. By the chain rule, ∂L/∂w = (∂L/∂p)·(∂p/∂z)·(∂z/∂w). These three derivatives are, in order, (p − y)/(p(1 − p)), p(1 − p) and x. When they are multiplied, the p(1 − p) factors cancel and (p − y)·x remains. This is the reason for the simple result: the fraction in the derivative of the log-loss is cancelled exactly by the derivative of the sigmoid.</p>
+</details>
+<p><strong>For all the data.</strong> The formulas above are for a single example. If all examples are considered together during training, the value (pᵢ − yᵢ)·xᵢ of every example is computed and these values are averaged; the update is made with this average:</p>
+<div class="formula">w ← w − η·(1/n)·Σᵢ (pᵢ − yᵢ)·xᵢ<br>b ← b − η·(1/n)·Σᵢ (pᵢ − yᵢ)</div>
+<p class="formula-legend"><b>Here:</b> n is the number of examples, and i numbers the examples from 1 to n. Σᵢ sums over all examples. pᵢ and yᵢ are the predicted probability and the true label of the i-th example, and xᵢ is its feature vector. Since the exam usually gives a single example, the 1/n and the Σ drop out and the single-example formulas above are used.</p>
+<div data-widget="fig" data-fig="logloss" data-formula="L = −[ y·ln p + (1 − y)·ln(1 − p) ]" data-legend="y is the true label and is 0 or 1. p is the probability the model gives for y = 1, and ln is the natural logarithm. When y = 1 only −ln p remains inside the brackets, and when y = 0 only −ln(1 − p) remains." data-caption="Log-loss: as the probability given to the correct class approaches 0, the loss goes to infinity."></div>
+<p>Why log-loss and not the squared error? There are two reasons. Together with the sigmoid, the squared error is not convex, so gradient descent can get stuck in a bad place; the log-loss, on the other hand, is convex. Also, the squared error does not punish being sure and wrong enough: when the model says 0.88 and the true class is 0, the squared error is only 0.77, while the log-loss is 2.12. Logistic regression has no closed-form solution; it is trained with gradient descent.</p>
+<div data-widget="sigplay"></div>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>A logistic regression step: 6 lines</div><ol>
+<li>z = w·x + b</li>
+<li>p = σ(z) = 1/(1 + e⁻ᶻ) (from the table; σ(0) = 0.5, σ(−z) = 1 − σ(z))</li>
+<li>loss = −[y ln p + (1 − y) ln(1 − p)]</li>
+<li>gradient: ∂L/∂w = (p − y)·x, ∂L/∂b = p − y</li>
+<li>w ← w − η·(p − y)·x, b ← b − η·(p − y)  (<strong>minus</strong>!)</li>
+<li>the new z and p; did the loss decrease? (if it did not, η is too large or there is a sign error)</li>
+</ol></div>
+<div data-widget="logstep"></div>
+<p>The default values in the tool above are the pattern that comes up in the exam: x = (1, 2), y = 1, w = 0, b = 0, η = 0.4. At the start z = 0 and p = 0.5, so the loss is ln 2 = 0.693. The gradient (p − y)·x comes out as (−0.5, −1); taking a step in the opposite direction gives w = (0.2, 0.4) and b = 0.2. The new score is 1.2, the new probability 0.769, and the new loss 0.263: the step reduced the loss. If a step does not reduce the loss, either the learning rate is too large or the sign was taken wrong.</p>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Try it now</div><p>When z = 0, what is p, and what is the loss if y = 1?</p><details><summary>Show the answer</summary><p>p = σ(0) = <strong>0.5</strong>; the loss is −ln 0.5 = ln 2 = <strong>0.693</strong>. The model is undecided; the gradient step will push p towards 1.</p></details></div>
+<div class="callout"><div class="callout-title">The common pattern of the three models: error times input</div>
+<p>The update rules of linear regression, logistic regression and the perceptron have the same form: <strong>w ← w − η·(prediction − truth)·x</strong>. All that changes is how the prediction is produced and how the labels are written. The losses and updates in the table are for a single example.</p>
+<div class="table-wrap"><table class="simple compact">
+<thead><tr><th></th><th>Linear regression</th><th>Logistic regression</th><th>Perceptron</th></tr></thead>
+<tbody>
+<tr><td>Label y</td><td>any number</td><td>0 or 1</td><td>−1 or +1</td></tr>
+<tr><td>Output</td><td>ŷ = w·x + b</td><td>p = σ(w·x + b)</td><td>ŷ = sign(w·x + b)</td></tr>
+<tr><td>Loss</td><td>(ŷ − y)²</td><td>−[y·ln p + (1 − y)·ln(1 − p)]</td><td>max(0, −y·(w·x + b))</td></tr>
+<tr><td>Update</td><td>w ← w − η·(ŷ − y)·x<br>b ← b − η·(ŷ − y)</td><td>w ← w − η·(p − y)·x<br>b ← b − η·(p − y)</td><td>only if wrong:<br>w ← w + η·y·x<br>b ← b + η·y</td></tr>
+<tr><td>Closed-form solution</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td>Does it give a probability?</td><td>no</td><td>yes</td><td>no</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Notes:</b> in linear regression a factor of 2 comes from the derivative of the square, 2·(ŷ − y)·x; this 2 is usually absorbed into the learning rate. The loss of the perceptron is greater than zero only for misclassified examples. The perceptron also fits the same pattern: for a wrong prediction ŷ = −y, so ŷ − y = −2y and the rule turns into w ← w + η·y·x (the 2 is again absorbed into η).</p></div>
+
+<h2 id="hatadan-ogrenen-dogru-perceptron">A line that learns from its mistakes: the perceptron</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>The perceptron: a line that learns only from its mistakes</div><p>The perceptron is the simplest learning rule: go through the examples one by one; if you classify one correctly, do nothing; if you classify it wrongly, turn the line a little in the direction that moves that example to the correct side. “Turning a little” means adding η·y·x to the weights: if a positive example was missed, the weights are pushed towards the example, and if a negative example was wrongly called +, they are pushed away from it.</p></div>
+<p>The rule of the algorithm is short and must be memorized. The weights start with the given initial values (often zero). The examples are processed in order; for every example z = w·x + b is computed, and <strong>if z ≥ 0 the prediction is +1</strong>, otherwise −1 (note that zero counts as +1). If the prediction is right, nothing changes. If it is wrong, the weights are updated as w ← w + η·y·x and the intercept as b ← b + η·y. One pass over the data is called an <strong>epoch</strong>; when an epoch is completed without any error, the algorithm stops.</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>How to write a perceptron epoch in the exam</div><ol>
+<li>Table header: # · x · y · z = w·x + b · ŷ · error? · new w · new b.</li>
+<li>Write z <strong>with numbers</strong> on every row (e.g. −0.5·2 + 0.5·3 − 0.7 = −0.2).</li>
+<li>ŷ = +1 if z ≥ 0 (zero included!), otherwise −1.</li>
+<li>If ŷ = y, write “no” and carry the weights down unchanged. If ŷ ≠ y, w ← w + η·y·x and b ← b + η·y.</li>
+<li>At the end of the epoch, if a confusion matrix is asked for, classify <em>all</em> examples again with the final weights and build it (not with the predictions made during the epoch!).</li>
+</ol><p class="small">η is usually chosen like 0.4 so that the numbers stay at multiples of 0.1; carry the decimals carefully.</p></div>
+<div data-widget="fig" data-fig="percupdate" data-formula="For a misclassified example: w ← w + η·y·x   ·   b ← b + η·y" data-legend="w is the weight vector, b the constant term, and η the learning rate. y is the true label of the example (+1 or −1) and x is its feature vector. For a positive example x is added, and for a negative example it is subtracted." data-caption="One update: with the old boundary w = (−1, 1), b = −1.5, the point (4, 4) is positive but stays on the minus side (z = −1.5). With η = 0.1, w ← w + 0.1·(4, 4) = (−0.6, 1.4) and b ← −1.5 + 0.1 = −1.4; the new boundary rotates and brings this point to the + side, and here all points move to the correct side."></div>
+<p>In the tool below you can follow this process step by step. The default data is the example solved in class: w = (−0.5, 0.5), b = −0.7, η = 0.4. In the first epoch there are updates at examples 1, 2 and 4, and at the end of the epoch w = (−0.1, 0.5) and b = −1.1. With these weights example 3 is still misclassified; one epoch is not enough.</p>
+<div data-widget="perceptron"></div>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Try it now</div><p>w = (0, 0), b = 0, η = 1. The example is x = (2, 1), y = −1. What happens?</p><details><summary>Show the answer</summary><p>Since z = 0 ≥ 0, the prediction is ŷ = +1, but the true label is y = −1; so the prediction is <strong>wrong</strong>. w ← (0, 0) + 1·(−1)·(2, 1) = <strong>(−2, −1)</strong> and b ← 0 − 1 = <strong>−1</strong>. After the update z = −4 − 1 − 1 = −6, the prediction becomes −1, and the error is corrected.</p></details></div>
+<div class="callout"><div class="callout-title">Convergence and the order of the examples</div><p>If the data can be separated by a line, the perceptron always makes an error-free epoch after a finite number of updates (the convergence theorem). If it cannot be separated, it never stops, so a limit on the number of epochs is set. The boundary it finds is any one of the separating boundaries, not the best one; the boundary with the widest margin is found by the SVM (week 7). If the same data is given in a different order, a different boundary may be found; that is why in practice the examples are shuffled before every epoch.</p></div>
+<div class="callout exam"><div class="callout-title">A second question type: the intercept inside the weight vector</div><p>In some questions a constant x₀ = 1 is added at the front of the input, and the intercept is written as the first element (w₀) of the weight vector. The update rule is then given in the form wⱼ ← wⱼ + η(y − ŷ)xⱼ. Since y − ŷ is ±2 for a wrong prediction, this rule is the same as doubling the learning rate in our rule (if it says η = 0.1, it is 0.2 with our rule). In this type of question, too, do not forget that the prediction is +1 when z = 0; often this decides the result.</p></div>
+
+<h2 id="ikiden-cok-sinif-one-vs-rest-ve-softmax">More than two classes: one-vs-rest and softmax</h2>
+<p>Logistic regression and the perceptron are designed for two classes. If there are three or more classes, two approaches are used.</p>
+<p>In the <strong>one-vs-rest</strong> approach a separate binary model is trained for every class (“is this example A or not?”), and the class of the model that gives the highest score is chosen as the prediction. It is simple and the models can be trained in parallel; but the scores of different models are not fully comparable with each other, and every binary problem is imbalanced (one class against all the other classes). There is also the <strong>one-vs-one</strong> approach, in which a separate model is trained for every pair of classes and a vote is taken.</p>
+<p><strong>Softmax</strong> (multinomial logistic regression), on the other hand, is a single model: there is a weight vector for every class, and the scores of all classes are turned into probabilities that sum to 1:</p>
+<div class="formula">p(y = k | x) = exp(w_kᵀx) / Σⱼ exp(wⱼᵀx)</div>
+<div class="read-formula"><b>How to read it</b><ul><li>The score zₖ = wₖ·x of every class is computed; e^{zₖ} makes all of them positive, and dividing by the sum makes the total 1.</li><li>The class with the largest score gets the largest probability. The loss is −ln of the probability of the correct class.</li></ul></div>
+<div data-widget="fig" data-fig="softbars" data-formula="pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)" data-legend="zᵢ is the raw score of the i-th class, and exp(zᵢ) is e to the power zᵢ. Σⱼ sums over all classes. pᵢ is the probability of the i-th class, and all pᵢ sum to 1." data-caption="Softmax turns the raw scores (2, 1, 0) into probabilities that sum to 1 (0.665, 0.245, 0.090)."></div>
+<p>As the loss, minus the logarithm of the probability of the correct class (cross-entropy) is used. This is exactly the multi-class output layer of neural networks. With two classes, softmax reduces to the sigmoid.</p>
+<div data-widget="softmax"></div>
+
+<h2 id="buyuk-agirliklari-cezalandirmak-ridge-ve-lasso">Penalising large weights: ridge and lasso</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Why is a large weight bad?</div><p>Very large weights mean that a small change in the input moves the prediction a lot: the model is overly sensitive to noise. Ridge penalizes the squares of the weights, and lasso their absolute values. The difference of lasso is that it can bring the weights of unimportant features exactly to zero and drop them from the model.</p></div>
+<p><strong>Ridge</strong> regularization adds the sum of the squares of the weights to the loss (λ‖w‖²). It shrinks the weights but does not bring them to zero. It has a closed-form solution, (XᵀX + λI)⁻¹Xᵀy, and it also solves the cases where XᵀX cannot be inverted.</p>
+<p><strong>Lasso</strong>, on the other hand, adds the sum of the absolute values of the weights (λΣ|wⱼ|). Its important difference is that it makes some weights <strong>exactly zero</strong>; in this way it drops unnecessary features from the model (it performs feature selection) and makes the model easier to interpret. It has no closed-form solution. A mixture of the two is called the elastic net.</p>
+<div data-widget="fig" data-fig="ridgelasso" data-formula="ridge: minimize L(w) + λ·Σ wⱼ²   ·   lasso: minimize L(w) + λ·Σ |wⱼ|" data-legend="L(w) is the loss on the training data and wⱼ the j-th weight. λ is the regularization coefficient that sets how heavily the penalty weighs. Ridge penalizes the squares of the weights, and lasso their absolute values." data-caption="The solution is the point where the loss contours (ellipses) first touch the penalty region. Since the corners of the lasso diamond lie on the axes, the solution often makes a weight exactly zero."></div>
+<p>Two practical notes: the same penalties are also used in logistic regression, and in scikit-learn the penalty strength is given with <strong>C = 1/λ</strong>, so a large C means less regularization. The features must be scaled before the penalty, because the penalty is applied to every weight in the same way, but the size of a weight depends on the unit of the feature (the weight of an income in TL is naturally very small).</p>
+
+<h2 id="sinav-tipi-problemler-ve-adim-adim-cozumleri">Exam-style problems with step-by-step solutions</h2>
+<p>The problems below are in the exam format. Try to solve each one on paper first (5–10 minutes), then press “open the solution”: the solution also explains <em>why</em> each step is done the way it is. If you get stuck, go back to the relevant section of the page.</p>
+<h3 id="problem-1-perceptron-bir-epoch-ve-yakinsama">Problem 1: the perceptron, one epoch and convergence</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H4)</span></div><p>The training examples, in order, are P1 = (1, 1) with class +1, P2 = (2, 0) +1, P3 = (0, 1) −1, P4 = (−1, 0) −1, P5 = (1, −1) +1. The initial values are w = (0, 0), b = 0, and the learning rate is η = 1. The rule: if z = w·x + b ≥ 0 the prediction is +1, otherwise −1; for a wrong prediction w ← w + η·y·x and b ← b + η·y. (a) Apply one epoch in a table. (b) Classify all examples with the weights at the end of the epoch and find the confusion matrix and the accuracy. (c) Is the data linearly separable, and will the algorithm stop some day?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>The perceptron processes the examples in order, one at a time. The work done at every example is always the same; let us first recall these three rules:</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>What is done at every example</div><ol>
+<li><strong>Compute the score:</strong> z = w₁·x₁ + w₂·x₂ + b.</li>
+<li><strong>Predict:</strong> if z ≥ 0 the prediction is +1, otherwise −1.</li>
+<li><strong>Compare:</strong> if the prediction is right, nothing changes. If it is wrong, w ← w + η·y·x and b ← b + η·y. (Since η = 1: if the true class is +1, x is added; if it is −1, x is subtracted.)</li>
+</ol></div>
+<p><strong>(a) One epoch.</strong> At the start w = (0, 0) and b = 0. Let us process the examples in order:</p>
+<ol class="walk">
+<li><strong>P1 = (1, 1), true class +1.</strong> z = 0·1 + 0·1 + 0 = 0. Since z ≥ 0, the prediction is +1. The prediction is right, so the weights do not change.</li>
+<li><strong>P2 = (2, 0), true class +1.</strong> z = 0·2 + 0·0 + 0 = 0, so the prediction is +1. Right, no change.</li>
+<li><strong>P3 = (0, 1), true class −1.</strong> z = 0·0 + 0·1 + 0 = 0, so the prediction is +1. <em>Wrong</em>: the first update. Since the true class is −1, x is subtracted: w = (0, 0) − (0, 1) = <strong>(0, −1)</strong> and b = 0 − 1 = <strong>−1</strong>.</li>
+<li><strong>P4 = (−1, 0), true class −1.</strong> With the new weights z = 0·(−1) + (−1)·0 − 1 = −1. Since z &lt; 0, the prediction is −1. Right, no change.</li>
+<li><strong>P5 = (1, −1), true class +1.</strong> z = 0·1 + (−1)·(−1) − 1 = 0, so the prediction is +1. Right, no change.</li>
+</ol>
+<p>At the end of the epoch w = (0, −1) and b = −1. In the exam these steps are written in a table like this:</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>example</th><th>z</th><th>prediction</th><th>true</th><th>update</th><th>w, b after</th></tr></thead><tbody>
+<tr><td>P1</td><td>0</td><td>+1</td><td>+1</td><td>none</td><td>(0, 0), 0</td></tr><tr><td>P2</td><td>0</td><td>+1</td><td>+1</td><td>none</td><td>(0, 0), 0</td></tr>
+<tr class="hl"><td>P3</td><td>0</td><td>+1</td><td>−1</td><td>x is subtracted</td><td>(0, −1), −1</td></tr>
+<tr><td>P4</td><td>−1</td><td>−1</td><td>−1</td><td>none</td><td>(0, −1), −1</td></tr><tr><td>P5</td><td>0</td><td>+1</td><td>+1</td><td>none</td><td>(0, −1), −1</td></tr></tbody></table></div>
+<p><strong>(b) Classification with the final weights.</strong> Now we classify all examples again with the weights at the end of the epoch, w = (0, −1) and b = −1; with these weights z = −x₂ − 1:</p>
+<ol class="walk">
+<li>P1 = (1, 1): z = −1 − 1 = −2, so the prediction is −1. The truth is +1: a missed positive (<strong>FN</strong>).</li>
+<li>P2 = (2, 0): z = 0 − 1 = −1, so the prediction is −1. The truth is +1: <strong>FN</strong>.</li>
+<li>P3 = (0, 1): z = −1 − 1 = −2, so the prediction is −1. The truth is −1: <strong>TN</strong>.</li>
+<li>P4 = (−1, 0): z = −1, so the prediction is −1. The truth is −1: <strong>TN</strong>.</li>
+<li>P5 = (1, −1): z = 1 − 1 = 0, so the prediction is +1. The truth is +1: <strong>TP</strong>.</li>
+</ol>
+<p>Counting gives TP = 1, FN = 2, FP = 0, TN = 2. Accuracy = (TP + TN)/n = (1 + 2)/5 = <strong>0.6</strong>. The single update fixed P3 but broke P1 and P2; one epoch is often not enough.</p>
+<p><strong>(c) Will the algorithm stop?</strong> Yes. The data is linearly separable: for example, the line x₁ − 0.5·x₂ − 0.25 = 0 separates the positives from the negatives. If a separating line exists, the perceptron makes an error-free pass after a finite number of updates and stops (the convergence theorem). In this example, at the end of epoch 2 w = (1, −1) and b = −1; at the end of epoch 3 w = (2, −1) and b = −1, and epoch 4 makes no error at all. In the tool below you can follow all the steps one by one.</p><div data-widget="perceptron" data-pts="1 1 +
+2 0 +
+0 1 -
+-1 0 -
+1 -1 +" data-w="0 0" data-b="0" data-eta="1" data-epochs="5"></div></div></details>
+<h3 id="problem-2-lojistik-regresyon-y-0-olan-bir-ornek">Problem 2: logistic regression, an example with y = 0</h3>
+<div class="problem"><div class="ptitle">Question</div><p>The weights are w = (1, −1), the intercept b = 0, and the learning rate η = 0.5. There is a single training example: x = (2, 1), y = 0. (a) Compute z, p and the loss. (b) Find the gradient. (c) What are w and b after one gradient step? (d) Find the new p approximately (e⁻¹ = 0.368).</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>In logistic regression we first compute the linear score z and then the probability p with the sigmoid. The loss is the negative logarithm of the probability given to the correct class. To update the weights we use the gradient (p − y)·x and take a step in the opposite direction.</p><ol class="walk">
+<li><strong>(a) Score, probability and loss.</strong> The score is z = w·x + b = 1·2 + (−1)·1 + 0 = 1. The probability is p = σ(1) = 1/(1 + e⁻¹) = 1/1.368 ≈ <strong>0.731</strong>: the model says “class 1”, but the true class is 0. Since the true class is 0, the loss is −ln(1 − p) = −ln 0.269 ≈ <strong>1.31</strong>; it is large because the model gave a high probability to the wrong class.</li>
+<li><strong>(b) Error and gradient.</strong> The prediction error is p − y = 0.731 − 0 = 0.731. The gradient is “error × input”: ∂L/∂w = 0.731·(2, 1) = (1.462, 0.731) and ∂L/∂b = 0.731.</li>
+<li><strong>(c) Update.</strong> The rule is w ← w − η·(p − y)·x and b ← b − η·(p − y), with η = 0.5. w = (1, −1) − 0.5·(1.462, 0.731) = (1, −1) − (0.731, 0.366) = <strong>(0.269, −1.366)</strong>. b = 0 − 0.5·0.731 = <strong>−0.366</strong>.</li>
+<li><strong>(d) Check.</strong> The new score is z = 0.269·2 + (−1.366)·1 − 0.366 ≈ −1.19, and the new probability is σ(−1.19) ≈ 0.23. The probability went down from 0.73 to 0.23 and the loss fell to about 0.27; the step was taken in the right direction.</li>
+</ol>
+<div data-widget="logstep" data-x="2 1" data-w="1 -1" data-b="0" data-y="0" data-eta="0.5"></div></div></details>
+<h3 id="problem-3-en-kucuk-kareler-dogrusu-ve-mse">Problem 3: the least squares line and the MSE</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H4)</span></div><p>Fit the line y = w₀ + w₁x to the points x = (1, 2, 3, 4) and y = (2, 3, 5, 6); find the predictions, the residuals and the MSE.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>In single-variable least squares we first find the means, then we compute the slope using the difference of every point from the mean.</p><div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Formulas used</div><ol>
+<li><strong>Slope:</strong> w₁ = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)²</li>
+<li><strong>Intercept:</strong> w₀ = ȳ − w₁·x̄</li>
+<li><strong>Error:</strong> MSE = (1/n)·Σ(y − ŷ)²</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Means.</strong> x̄ = (1 + 2 + 3 + 4)/4 = 2.5 and ȳ = (2 + 3 + 5 + 6)/4 = 4.</li>
+<li><strong>Numerator.</strong> (x − x̄)(y − ȳ) for every point: (−1.5)(−2) = 3, (−0.5)(−1) = 0.5, (0.5)(1) = 0.5, (1.5)(2) = 3. The sum is 7.</li>
+<li><strong>Denominator.</strong> (x − x̄)² for every point: 2.25, 0.25, 0.25, 2.25. The sum is 5.</li>
+<li><strong>Slope and intercept.</strong> w₁ = 7/5 = <strong>1.4</strong>. w₀ = 4 − 1.4·2.5 = <strong>0.5</strong>. The line is ŷ = 0.5 + 1.4x.</li>
+<li><strong>Predictions and error.</strong> ŷ = 1.9, 3.3, 4.7, 6.1; the residuals (y − ŷ) are 0.1, −0.3, 0.3, −0.1 (their sum is 0, check ✓). Their squares are 0.01, 0.09, 0.09, 0.01, so MSE = 0.2/4 = <strong>0.05</strong>.</li>
+</ol></div></details>
+<h3 id="problem-4-gradyan-inisi-ve-ogrenme-orani">Problem 4: gradient descent and the learning rate</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H4)</span></div><p>The model is ŷ = wx (no intercept), the loss is L(w) = (1/n)Σ(wxᵢ − yᵢ)², and the data is two points: (1, 2) and (2, 4). Starting from w = 0, take two steps with η = 0.1. Where is the minimum? What would happen with η = 1.0?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>In gradient descent we compute the slope (the derivative) of the loss at every step and move by η in the direction opposite to the slope. The derivative of this loss is ∂L/∂w = (2/n)Σ(wxᵢ − yᵢ)xᵢ.</p><div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Formulas used</div><ol>
+<li><strong>Derivative:</strong> dL/dw = (2/n)·Σ(w·xᵢ − yᵢ)·xᵢ; here n = 2, so 2/n = 1.</li>
+<li><strong>Update:</strong> w ← w − η·dL/dw, with η = 0.1.</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Step 1, w = 0.</strong> The derivative is (0·1 − 2)·1 + (0·2 − 4)·2 = −2 − 8 = −10. The slope is negative, so we must increase w: w = 0 − 0.1·(−10) = <strong>1.0</strong>.</li>
+<li><strong>Step 2, w = 1.</strong> The derivative is (1·1 − 2)·1 + (1·2 − 4)·2 = −1 − 4 = −5. w = 1 − 0.1·(−5) = <strong>1.5</strong>.</li>
+</ol>
+<details class="aside code-read"><summary>In code: the same two steps (not required in the exam)</summary><pre class="code">import numpy as np
+x = np.array([1., 2]); y = np.array([2., 4])
+w, eta = 0.0, 0.1
+for t in range(2):
+    grad = (2 / len(x)) * ((w * x - y) * x).sum()   # dL/dw
+    w = w - eta * grad                             # one step against the gradient
+    print(t + 1, w)
+# 1 1.0
+# 2 1.5</pre><p class="small">The grad line is the derivative formula itself, and the next line is the update rule; the output is the same as the hand computation above.</p></details>
+<p>Since both points lie on the line y = 2x, the loss is zero at w = 2; the minimum is at <strong>w = 2</strong>. Every step halves the remaining distance (w takes the values 0, 1, 1.5, 1.75, … in turn).</p><p>With η = 1.0 the first step would take w to 10; since the derivative there is 40, the next step would give w = −30. The steps swing to both sides of the minimum and grow larger and larger, so the method <strong>diverges</strong>. The learning rate was chosen too large.</p></div></details>
+<h3 id="problem-5-agirliklardan-karar-sinirini-cizmek">Problem 5: drawing the decision boundary from the weights</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H4)</span></div><p>The weights of a linear classifier are w = (2, −1) and its intercept is b = −1. (a) Write the equation of the decision boundary. (b) Classify the points (1, 0), (0, 2) and (2, 3). (c) What is the distance of (1, 0) from the boundary? (d) What changes if we multiply w and b by 3?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>A linear classifier computes the score z = w·x + b for every point: if z ≥ 0 the point is +, otherwise −. The boundary is the set of points where z is exactly zero.</p><ol class="walk parts"><li><strong>(a)</strong> The boundary is 2x₁ − x₂ − 1 = 0, that is, the line x₂ = 2x₁ − 1; it passes, for example, through the points (0.5, 0) and (1, 1). The vector w is perpendicular to this line and points to the + side (the lower right).</li><li><strong>(b)</strong> For (1, 0), z = 2 − 0 − 1 = 1 > 0, so the class is +. For (0, 2), z = 0 − 2 − 1 = −3, so the class is −. For (2, 3), z = 4 − 3 − 1 = 0; the point lies exactly on the boundary, and by the z ≥ 0 rule it is +.</li><li><strong>(c)</strong> The distance of a point from the boundary w·x + b = 0 is found with the formula |w·x + b| / ‖w‖; the numerator is the score z of the point and the denominator the length of the weight vector. For (1, 0) we found z = 1. ‖w‖ = √(2² + (−1)²) = √5 ≈ 2.236, so the distance is 1/2.236 ≈ <strong>0.45</strong>.</li><li><strong>(d)</strong> Multiplying the equation by 3 gives the same line, so the boundary does not move. Since the distance formula divides by ‖w‖, the distances do not change either; only the size of the z scores triples.</li></ol></div></details>
+<h3 id="problem-6-mantik-kapisi-ve-xor">Problem 6: a logic gate and XOR</h3>
+<div class="problem"><div class="ptitle">Question</div><p>A neuron outputs 1 if z = w₁x₁ + w₂x₂ + b ≥ 0 and 0 otherwise (x₁, x₂ ∈ {0, 1}). (a) Give w₁, w₂ and b for a NAND gate. (b) Show that XOR cannot be computed by a single neuron.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk parts"><li><strong>(a)</strong> NAND is the opposite of AND: it outputs 0 only when both inputs are 1. For AND, w = (1, 1) and b = −1.5 are used; flipping all the signs gives NAND: w = (−1, −1), <strong>b = 1.5</strong>. Check: for (1, 1), z = −0.5 < 0 and the output is 0; for the other three inputs z is at least 0.5 and the output is 1.</li><li><strong>(b)</strong> XOR must output 1 for (0, 1) and (1, 0), which means w₂ + b ≥ 0 and w₁ + b ≥ 0. Outputting 0 for (0, 0) means b < 0, and outputting 0 for (1, 1) means w₁ + w₂ + b < 0. Adding the first two inequalities gives w₁ + w₂ + 2b ≥ 0, that is, w₁ + w₂ + b ≥ −b. Since b is negative, −b is positive; therefore w₁ + w₂ + b comes out positive. This contradicts the last condition. So no w₁, w₂, b can give XOR; this needs a network with a hidden layer (week 8).</li></ol></div></details>
+<h3 id="sinirsiz-alistirma">Unlimited practice</h3>
+<p>The generator below produces a new question from this week's calculation patterns every time you press it. Type your answer and check it; if you get stuck, the solution opens step by step.</p>
+<div data-widget="drill" data-week="4"></div>
+<h2 id="sinavda-sik-yapilan-hatalar">Common mistakes in the exam</h2>
+<ul class="mistakes">
+<li><strong>Counting z = 0 as −1 in the perceptron.</strong> The rule in this course says “+1 if z ≥ 0”; if z comes out exactly 0, the prediction is +1.</li>
+<li><strong>Updating at a correctly classified example as well.</strong> The perceptron changes the weights only at misclassified examples.</li>
+<li><strong>Forgetting y in the perceptron update.</strong> The rule is w ← w + η·<strong>y</strong>·x: for a positive example (y = +1) x is added, and for a negative example (y = −1) it is subtracted.</li>
+<li><strong>Mixing up the sign of the gradient in logistic regression.</strong> To reduce the loss one goes against the gradient: w ← w <strong>−</strong> η·(p − y)·x. Writing a plus increases the loss.</li>
+<li><strong>Building the confusion matrix at the end of the epoch from the predictions made during the epoch.</strong> Since the weights change during the epoch, those predictions are not the predictions of the final model; all examples must be classified again with the final weights.</li>
+<li><strong>Reading the sigmoid value wrongly from the table.</strong> The table in the exam usually gives e⁻ᶻ, not σ; first e⁻ᶻ is read, then σ(z) = 1/(1 + e⁻ᶻ) is computed.</li>
+<li><strong>Saying that both ridge and lasso bring the coefficients to zero.</strong> Only lasso makes some coefficients exactly zero; ridge shrinks the coefficients but usually does not make them zero.</li>
+<li><strong>Taking C in scikit-learn for λ.</strong> C = 1/λ: a large C means little regularization (a more flexible model), and a small C means a lot of regularization.</li>
+</ul>
+
+<h2 id="ayarlar-degisince-ne-olur-hiperparametre-tablosu">What happens when a setting changes? (hyperparameter table)</h2>
+<p><b>How to read this table.</b> Every row says what happens when the value of a setting (hyperparameter) is <em>increased</em>. <b>Bias</b> asks “is the model too simple, does it make a systematic error?”, <b>variance</b> asks “does the model move a lot with the data?”, and <b>overfitting risk</b> is “the danger of memorization”. The rule: if the setting makes the model more flexible, bias ↓, variance ↑ and risk ↑; if it makes it stiffer, the opposite. The exam asks exactly in this form: “what happens if X increases, and why?”. <span class="down">Green</span> = decreases, <span class="up">red</span> = increases.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>As it grows</th><th>Bias</th><th>Variance</th><th>Overfitting</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>λ (or as C decreases)</td><td class="up">increases</td><td class="down">decreases</td><td class="down">decreases</td><td>the coefficients shrink</td></tr>
+<tr><td>Adding polynomial features (degree 2)</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>the hypothesis space grows from lines to curves</td></tr>
+<tr><td>Number of epochs (in a model that can memorize)</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>the fit tightens; early stopping is a regularizer</td></tr>
+<tr><td>Learning rate η</td><td colspan="3">not on the bias-variance axis but on the optimization axis</td><td>large: diverges; small: slow (looks like underfitting)</td></tr>
+</tbody></table></div>
+
+<h2 id="kendini-sina-kisa-sorular">Self-check: short questions</h2>
+<div class="quiz" data-answer="2"><p>Perceptron: w = (0, 0), b = 0, η = 1; the example is (0, 1) with y = −1. What happens?</p><ol>
+<li data-why="The rule says +1 when z ≥ 0. Since z = 0, the prediction is +1, not −1; since the true label is −1, the prediction is wrong and an update is made.">z = 0, the prediction is −1, no update</li>
+<li data-why="">Since z = 0, ŷ = +1, which is wrong; after the update w = (0, −1), b = −1</li>
+<li data-why="The update rule is w ← w + η·y·x. Since y = −1, x is not added but subtracted: w = (0, 0) − (0, 1) = (0, −1) and b = 0 − 1 = −1.">w = (0, 1), b = 1</li>
+<li data-why="The perceptron updates only at misclassified examples; at a correctly classified example nothing changes. The reason for the update here is that the example was misclassified.">The perceptron also updates at correctly classified examples</li></ol><div class="explain">Since w and b are zero at the start, z = 0·0 + 0·1 + 0 = 0. Since the rule says +1 when z ≥ 0, the prediction is +1, but the true label is −1; so there is an error and an update is made. The update gives w ← w + ηyx = (0, 0) + 1·(−1)·(0, 1) = (0, −1) and b ← b + ηy = 0 − 1 = −1.</div></div>
+
+<div class="quiz" data-answer="3"><p>On linearly separable data, what happens to the weights of logistic regression without regularization?</p><ol>
+<li data-why="The perceptron stops when all examples are classified correctly. Logistic regression, however, keeps reducing the loss by pushing the probabilities even closer to 0 and 1; that is why it does not stop.">Like the perceptron, it stops at the first separating boundary</li>
+<li data-why="The weights do not go to zero; quite the opposite, while the direction of the boundary settles, ‖w‖ keeps growing.">They converge to zero</li>
+<li data-why="">‖w‖ grows without bound (the loss keeps decreasing as the p's approach 0/1); the solution is not unique, and regularization is needed</li>
+<li data-why="The log-loss is convex, but when the data is separable the loss approaches 0 only as ‖w‖ goes to infinity; there is no finite minimum that can be reached.">They converge to a single finite optimum</li></ol><div class="explain">If the data is linearly separable, once a separating w is found, enlarging w pushes all probabilities closer to 0 or 1, and the log-loss decreases a little more every time. Since the loss has no minimum that can be reached, ‖w‖ keeps growing. Regularization stops this growth by penalizing large weights, and it gives a single solution.</div></div>
+
+<div class="quiz" data-answer="1"><p>For the score z = 2, p = σ(2) = 0.88. If the true label is y = 0, what is the log-loss? (ln 0.12 = −2.12)</p><ol>
+<li data-why="">2.12</li>
+<li data-why="This is the loss that would be found if the true label were 1: −ln p = −ln 0.88 ≈ 0.13. Here y = 0, so −ln(1 − p) is used.">0.13</li>
+<li data-why="This is the squared error, not the log-loss: (p − y)² = 0.88² ≈ 0.77.">0.77</li>
+<li data-why="0.88 is the probability given by the model, not the loss. The loss is −ln(1 − 0.88) = −ln 0.12 = 2.12.">0.88</li></ol><div class="explain">Since the true label is y = 0, only the −ln(1 − p) term of the log-loss remains. Since 1 − p = 1 − 0.88 = 0.12, the loss is −ln 0.12 = 2.12. The loss is large because the model gave a high probability to the wrong class.</div></div>
+
+<div class="quiz" data-answer="4"><p>Which property distinguishes lasso from ridge?</p><ol>
+<li data-why="The opposite: ridge has a closed-form solution (w = (XᵀX + λI)⁻¹Xᵀy); since the absolute-value penalty of lasso is not differentiable, it has no closed-form solution.">Lasso has a closed-form solution</li>
+<li data-why="Since both methods penalize the size of the weights, both are sensitive to the scale of the features; scaling must be done first.">Lasso is insensitive to scaling</li>
+<li data-why="In both methods, as λ grows the penalty increases and the coefficients shrink, not grow.">Lasso enlarges the coefficients as λ grows</li>
+<li data-why="">It selects features by making some coefficients exactly zero</li></ol><div class="explain">As its penalty, lasso adds up the absolute values of the coefficients (L1). Since this penalty has a corner at zero, the solution often pushes some coefficients exactly to zero, and those features leave the model. Ridge, on the other hand, penalizes the squares (L2); it shrinks the coefficients but usually does not make them exactly zero.</div></div>
+
+<div class="quiz" data-answer="2"><p>In gradient descent with ŷ = wx, the points (1, 2) and (2, 4), w = 0 and η = 1.0, what is the first step?</p><ol>
+<li data-why="w = 1.0 would be found if the learning rate were η = 0.1: 0 − 0.1·(−10) = 1. Here η = 1.0.">w = 1.0</li>
+<li data-why="">w = 10; the next step is −30: it diverges</li>
+<li data-why="The minimum of the loss is at w = 2, but gradient descent does not jump there in one step; with η = 1 the first step goes to w = 10.">w = 2 (the minimum)</li>
+<li data-why="−10 is the gradient itself, not the new w. The update w ← w − η·gradient = 0 − 1·(−10) gives 10.">w = −10</li></ol>
+<div class="explain">Since ∂L/∂w = (2/n)Σ(wx − y)x = (0 − 2)·1 + (0 − 4)·2 = −10, w = 0 − 1·(−10) = 10. In the second step the gradient comes out as (8 + 32) = 40 and w = 10 − 40 = −30; since the learning rate is too large, w oscillates around the minimum with growing swings.</div></div>
+
+<div class="quiz" data-answer="3"><p>w = (2, −1), b = −1. What is the distance of the point (1, 0) from the boundary? (√5 = 2.236)</p><ol>
+<li data-why="1 is the score of the point (z = w·x + b). For the distance it must be divided by ‖w‖: 1/√5 ≈ 0.45.">1</li>
+<li data-why="‖w‖ = √(2² + (−1)²) = √5, not √3; the distance is 1/√5 ≈ 0.45.">1/√3</li>
+<li data-why="">1/√5 ≈ 0.45</li>
+<li data-why="Since the distance is |w·x + b|/‖w‖, multiplying w and b by the same number enlarges the numerator and the denominator by the same factor; the distance does not change, so it is not undetermined.">Undetermined because it depends on the scale of w</li></ol><div class="explain">The distance of a point from the boundary w·x + b = 0 is found with the formula |w·x + b| / ‖w‖. Here w·x + b = 2·1 + (−1)·0 − 1 = 1 and ‖w‖ = √(4 + 1) = √5, so the distance is 1/√5 ≈ 0.45. Since ‖w‖ is in the denominator, the result does not depend on the scale of w.</div></div>
+
+</div></main>
+
+</body>
+</html>
