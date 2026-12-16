@@ -1,5 +1,5 @@
 // Explanatory figures (static SVG drawn with the theme's colours). <div data-widget="fig" data-fig="entropy" data-caption="…">
-import { h, L } from "./lib/ui.js";
+import { h, L, button } from "./lib/ui.js";
 import { lines } from "./lib/plot.js";
 import * as ml from "./lib/ml.js";
 
@@ -22,21 +22,39 @@ const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) 
 export const FIG = {
   // ---------------------------------------------------------------- week 11
   kmeansit: () => {
+    // one iteration per view, stepped with buttons, so the figure stays one panel wide
     const P = [[1, 1], [1.5, 2], [3, 4], [5, 7], [3.5, 5], [4.5, 5], [3.5, 4.5]], nm = "ABCDEFG";
     const stages = [
-      { t: L("1. yineleme (C eşitlikte küme 1)", "iteration 1 (C tied, cluster 1)"), c: [[1, 1], [5, 7]], a: [0, 0, 0, 1, 1, 1, 1] },
-      { t: L("2. yineleme (C küme 2'ye geçer)", "iteration 2 (C moves to cluster 2)"), c: [[1.83, 2.33], [4.13, 5.38]], a: [0, 0, 1, 1, 1, 1, 1] },
-      { t: L("3. yineleme (değişiklik yok)", "iteration 3 (no change)"), c: [[1.25, 1.5], [3.9, 5.1]], a: [0, 0, 1, 1, 1, 1, 1] },
+      { t: L("1. yineleme", "Iteration 1"), c: [[1, 1], [5, 7]], a: [0, 0, 0, 1, 1, 1, 1],
+        say: L("Başlangıç merkezleri A(1, 1) ve D(5, 7). Her nokta en yakın merkeze atanır. C(3, 4) iki merkeze de eşit uzaklıktadır (kare uzaklık 13), bu yüzden kural gereği ilk kümeye gider.",
+          "The initial centres are A(1, 1) and D(5, 7). Every point is assigned to the nearest centre. C(3, 4) is equally far from both centres (squared distance 13), so by the tie rule it goes to the first cluster.") },
+      { t: L("2. yineleme", "Iteration 2"), c: [[1.83, 2.33], [4.13, 5.38]], a: [0, 0, 1, 1, 1, 1, 1],
+        say: L("Merkezler kümelerinin ortalamasına taşınır: μ₁ = (1.83, 2.33), μ₂ = (4.13, 5.38). C'nin μ₁'e kare uzaklığı 4.14, μ₂'ye 3.16 olduğu için C ikinci kümeye geçer.",
+          "The centres move to the means of their clusters: μ₁ = (1.83, 2.33), μ₂ = (4.13, 5.38). The squared distance of C is 4.14 to μ₁ and 3.16 to μ₂, so C switches to the second cluster.") },
+      { t: L("3. yineleme", "Iteration 3"), c: [[1.25, 1.5], [3.9, 5.1]], a: [0, 0, 1, 1, 1, 1, 1],
+        say: L("Merkezler yeniden hesaplanır: μ₁ = (1.25, 1.5), μ₂ = (3.9, 5.1). Hiçbir noktanın kümesi değişmez, bu yüzden algoritma durur.",
+          "The centres are recomputed: μ₁ = (1.25, 1.5), μ₂ = (3.9, 5.1). No point changes cluster, so the algorithm stops.") },
     ];
-    const S = 21, pw = 160;
-    let s = "";
-    stages.forEach((st, k) => {
-      const ox = 10 + k * (pw + 10), X = (v) => ox + 14 + (v - 0.5) * S * 1.15, Y = (v) => 176 - (v - 0.3) * S;
-      s += `<rect x="${ox}" y="20" width="${pw}" height="162" rx="8" class="fig-box2"/>` + T(ox + pw / 2, 14, st.t, { anchor: "middle", cls: "fig-sub" });
-      P.forEach((p, i) => { const left = nm[i] === "C" || nm[i] === "G"; s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" class="kc${st.a[i]}"/>` + T(X(p[0]) + (left ? -8 : 7), Y(p[1]) + (nm[i] === "G" ? 12 : -5), nm[i], { cls: "fig-sub", size: 10, anchor: left ? "end" : null }); });
-      st.c.forEach((c, j) => { s += `<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="10" class="kring kc${j}"/>`; });
-    });
-    return svg(10 + 3 * (pw + 10), 192, s, L("k-ortalamaların üç yinelemesi", "Three iterations of k-means"));
+    const S = 34, pw = 260;
+    const draw = (st) => {
+      const X = (v) => 22 + (v - 0.5) * S * 1.15, Y = (v) => 262 - (v - 0.3) * S;
+      let s = `<rect x="2" y="2" width="${pw}" height="266" rx="8" class="fig-box2"/>`;
+      // label offsets [dx, dy, anchor] chosen so no label sits under a ring or another point
+      const off = { A: [10, -6], B: [10, -6], C: [-11, 4, "end"], D: [10, -6], E: [-11, -6, "end"], F: [10, 4], G: [10, 12] };
+      P.forEach((p, i) => { const [dx, dy, anchor] = off[nm[i]]; s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="7" class="kc${st.a[i]}"/>` + T(X(p[0]) + dx, Y(p[1]) + dy, nm[i], { cls: "fig-sub", size: 12, anchor }); });
+      st.c.forEach((c, j) => { s += `<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="13" class="kring kc${j}"/>`; });
+      return svg(pw + 4, 272, s, `${L("k-ortalamalar", "k-means")}, ${st.t}`);
+    };
+    let k = 0;
+    const pic = h("div", { class: "fig-step-pic" }), title = h("strong"), say = h("p", { class: "small", "aria-live": "polite" });
+    const prev = button(L("Önceki", "Previous"), () => { k--; show(); }), next = button(L("Sonraki", "Next"), () => { k++; show(); }, "primary");
+    const show = () => {
+      const st = stages[k];
+      pic.replaceChildren(draw(st)); title.textContent = `${st.t} / ${stages.length}`; say.textContent = st.say;
+      prev.disabled = k === 0; next.disabled = k === stages.length - 1;
+    };
+    show();
+    return h("div", { class: "fig-step" }, h("div", { class: "controls" }, prev, next, title), pic, say);
   },
 
   elbow: () => lines({ series: [

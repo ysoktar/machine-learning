@@ -358,6 +358,8 @@ ul.mistakes li::before { content: ""; position: absolute; left: 0.7rem; top: 0.6
 
 /* figures */
 figure.fig { margin: 1.2rem auto; max-width: 560px; }
+.fig-step .fig-step-pic { max-width: 300px; margin: 0 auto; }
+.fig-step .controls { justify-content: center; }
 figure.fig figcaption { font-size: 0.86rem; color: var(--text-2); text-align: center; margin-top: 0.3rem; }
 .fig-svg { max-width: 560px; }
 .plot .fig-box { fill: var(--surface-2); stroke: var(--border-strong); }
