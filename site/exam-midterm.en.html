@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midterm guide · Machine Learning</title>
+<meta name="description" content="The midterm of 9 November 2026: its format, what to know week by week, common mistakes and short questions.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="exam-midterm">
+<main><div class="content">
+
+<h1>Midterm guide</h1>
+<p class="lead">The midterm is on <strong>Monday 9 November 2026 at 16:30</strong>, in class time and in the usual classroom. It is on paper and lasts 100 minutes; books and notes are closed, and calculators and electronic devices are not allowed. Logarithm and exponential tables are given on the question sheet. It covers <strong>weeks 1–7</strong>.</p>
+
+<h2 id="sinavin-bolumleri-puanlari-ve-onerilen-sureler">Exam sections, points and suggested times</h2>
+<p>This is the format announced in the first lecture of week 8:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Part</th><th>Question type</th><th class="num">Points</th><th class="num">Suggested time</th><th>Study page</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>Short conceptual questions (8 × 4 p)</td><td class="num">32</td><td class="num">20 min</td><td><a href="#kisa-kavram-sorulari-ve-cevaplari">below</a>, <a href="hyper.html">hyperparameter table</a></td></tr>
+<tr><td>B</td><td>Decision tree: computing entropy and information gain</td><td class="num">17</td><td class="num">20 min</td><td><a href="w5-trees.html">W5</a> · <a href="drill.html">generator: information gain</a></td></tr>
+<tr><td>C</td><td>Logistic regression / perceptron: one update step</td><td class="num">17</td><td class="num">20 min</td><td><a href="w4-linear.html">W4</a> · <a href="drill.html">generator</a></td></tr>
+<tr><td>D</td><td>kNN and metrics: confusion matrix, F1</td><td class="num">17</td><td class="num">15 min</td><td><a href="w2-data.html">W2</a>, <a href="w3-knn.html">W3</a></td></tr>
+<tr><td>E</td><td>SVM: support vectors, w and b in 2D</td><td class="num">17</td><td class="num">20 min</td><td><a href="w7-svm.html">W7</a></td></tr>
+</tbody></table></div>
+<div class="callout exam"><div class="callout-title">The instructor's tips</div>
+<ul>
+<li>Write every computation as a <strong>table</strong>, because the intermediate results earn points.</li>
+<li>The log₂ values are given on the paper, and <strong>0·log 0 = 0</strong>.</li>
+<li>Watch out for <strong>sign errors</strong>: the minus in gradient descent is w ← w − η∇L, and the perceptron rule is w ← w + ηyx.</li>
+<li>The pattern in the short questions is the table <strong>“if a hyperparameter increases: bias / variance / overfitting”</strong> (weeks 3–7).</li>
+<li>If you run out of time, write down the method.</li>
+</ul></div>
+<p>The sample exam was 110 minutes and 108 points, and it also contained a big “everything on the same data” question, which asked in order for scaling, a drawing, linear regression, the perceptron, kNN, threshold selection, the SVM and the choice of λ. <a href="sample-midterm.html">The solution is here</a>.</p>
+
+<h2 id="her-haftadan-neyi-bilmeniz-gerekiyor">What you need to know from each week</h2>
+<p>Two things are listed for every week: the computations you are expected to do <em>by hand</em> in the exam, and the concepts that can be asked in the short questions. If you cannot do an item comfortably, go back to the relevant section of that week's page.</p>
+<h3 id="1-hafta-giris-ve-temel-kavramlar"><a href="w1-intro.html">Week 1: introduction and basic concepts</a></h3>
+<p><b>Computations:</b> finding the number of examples and of hypotheses for a set of attributes (examples = the product of the numbers of values, hypotheses = 1 + the product of (number of values + 1)), and applying the Find-S algorithm step by step on a few examples. <b>Concepts:</b> writing the task, experience and performance measure (T, E, P) of a system; distinguishing supervised (classification and regression), unsupervised and reinforcement learning; explaining why inductive bias is necessary and what over- and underfitting are.</p>
+<h3 id="2-hafta-veri-oznitelik-ve-degerlendirme"><a href="w2-data.html">Week 2: data, features and evaluation</a></h3>
+<p><b>Computations:</b> min-max and z-score scaling (when computing σ, the sum of squared differences is divided by the number of values n); building the confusion matrix from a list of predictions and computing accuracy, precision, recall, specificity and F1; deriving the ROC table from a sorted sequence and finding the AUC by counting pairs; MSE, MAE and R²; PCA on small two-dimensional data (covariance, eigenvalues, explained variance). <b>Concepts:</b> how each feature is encoded, who needs scaling, what data leakage is, how the training/validation/test split and k-fold cross-validation are done, and which metric is chosen in which situation.</p>
+<h3 id="3-hafta-knn-ve-model-secimi"><a href="w3-knn.html">Week 3: kNN and model selection</a></h3>
+<p><b>Computations:</b> ranking the neighbours by squared distance in kNN and deciding for k = 1, 3, 5 (applying the z-score first if needed); choosing k with leave-one-out (LOO). <b>Concepts:</b> loss types and empirical risk, the i.i.d. assumption, baselines, the bias-variance decomposition, diagnosing the regime from the training and validation errors, the idea of regularization, the types of leakage, and the curse of dimensionality.</p>
+<h3 id="4-hafta-dogrusal-modeller"><a href="w4-linear.html">Week 4: linear models</a></h3>
+<p><b>Computations:</b> single-variable least squares; one gradient descent step; one logistic regression step on a single example (z, p, the loss, the gradient, the new weights); one perceptron epoch and the confusion matrix at its end; softmax probabilities; the equation of a line and the distance of a point from it; finding weights for AND/OR. <b>Concepts:</b> the link between the squared error and Gaussian noise, why log-loss is used, the difference between batch, SGD and mini-batch, the effect of the learning rate, why XOR cannot be separated by a single line, the multi-class approaches, the difference between ridge and lasso, and C = 1/λ in scikit-learn.</p>
+<h3 id="5-hafta-karar-agaclari"><a href="w5-trees.html">Week 5: decision trees</a></h3>
+<p><b>Computations:</b> a full ID3 tree (with the gain of every candidate at every level); choosing the root with Gini; the best threshold for a numerical feature; the gain ratio; the SSE in a regression tree. <b>Concepts:</b> pre-pruning and post-pruning, why trees are unstable (high variance), and whether the same feature can be used twice on one path.</p>
+<h3 id="6-hafta-topluluk-yontemleri"><a href="w6-ensembles.html">Week 6: ensemble methods</a></h3>
+<p><b>Computations:</b> the error of a majority vote of independent models (binomial); the probability of being left out in a bootstrap sample; the OOB estimate from given samples; one AdaBoost round (ε, α and the new weights); one gradient boosting step. <b>Concepts:</b> the difference between bagging and boosting, the two sources of randomness in a random forest, the effect of the number of trees on overfitting, and the leakage risk in stacking.</p>
+<h3 id="7-hafta-destek-vektor-makineleri"><a href="w7-svm.html">Week 7: support vector machines</a></h3>
+<p><b>Computations:</b> the margin, the distance of a point and the hinge loss for given w and b; choosing the support vectors in two dimensions and finding w and b from the canonical equations; comparing two candidate boundaries with the soft-margin objective; polynomial and RBF kernel values. <b>Concepts:</b> the difference between the hard and the soft margin, the effect of C and γ, the kernel trick, the VC dimension, and the comparison of the SVM with logistic regression.</p>
+
+<h2 id="sinavda-en-sik-kaybedilen-puanlar">Where points are most often lost</h2>
+<ul>
+<li><strong>Confusing FP with FN.</strong> First write TP/FN/FP/TN for every example, and check that TP + FN equals the number of positives.</li>
+<li>Dividing the sum of squares by n − 1 when computing σ for the z-score; the course divides by the number of values n. In the covariance of PCA, on the other hand, n − 1 is used.</li>
+<li>Recomputing the min/max/μ of the test data: the parameters of the <strong>training</strong> data are used.</li>
+<li>Misclassifying z = 0 in the perceptron: the rule is <strong>+1 if z ≥ 0</strong>. Another lost point is updating at a correctly classified example.</li>
+<li>Writing a plus instead of w ← w <strong>−</strong> η(p − y)x in the logistic step, or forgetting the 1/n (with several examples).</li>
+<li>Forgetting the factor |D_v|/|D| in the weighted entropy of ID3, or computing with all the data instead of with the examples <em>remaining</em> in the sub-branch.</li>
+<li>Choosing the smallest information gain (the largest is chosen); with Gini, however, the smallest weighted Gini is chosen.</li>
+<li>Choosing by “the fewest errors” in AdaBoost: after the first round the <strong>weighted</strong> error decides. Another slip is forgetting the ½ in α.</li>
+<li>Choosing the wrong support vectors in the SVM: after solving, check y·f ≥ 1 at <strong>all</strong> points.</li>
+<li>Bothering to take the square root of the Euclidean distance: for ranking, d² is enough.</li>
+</ul>
+
+<h2 id="kisa-kavram-sorulari-ve-cevaplari">Short concept questions and answers</h2>
+<p>These are the patterns that appear in the lecture slides, the practice sheets and the midterm list of the previous term. Say the answer first, then open it.</p>
+<details class="solution"><summary>What is feature normalization, and why and how is it done?</summary><div class="body"><p>It brings the features to a comparable scale. In distance-based methods (kNN, SVM, k-means) a feature with a large scale dominates, and in gradient-based methods (logistic regression, neural networks) the optimization slows down. Min-max suits data with known bounds that is roughly uniform, the z-score suits roughly normal data, right-skewed data should be log-transformed first, and extreme values can be clipped. The parameters are computed from the training data only, and trees are not affected.</p></div></details>
+<details class="solution"><summary>What is PCA, what is it good for, and when is it used?</summary><div class="body"><p>PCA is an unsupervised linear transformation that projects the data onto the perpendicular directions of largest variance (the eigenvectors of the covariance matrix). It is used for dimensionality reduction (speed, memory, and fighting the curse of dimensionality), for combining correlated features, for reducing noise, and for 2D visualization. It helps when the features are strongly correlated; since it does not see the labels, it can miss the discriminative direction, and the data should be scaled first.</p></div></details>
+<details class="solution"><summary>Precision and recall: their definitions, their relation to FN/FP, and their relation to each other</summary><div class="body"><p>Precision = TP/(TP + FP), so it falls as FP grows. Recall = TP/(TP + FN), so it falls as FN grows. When the threshold rises, fewer examples are called positive: FP decreases (precision ↑) and FN increases (recall ↓). There is a trade-off between the two, and F1 is their harmonic mean.</p></div></details>
+<details class="solution"><summary>Why is a validation set used, and how?</summary><div class="body"><p>It is used to choose hyperparameters and to compare models, so that the test set is used only once, in the final report. The parameters are learned on the training set and the settings are chosen on the validation set. With small data, k-fold CV is used instead of a single split, and after the choice the final model is trained on all the training data.</p></div></details>
+<details class="solution"><summary>How do we tell that overfitting has happened, and what do we do about it?</summary><div class="body"><p>The training error is low and the validation error is clearly higher (a large gap); on the validation curve we are past the best point. The remedies are to reduce the flexibility (increase k in kNN, reduce the depth of the tree, increase λ, reduce C or γ in the SVM), to prune, to collect more data, to select features, to stop early, or to use an ensemble (bagging/RF).</p></div></details>
+<details class="solution"><summary>How do we prevent overfitting in kNN?</summary><div class="body"><p>We increase k (choosing it with CV), scale the features and drop the irrelevant ones (or use PCA), collect more data, and choose a distance measure suited to the problem.</p></div></details>
+<details class="solution"><summary>What is the gradient descent formula, where is it used, and why instead of a closed-form solution?</summary><div class="body"><p>The formula is w ← w − η∇L(w). To minimize the loss, it updates the parameters with small steps in the direction of steepest descent (logistic regression, neural networks, linear regression on large data). The closed-form solution (XᵀX)⁻¹Xᵀy needs O(d³) time and a lot of memory for large d; logistic regression and neural networks have no closed-form solution; and gradient descent allows online updates on streaming data.</p></div></details>
+<details class="solution"><summary>What happens if the learning rate is too large or too small?</summary><div class="body"><p>If it is small, convergence is slow, the method can stall on a flat region, and with a limited budget the model underfits. If it is large, the steps overshoot the minimum, oscillate, and can diverge (the loss increases). In practice a step schedule or Adam is used.</p></div></details>
+<details class="solution"><summary>Why use a sigmoid activation instead of a step?</summary><div class="body"><p>The derivative of the step is 0 everywhere (and undefined at the jump), so it cannot be trained with gradients. The sigmoid is differentiable (σ′ = σ(1 − σ)), its output can be read as a probability, and together with the log-loss it gives a convex loss.</p></div></details>
+<details class="solution"><summary>What is the difference between bagging and boosting?</summary><div class="body"><p>Bagging trains independent models in parallel on bootstrap samples and takes a vote or an average; it reduces the variance and uses deep trees. Boosting trains sequentially, and every model focuses on the errors of the previous ones (through weights or residuals); it reduces the bias, uses shallow trees or stumps, and is more sensitive to noise.</p></div></details>
+<details class="solution"><summary>How does the validation error behave as the number of trees in a random forest grows?</summary><div class="body"><p>It falls quickly and then settles on a plateau; it does not rise again because of overfitting (the variance of the average decreases while the bias stays the same). The price is time and memory.</p></div></details>
+<details class="solution"><summary>How do the hyperparameters of kNN, decision trees and MLPs affect bias and variance?</summary><div class="body"><p>In kNN, as k grows the bias increases and the variance decreases. In a decision tree, as the maximum depth grows the bias decreases and the variance increases; as the minimum number of examples per leaf grows, the opposite happens. In a neural network, as the number of hidden neurons, the number of layers and the number of epochs grow, the bias decreases and the variance increases; as the L2 penalty or the dropout grows, the opposite happens. <a href="hyper.html">The full table</a>.</p></div></details>
+
+<h2 id="soru-ingilizce-gelirse-sik-kullanilan-soru-kaliplari">If the questions are in English: common phrasings</h2>
+<p>Since the lecture slides and the practice questions are in English, you may meet English phrasings in the exam. The table below explains what the patterns that often appear in question texts ask for. For the terms, see the <a href="sozluk.html">glossary</a> or the English–Turkish list on the <a href="cheatsheet.html">formula sheet</a>; on the site the English term is also written in small letters next to underlined terms (you can turn this on and off with the terms button in the top bar).</p>
+<div class="table-wrap"><table class="simple"><thead><tr><th>English phrasing</th><th>Turkish</th><th>What is expected?</th></tr></thead><tbody><tr><td><strong>Compute / calculate …</strong></td><td><span lang="tr">… hesaplayın</span></td><td>It asks for a numerical result; write the formula, the substitution and the result.</td></tr><tr><td><strong>Show your work.</strong></td><td><span lang="tr">Ara adımları gösterin.</span></td><td>Writing only the result loses most of the points.</td></tr><tr><td><strong>Justify your answer. / Explain why.</strong></td><td><span lang="tr">Cevabınızı gerekçelendirin. / Nedenini açıklayın.</span></td><td>It expects a “because …” of one or two sentences.</td></tr><tr><td><strong>State / name …</strong></td><td><span lang="tr">… belirtin / adını verin</span></td><td>A short answer is enough; no explanation is asked for.</td></tr><tr><td><strong>Which of the following …?</strong></td><td><span lang="tr">Aşağıdakilerden hangisi …?</span></td><td>It is multiple choice; sometimes more than one option can be right, and if it says “all that apply”, mark all of them.</td></tr><tr><td><strong>True or false? Briefly explain.</strong></td><td><span lang="tr">Doğru mu yanlış mı? Kısaca açıklayın.</span></td><td>Writing only T/F is not enough; add a one-sentence justification.</td></tr><tr><td><strong>Draw / sketch …</strong></td><td><span lang="tr">… çizin</span></td><td>Draw it roughly, labelling the axes, the points and the boundary.</td></tr><tr><td><strong>Round to two decimals.</strong></td><td><span lang="tr">İki ondalığa yuvarlayın.</span></td><td>Carry three decimals in the intermediate steps and round at the end.</td></tr><tr><td><strong>Break ties by …</strong></td><td><span lang="tr">Eşitlikleri … ile bozun</span></td><td>It says which rule to apply when there is an equal distance in kNN or an equal gain in ID3.</td></tr><tr><td><strong>Use the table of logarithms provided.</strong></td><td><span lang="tr">Verilen logaritma tablosunu kullanın.</span></td><td>Read the log₂ and ln values from the table and write them in the answer.</td></tr><tr><td><strong>One pass / one epoch over the data</strong></td><td><span lang="tr">Veri üzerinden bir tur</span></td><td>In the perceptron, process the examples once, in order.</td></tr><tr><td><strong>Assume … / Suppose …</strong></td><td><span lang="tr">… varsayın</span></td><td>It is a condition of the question; use this assumption in the solution.</td></tr><tr><td><strong>Increase / decrease the hyperparameter …</strong></td><td><span lang="tr">Hiperparametreyi artırın / azaltın</span></td><td>It asks about the effect on the bias, the variance, overfitting and the shape of the boundary.</td></tr><tr><td><strong>What would you try first?</strong></td><td><span lang="tr">İlk ne denersiniz?</span></td><td>Write the single most sensible step and its justification.</td></tr></tbody></table></div>
+<h2 id="son-tekrar-icin-kullanilacak-sayfalar">Pages for the final review</h2>
+<div class="cards">
+<a class="card" href="sample-midterm.html"><h3 id="ornek-sinav-cozumu">Sample exam solution</h3><p>A single document with all the question types together.</p></a>
+<a class="card" href="drill.html"><h3 id="alistirma-ureteci">Practice generator</h3><p>Unlimited questions in 12 computation types, with answer checking.</p></a>
+<a class="card" href="hyper.html"><h3 id="hiperparametre-tablosu">Hyperparameter table</h3><p>The pattern of part A: fill it in and check it.</p></a>
+<a class="card" href="cheatsheet.html"><h3 id="formul-k-gidi">Formula sheet</h3><p>Formulas, log₂ and eˣ tables, and the glossary.</p></a>
+</div>
+
+</div></main>
+
+</body>
+</html>
