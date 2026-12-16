@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support vector machines · Machine Learning</title>
+<meta name="description" content="The margin, support vectors, w and b by hand in 2D, the soft margin, the hinge loss and kernels.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w7-svm">
+<main><div class="content">
+
+<!-- gaps -->
+<!-- clarified -->
+<h1>Support vector machines</h1>
+<p class="lead">Separable data has infinitely many separating lines; the SVM chooses the one that opens the widest “street”. The margin, support vectors, w and b by hand in 2D, the soft margin and C, the hinge loss, the kernel trick. Section E of the midterm (17 points): <strong>find the support vectors in 2D and compute w and b</strong>.</p>
+<div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> In week 4 we drew linear boundaries, but we did not say which of the infinitely many lines that separate the data to choose. The SVM chooses the line that opens the widest street, and with kernels it extends to curved boundaries.</p><p><strong>What comes next?</strong> In an SVM we choose the kernel for a non-linear boundary ourselves. Week 8 moves on to artificial neural networks, which learn the features and the boundary from the data themselves. <a href="w8-nn.html">Next page</a></p></div>
+<!-- enriched -->
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
+<p class="small"><b>How to use this table:</b> skim it before reading the page, because it tells you what to focus on. It is fine if you do not know the terms yet; come back at the end of the page and check whether you can do every row yourself.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Question type</th><th>How is it asked?</th><th>What earns the points</th></tr></thead><tbody>
+<tr><td>Support vectors, w and b in 2D (section E)</td><td>3–5 points; draw them, choose the support vectors, solve the canonical equations, write the margin</td><td>writing the equations explicitly + checking the other points</td></tr>
+<tr><td>Margin / distance / hinge</td><td>w and b are given: ‖w‖, the margin, f(x) of a point, its distance, ξ and its position</td><td>stating the position correctly from y·f(x)</td></tr>
+<tr><td>Comparing soft margins</td><td>two candidates (w, b): ξ of every point, ½‖w‖² + CΣξ, C = 1 and 10</td><td>interpreting the effect of C</td></tr>
+<tr><td>A kernel value</td><td>polynomial (x·z)² and a check with an explicit φ; RBF with different γ</td><td>showing φ(x)·φ(z) = K(x, z)</td></tr>
+<tr><td>Concepts (4 p)</td><td>the effect of C and γ; the kernel trick; the VC dimension; SVM vs LR; hard vs soft margin</td><td>the four of margin, support vectors, bias and variance</td></tr>
+</tbody></table></div></div>
+<!-- taught -->
+<div class="words"><div class="words-title">Words you will learn on this page (click: glossary)</div><a href="sozluk.html#t-svm">SVM</a> · <a href="sozluk.html#t-marj">Margin</a> · <a href="sozluk.html#t-destek-vektoru">Support vector</a> · <a href="sozluk.html#t-yumusak-marj">Soft margin</a> · <a href="sozluk.html#t-gevsek-degisken">Slack variable</a> · <a href="sozluk.html#t-mentese-kaybi">Hinge loss</a> · <a href="sozluk.html#t-cekirdek-kernel">Kernel</a></div>
+<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>The essence: this page in five sentences</div><ol><li>Among the lines that separate two classes, the SVM chooses the one that opens the widest street; the width of the street is 2/‖w‖.</li><li>The solution depends only on the support vectors that touch the edge of the street; the scale is fixed so that w·x + b = ±1 on them.</li><li>To solve by hand, guess the support vectors, write the ±1 equation for each, solve, and check y·(w·x + b) ≥ 1 at all points.</li><li>The soft margin pays a penalty, measured by C, for points that fall inside the street or on the wrong side; a large C means a narrow street and few errors.</li><li>The kernel trick separates the data linearly in a high-dimensional space without explicitly moving it there; the γ of the RBF sets how narrow the bumps are.</li></ol></div>
+
+
+<h2 id="en-genis-yolu-acan-sinir-marj-ve-destek-vektorleri">The boundary with the widest street: margin and support vectors</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Finding the widest road between two classes</div><p>You are going to build a road between two villages; you want it to pass as far as possible from both villages so that nobody crosses to the other side by mistake. The perceptron finds <em>any</em> line that separates the two classes; the SVM finds the line that is farthest from both classes, that is, the one that opens the widest “street”. The points that touch the edge of the street are the <strong>support vectors</strong>: they alone determine where the street is.</p><p>Why a wide street? New points fall a little away from the training points; if the boundary is far from the points, small deviations are not enough to cross to the wrong side: better generalization.</p></div>
+<div data-widget="fig" data-fig="street" data-formula="boundary: w·x + b = 0   ·   edges of the street: w·x + b = ±1" data-legend="w is the weight vector and is perpendicular to the boundary; b is the intercept and x is a point. w·x + b = 0 is the decision boundary; +1 and −1 are the two edges of the street." data-caption="The SVM street: the middle line is the decision boundary, the dashed lines are the edges of the street, and the ringed points are the support vectors."></div>
+<p>The decision boundary is again the line w·x + b = 0. The SVM fixes the scale of w and b as follows: at the points closest to the boundary, w·x + b must be exactly +1 or −1. This is called the <strong>canonical form</strong>. In this form the distance to the boundary and the margin are written with very simple formulas:</p>
+<div class="formula">distance = |w·x + b| / ‖w‖<br>margin = 1/‖w‖<br>street width = 2/‖w‖</div>
+<div class="read-formula"><b>How to read it</b><ul><li>‖w‖ = √(w₁² + w₂²): the length of the vector w. The sign of w·x + b gives the side, and its size (divided by ‖w‖) gives the distance to the boundary.</li><li>In the canonical form |w·x + b| = 1 at the closest points, so the <b>margin</b> = 1/‖w‖ and the full width of the street is 2/‖w‖.</li></ul></div>
+<p>Making the margin larger means making ‖w‖ smaller. That is why the hard-margin SVM solves this problem:</p>
+<div class="formula">min ½‖w‖² &nbsp; subject to &nbsp; yᵢ(w·xᵢ + b) ≥ 1 &nbsp; ∀i</div>
+<div class="read-formula"><b>How to read it</b><ul><li>“Make ½‖w‖² as small as possible” = “make the margin (1/‖w‖) as large as possible” (the ½ and the square only make the computation easier).</li><li>“subject to yᵢ(w·xᵢ + b) ≥ 1”: every point must be on the right side <em>and</em> outside the street. Since y = ±1, both classes are written with one condition. ∀i: “for every i”.</li></ul></div>
+<p>The points that satisfy the condition with exact equality, that is, those standing on the edge of the street, are the <strong>support vectors</strong>. The solution depends only on them: deleting the other points or moving them without entering the street does not change the boundary. With the tool below you can compute where points stand relative to the street for a given w and b.</p>
+<div data-widget="svmpoint"></div>
+
+<h2 id="iki-boyutta-w-ve-b-yi-elle-bulmak-sinav-kalibi">Finding w and b by hand in two dimensions (exam pattern)</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Why the “= ±1” equations? Do we choose the margin?</div><p>No, we do not choose the margin. When a line is written as w·x + b = 0, multiplying w and b by the same number does not change the line: 2x₁ − 2 = 0 and x₁ − 1 = 0 are the same line. So the data determines only the <strong>line</strong> (the ratio w₁ : w₂ and its position); the length of w is left to our choice. To remove this ambiguity we set a rule: at the closest points (the support vectors) the score must be exactly +1 or −1. This is called the canonical form; it fixes the scale and changes nothing else.</p><p>The margin, on the other hand, is the real distance from the boundary to the closest point and comes from the data. In the canonical form this distance turns out to equal 1/‖w‖. For example, with a positive (2, 0) and a negative (0, 0), the boundary is the line x₁ = 1 in every case, and the distance of (2, 0) to this line is 1. If we write w = (k, 0), b = −k, the score of (2, 0) is k; the rule “score = 1” makes us choose k = 1, and the margin comes out as 1/‖w‖ = 1. Had we chosen k = 2, the score would be 2, but the distance would still be 1 (2/‖w‖ = 2/2). What the SVM does is find the line that makes this real distance largest: in the canonical form this means making ‖w‖ smallest.</p></div>
+<p>In the exam a small two-dimensional data set is given and you are asked for the w and b of the hard-margin SVM. Without memorizing anything, go in this order:</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Solving an SVM from scratch: 5 steps</div><ol>
+<li><strong>Draw the points.</strong> Place the two classes on the coordinate plane with different markers.</li>
+<li><strong>Guess the support vectors.</strong> Look where the two classes are closest to each other: the closest points of the opposite classes are the ones that will touch the edge of the street. Usually there are 2 or 3.</li>
+<li><strong>Write one equation for every support vector.</strong> w·x + b = +1 for a positive support vector and w·x + b = −1 for a negative one. (This “±1” rule is there to fix the scale.)</li>
+<li><strong>Solve the equations.</strong> The unknowns are w₁, w₂ and b. Then write the boundary (w·x + b = 0), ‖w‖ and the margin (1/‖w‖).</li>
+<li><strong>Check.</strong> y·(w·x + b) ≥ 1 must hold for every point. If a point breaks this condition, your guess of the support vectors was wrong: add that point as a support vector too and go back to step 3.</li>
+</ol></div>
+<h3 id="durum-1-iki-destek-vektoru-kisa-yol">Case 1: two support vectors (shortcut)</h3>
+<p>If the only support vectors are one positive point x₊ and one negative point x₋, the boundary is perpendicular to the line joining these two points and passes exactly through their middle. So w points in the same direction as the difference of the two points and is found with this short formula:</p>
+<div class="formula" style="font-size:1.2rem">w = 2·(x₊ − x₋) / ‖x₊ − x₋‖²<br>b = 1 − w·x₊</div>
+<p class="formula-legend"><b>Here:</b> x₊ is the positive and x₋ the negative support vector; x₊ − x₋ is the difference vector between them, and ‖x₊ − x₋‖² is the sum of the squares of its components. b comes from the equation of the positive support vector (w·x₊ + b = 1).</p>
+<p><strong>Example.</strong> Positive x₊ = (2, 0), negative x₋ = (0, 0).</p>
+<ol class="walk">
+<li><strong>Difference.</strong> x₊ − x₋ = (2, 0); ‖x₊ − x₋‖² = 2² + 0² = 4.</li>
+<li><strong>w.</strong> w = 2·(2, 0)/4 = <strong>(1, 0)</strong>.</li>
+<li><strong>b.</strong> b = 1 − w·x₊ = 1 − (1·2 + 0·0) = <strong>−1</strong>.</li>
+<li><strong>Result.</strong> The boundary is x₁ − 1 = 0, that is, x₁ = 1: exactly halfway between the two points. ‖w‖ = 1 and the margin is 1/‖w‖ = 1.</li>
+<li><strong>Check.</strong> For x₋, w·x₋ + b = −1 ✓. If there are other points, y·(w·x + b) ≥ 1 must hold for each of them.</li>
+</ol>
+<h3 id="durum-2-uc-destek-vektoru-denklem-sistemi">Case 2: three support vectors (a system of equations)</h3>
+<p>If two points of one class and one of the other touch the edge of the street, the shortcut does not work; we write the three equations and solve them. In the default data of the tool below, the positives are (2, 2) and (3, 1) and the negatives (0, 0) and (1, 0).</p>
+<ol class="walk">
+<li><strong>Guess the support vectors.</strong> The negative closest to the positives is (1, 0). Both positives look close to it and at the same distance, so the candidate support vectors are (2, 2), (3, 1) and (1, 0).</li>
+<li><strong>Equations.</strong> For (2, 2): 2w₁ + 2w₂ + b = 1. For (3, 1): 3w₁ + w₂ + b = 1. For (1, 0): w₁ + b = −1.</li>
+<li><strong>Eliminate b.</strong> Subtracting the first two equations gives −w₁ + w₂ = 0, that is, w₁ = w₂. Call this common value a.</li>
+<li><strong>The two remaining equations.</strong> The first equation becomes 4a + b = 1 and the third a + b = −1. Subtracting gives 3a = 2, so a = 2/3; from this b = −1 − 2/3 = −5/3.</li>
+<li><strong>Result.</strong> <strong>w = (2/3, 2/3), b = −5/3.</strong> The boundary is (2/3)x₁ + (2/3)x₂ − 5/3 = 0, that is, x₁ + x₂ = 2.5. ‖w‖ = √(4/9 + 4/9) ≈ 0.943 and the margin is 1/0.943 ≈ 1.06.</li>
+<li><strong>Check.</strong> For (0, 0), which is not a support vector, the score is 0 + 0 − 5/3 ≈ −1.67; since y = −1, y·f = 1.67 ≥ 1 ✓, so the point is outside the street.</li>
+</ol>
+<p class="small">Tip: if you are not sure which points are support vectors, first try Case 1 with the two closest points. If a point breaks the condition y·f ≥ 1 in the check, add it too and move on to Case 2. In the tool below you can drag the points and see how the support vectors change.</p>
+<div data-widget="hardsvm"></div>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Try it now</div><p>Positive (3, 3), negative (1, 1); no other points. What are w, b and the margin?</p><details><summary>Show the answer</summary><p>The difference is x₊ − x₋ = (2, 2) and ‖x₊ − x₋‖² = 8. w = 2·(2, 2)/8 = <strong>(0.5, 0.5)</strong>. b = 1 − (0.5·3 + 0.5·3) = <strong>−2</strong>. The boundary is 0.5x₁ + 0.5x₂ − 2 = 0, that is, x₁ + x₂ = 4 (the midpoint (2, 2) of the two points lies on it). ‖w‖ = √0.5 ≈ 0.707 and the margin is ≈ 1.414, which is half of the distance between the two points (√8 ≈ 2.83).</p></details></div>
+<p>The SVM also has a <strong>dual form</strong>: w is written as a weighted sum of the support vectors (w = Σαᵢyᵢxᵢ), and the coefficients satisfy the condition Σαᵢyᵢ = 0; α = 0 for points that are not support vectors. In the example above the α's are 2/9 and 2/9 for the positives and 4/9 for the negative: the single negative support vector balances the two positives. Sometimes a point stands on the edge of the street and still gets a coefficient of zero.</p>
+<div class="callout"><div class="callout-title">Why does a wide margin mean better generalization?</div><p>The capacity of a family of models is measured by the <strong>VC dimension</strong>: if the family can correctly separate every one of the 2ⁿ labellings of n points (if it “shatters” the points), its VC dimension is at least n. The VC dimension of lines in the plane is 3: three points can be separated in every way, but the XOR labelling of four points cannot be separated by any line. As the capacity grows, the gap between the training and test errors can grow; since boundaries with a wide margin have a small effective capacity, a wide margin means better generalization.</p></div>
+
+<h2 id="birkac-hataya-izin-vermek-yumusak-marj-ve-c">Allowing a few mistakes: soft margin and C</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Soft margin: bending the rules a little</div><p>In real data one or two points may be on the wrong side (noise, outliers). A hard-margin SVM then either finds no solution at all, or opens a very narrow street because of that single point. The soft margin lets a few points break the rule but pays a penalty for every violation; C is the size of the penalty. Small C: “let there be a few errors, but the street should be wide”. Large C: “I want no errors at all”.</p></div>
+<div class="formula">min ½‖w‖² + C Σ ξᵢ &nbsp; subject to &nbsp; yᵢ(w·xᵢ + b) ≥ 1 − ξᵢ<br>ξᵢ ≥ 0</div>
+<div class="read-formula"><b>How to read it</b><ul><li>ξᵢ (“xi”): how much the i-th point breaks the rule. The rule is now “≥ 1 − ξᵢ”: going in a little is allowed, but every violation brings a penalty of C.</li><li>If C is large, violations are expensive (close to the hard margin, a narrow street); if it is small, they are cheap (a wide street, a few errors).</li></ul></div>
+<p>The slack variable ξ measures how much a point breaks the rule. If ξ = 0 the point is outside the street or on its edge; if it is between 0 and 1 the point is inside the street but on the right side; if it is 1 the point is exactly on the boundary; if it is greater than 1 the point is on the wrong side. ξ is in fact the hinge loss: max(0, 1 − y·f(x)). So the soft-margin SVM is a model with the hinge loss plus L2 regularization (λ = 1/C).</p>
+<div data-widget="fig" data-fig="hinge" data-formula="L = max(0, 1 − y·f(x))   ·   f(x) = w·x + b" data-legend="y is the true label (+1 or −1) and f(x) is the model's score. y·f(x) shows how confidently the point is classified on the right side. If this value is greater than 1 the loss is 0, otherwise it is the difference." data-caption="The hinge loss: if the point is on the right side and outside the margin (y·f ≥ 1), the loss is 0; it grows linearly as the point enters the margin."></div>
+<p>If C is small, violations are cheap: for a wide margin the model lets a few points break the rule, there are many support vectors, the bias increases and the variance decreases. If C is large, violations are expensive: the margin narrows, the support vectors become fewer, and the model tries to fit even the outliers. As C goes to infinity, we approach the hard margin.</p>
+<div data-widget="softsvm"></div>
+<p>The example in the tool has an outlying positive point (1.5, 2). Candidate H1 has a wide margin (1) but makes a violation of ξ = 1.5 at this point; H2 separates every point but its margin is only 0.354. At C = 1, H1 wins (0.5 + 1.5 = 2.0 against H2's 4.0); at C = 10, H2 wins (H1 rises to 15.5).</p>
+
+<h2 id="dogrusal-olmayan-sinirlar-cekirdek-hilesi">Non-linear boundaries: the kernel trick</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>The kernel trick: separating by bending the paper</div><p>Suppose the points of one class are in the middle and those of the other form a ring around them: no line can separate them. But if we add a third feature to every point, “the squared distance to the centre”, the ones in the middle stay low and those in the ring go up, and a plane separates them. The kernel trick gives the same result without ever computing these new features, using only a “similarity” function between points.</p></div>
+<div data-widget="fig" data-fig="kerneltrick" data-formula="K(x, z) = φ(x)·φ(z)   ·   for example φ(x) = (x, x²)" data-legend="K(x, z) is the kernel value (the similarity) of two points. φ is the map that moves the points to a higher-dimensional space, and φ(x)·φ(z) is the dot product in that space. The kernel gives this value without ever computing φ." data-caption="Left: the positives in the middle cannot be separated with a single threshold. Right: when the feature x² is added to every point, a line separates them. The kernel gives the same result without doing this map explicitly."></div>
+<p>The dual form of the SVM explains why this is possible: both training and prediction use the data only through dot products between two points (xᵢ·xⱼ). Replacing every dot product with a kernel function K(xᵢ, xⱼ) = φ(xᵢ)·φ(xⱼ) is the same as moving the data to the high-dimensional space defined by φ and training a linear SVM there; but we never need to compute φ. The commonly used kernels are these:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Kernel</th><th>K(x, z)</th><th>Parameters</th><th>When?</th></tr></thead>
+<tbody>
+<tr><td>Linear</td><td>x·z</td><td>only C</td><td>when the number of features is very large (for example text) or there is a lot of data</td></tr>
+<tr><td>Polynomial</td><td>(γ x·z + r)^d</td><td>degree d, r, γ</td><td>when interactions between features matter (d = 2–3)</td></tr>
+<tr><td>RBF (Gaussian)</td><td>exp(−γ‖x − z‖²)</td><td>γ</td><td>the default choice; smooth, local boundaries</td></tr>
+<tr><td>Sigmoid</td><td>tanh(γ x·z + r)</td><td>γ, r</td><td>rarely</td></tr>
+</tbody></table></div>
+<div data-widget="kernel"></div>
+<p>The user chooses the kernel and its parameters; the α's and b are found by training. In the RBF kernel, γ sets how far the influence of a support vector spreads: if γ is large the influence stays very local and the boundary forms little islands around the points (overfitting). Since kernels rely on distances and dot products, the features must be scaled. C and γ are tuned together with cross-validation on a logarithmic grid. For an RBF-SVM that gets 100% in training and 60% in testing, the first thing to try is to make γ smaller.</p>
+
+<h2 id="hangisini-secmeli-svm-ile-lojistik-regresyonun-karsilastirmasi">Which one to choose? SVM versus logistic regression</h2>
+<p>Both models draw a linear boundary, but their losses differ:</p>
+<ul><li>The hinge loss ignores the points outside the margin; the log-loss is affected by all points.</li><li>Logistic regression gives reliable probabilities; the SVM does not.</li><li>If the data is perfectly separable, the SVM has a single solution (the widest margin); the weights of unregularized logistic regression grow without limit.</li><li>The SVM draws curved boundaries easily with kernels but becomes expensive as the number of examples grows; logistic regression scales to millions of examples with SGD.</li></ul>
+<p>In short: the SVM is preferred when there is a clear margin, when the number of features is large compared to the number of examples (as in text), or when a non-linear boundary is needed; logistic regression is preferred when probabilities and interpretable coefficients are needed or when the data is very large. For multi-class problems the SVM is used with the one-vs-rest or the one-vs-one approach.</p>
+
+<h2 id="sinav-tipi-problemler-ve-adim-adim-cozumleri">Exam-style problems with step-by-step solutions</h2>
+<p>The problems below are in the exam's format. Try to solve each one on paper first (5–10 minutes), then press “open the solution”: the solution also says <em>why</em> each step is done that way. If you get stuck, go back to the relevant part of the page.</p>
+<h3 id="problem-1-marj-ve-noktalarin-konumu">Problem 1: the margin and the positions of points</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H7)</span></div><p>In the canonical form, the parameters of an SVM are w = (1, 2), b = −3. (a) What are ‖w‖, the margin and the street width? (b) What are f(x) and the distance to the boundary for x = (2, 2); is the point inside the street? (c) Find y·f(x) and the hinge loss for these points: (2, 2) with y = +1; (1, 1) with y = +1; (3, 0) with y = −1; (0, 2) with y = −1. Which ones can be support vectors? (√5 = 2.236)</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>In the canonical form f(x) = w·x + b is exactly ±1 at the points closest to the boundary. So the margin is 1/‖w‖ and the total width of the street is 2/‖w‖. We read the status of a point from y·f(x): if it is greater than 1 the point is outside the street, if it is between 0 and 1 it is inside the street, and if it is negative it is on the wrong side.</p><ol class="walk parts"><li><strong>(a)</strong> In the canonical form (w·x + b = ±1 at the support vectors), the distance from the boundary to the edge of the street, that is, the margin, is 1/‖w‖; the whole street is twice this. First the length of w: ‖w‖ = √(1² + 2²) = √5 ≈ 2.236. The margin is 1/2.236 ≈ <strong>0.447</strong> and the street width 2/‖w‖ ≈ 0.894.</li><li><strong>(b)</strong> The score f(x) = w·x + b tells the position of the point: f = 0 is the boundary and f = ±1 are the edges of the street. f(2, 2) = 1·2 + 2·2 − 3 = 3. The distance to the boundary, with the formula |f|/‖w‖, is 3/2.236 ≈ <strong>1.342</strong>. Since f = 3 is greater than 1, the point is <strong>outside</strong> the street, on the positive side.</li></ol><div class="table-wrap"><table class="simple compact"><thead><tr><th>point</th><th>y</th><th>f(x)</th><th>y·f(x)</th><th>hinge = max(0, 1 − y·f)</th><th>status</th></tr></thead><tbody>
+<tr><td>(2, 2)</td><td>+1</td><td>3</td><td>3</td><td>0</td><td>outside the street</td></tr><tr><td>(1, 1)</td><td>+1</td><td>0</td><td>0</td><td>1</td><td>exactly on the boundary</td></tr><tr><td>(3, 0)</td><td>−1</td><td>0</td><td>0</td><td>1</td><td>exactly on the boundary</td></tr><tr><td>(0, 2)</td><td>−1</td><td>1</td><td>−1</td><td>2</td><td>on the wrong side</td></tr></tbody></table></div><p>The support vectors are the points with y·f(x) ≤ 1, because only they affect the solution (α > 0). Here the last three points can be support vectors; (2, 2) cannot.</p></div></details>
+<h3 id="problem-2-sert-marjli-svm-yi-elle-cozmek">Problem 2: solving a hard-margin SVM by hand</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H7)</span></div><p>The positive points are (2, 1) and (3, 2); the negative points are (0, 1) and (1, 0). (a) Guess the support vectors. (b) Find w and b. (c) Write the boundary, ‖w‖ and the margin. (d) Check that the remaining point satisfies the rule. (e) Find the α's using the equalities w = Σαᵢyᵢxᵢ and Σαᵢyᵢ = 0.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>To solve a hard-margin SVM by hand, we first draw the points and find where the two classes are closest to each other; the points touching the street are the support vectors. For every support vector we write the equation w·x + b = ±1 and solve the system.</p><ol class="walk parts"><li><strong>(a)</strong> The closest pair between the classes is (2, 1) and (1, 0); the direction between them is (1, 1). The points expected to touch the street are (2, 1) among the positives and (1, 0) and (0, 1) among the negatives. (3, 2) stays far away.</li><li><strong>(b)</strong> At the support vectors the score is exactly ±1; we write an equation for each and solve:</li></ol>
+<ol class="walk">
+<li><strong>Equations.</strong> (2, 1) positive: 2w₁ + w₂ + b = 1. (1, 0) negative: w₁ + b = −1. (0, 1) negative: w₂ + b = −1.</li>
+<li><strong>Compare the last two.</strong> Since both equal −1, w₁ = w₂; call this common value w.</li>
+<li><strong>Two equations remain.</strong> The first equation is 3w + b = 1 and the second w + b = −1. Subtracting the second from the first gives 2w = 2, so w = 1 and b = −1 − 1 = −2.</li>
+<li><strong>Result:</strong> <strong>w = (1, 1), b = −2</strong>.</li>
+</ol><ol class="walk parts"><li><strong>(c)</strong> The decision boundary is the equation w·x + b = 0: x₁ + x₂ − 2 = 0, that is, the line x₁ + x₂ = 2. The margin is found with 1/‖w‖: ‖w‖ = √(1² + 1²) = √2 ≈ 1.414 and the margin is 1/1.414 ≈ <strong>0.707</strong>.</li><li><strong>(d)</strong> For (3, 2), f = 3 + 2 − 2 = 3 ≥ 1: the point is outside the street, the rule holds and it is not a support vector.</li><li><strong>(e)</strong> We find the dual coefficients (α) from two conditions: w = Σ αᵢ·yᵢ·xᵢ and Σ αᵢ·yᵢ = 0.</li></ol>
+<ol class="walk">
+<li><strong>Name them.</strong> Call α₁ the coefficient of (2, 1), α₃ that of (0, 1) and α₄ that of (1, 0) (the coefficient of (3, 2), far from the street, is 0).</li>
+<li><strong>Σ αᵢ·yᵢ = 0.</strong> The positive's label is +1 and the negatives' labels are −1: α₁ − α₃ − α₄ = 0.</li>
+<li><strong>w = Σ αᵢ·yᵢ·xᵢ.</strong> α₁·(2, 1) − α₃·(0, 1) − α₄·(1, 0) = (1, 1). Component by component: 2α₁ − α₄ = 1 and α₁ − α₃ = 1.</li>
+<li><strong>Solve.</strong> The three equations give <strong>α₁ = 1, α₃ = 0, α₄ = 1</strong>.</li>
+</ol>
+<p class="small">(0, 1) stands on the edge of the street, yet its coefficient is 0: if this point and (3, 2) were deleted the solution would not change, but it would change if (2, 1) or (1, 0) were deleted.</p><div data-widget="hardsvm" data-pts="2 1 +
+3 2 +
+0 1 -
+1 0 -"></div></div></details>
+<h3 id="problem-3-yumusak-marjda-c-nin-etkisi">Problem 3: the effect of C in the soft margin</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H7)</span></div><p>The negative points are (0, 0) and (1, 1); the positive points are (3, 0), (3, 3) and a positive (1.5, 2) that lies outside its class. There are two candidate boundaries: H1 with w = (1, 0), b = −2; H2 with w = (2, 2), b = −5. (a) Compute the slack variable ξ for every point. (b) Compute the objective ½‖w‖² + CΣξ for C = 1 and C = 10. (c) Which candidate wins when, and what does this say about C?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>The soft-margin SVM balances two things: a wide margin (small ‖w‖) and few violations (small Σξ). C sets how expensive the violations are. The violation of every point is computed with ξ = max(0, 1 − y·f(x)).</p><p>(a) The violation of every point is measured with ξ = max(0, 1 − y·f(x)): if y·f ≥ 1 the violation is 0, otherwise it is 1 − y·f.</p>
+<ol class="walk">
+<li><strong>H1, f = x₁ − 2.</strong> For (0, 0), (1, 1), (3, 0) and (3, 3), y·f comes out at least 1: ξ = 0.</li>
+<li><strong>H1, the outlying positive (1.5, 2).</strong> f = 1.5 − 2 = −0.5 and y·f = −0.5. The violation is ξ = 1 − (−0.5) = <strong>1.5</strong>; the point is on the wrong side.</li>
+<li><strong>H2, f = 2x₁ + 2x₂ − 5.</strong> y·f ≥ 1 at every point: all ξ's are 0.</li>
+</ol><ol class="walk parts"><li><strong>(b)</strong> The objective of the soft-margin SVM is J = ½‖w‖² + C·Σξ: the first term wants a wide margin (small ‖w‖) and the second wants few violations; C sets the balance between them. For H1, w = (1, 0), ½‖w‖² = ½ × 1 = 0.5 and Σξ = 1.5: at C = 1, 0.5 + 1.5 = <strong>2.0</strong>; at C = 10, 0.5 + 15 = <strong>15.5</strong>. For H2, ½‖w‖² = ½ × 8 = 4 and Σξ = 0: <strong>4.0</strong> for both values of C.</li><li><strong>(c)</strong> At C = 1, H1 wins: it accepts a single violation for a wide margin (1). At C = 10, H2 wins: since violations are expensive, it separates every point with a narrow margin (about 0.35). A small C prefers a wide margin to errors; a large C approaches the hard margin and fits even the outlying point.</li></ol></div></details>
+<h3 id="problem-4-cekirdegi-elle-hesaplamak">Problem 4: computing a kernel by hand</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H7)</span></div><p>(a) Compute the polynomial kernel (x·z)² for x = (1, 1) and z = (2, 0), and check it with the map φ(v) = (v₁², √2·v₁v₂, v₂²). (b) For ‖x − z‖² = 1, compute the RBF kernel with γ = 0.5 and γ = 2 (e⁻⁰·⁵ = 0.607, e⁻² = 0.135). (c) Why does the dual form of the SVM make kernels possible?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>A kernel is a way to compute the dot product of two points in a higher-dimensional space without ever going to that space.</p><ol class="walk parts"><li><strong>(a)</strong> x·z = 1 × 2 + 1 × 0 = 2, and the kernel value is 2² = <strong>4</strong>. To check, let us move the two points explicitly into the 3-dimensional space: φ(x) = (1, 1.414, 1), φ(z) = (4, 0, 0). Their dot product is 1 × 4 = 4: the same result. The kernel gave us this number without computing φ.</li><li><strong>(b)</strong> The RBF kernel is exp(−γ‖x − z‖²). For γ = 0.5 it is e⁻⁰·⁵ = <strong>0.607</strong>, and for γ = 2 it is e⁻² = <strong>0.135</strong>. As γ grows the similarity drops faster; that is, every support vector affects only the region very close to it.</li><li><strong>(c)</strong> In the dual form, both training and prediction use the data only through dot products between two points (xᵢ·xⱼ). Replacing every dot product with a kernel value is the same as training the SVM in the high-dimensional space defined by φ.</li></ol></div></details>
+<h3 id="sinirsiz-alistirma">Unlimited practice</h3>
+<p>The generator below produces a new question from this week's computation patterns on every click. Type your answer and check it; if you get stuck, the solution opens step by step.</p>
+<div data-widget="drill" data-week="7"></div>
+<h2 id="sinavda-sik-yapilan-hatalar">Common mistakes in the exam</h2>
+<ul class="mistakes">
+<li><strong>Finding w and b from the support vectors and not checking the other points.</strong> In the solution found, y·(w·x + b) ≥ 1 must hold for every point; if it does not, the chosen support vectors are wrong.</li>
+<li><strong>Setting the equation of a negative support vector equal to +1.</strong> At the support vectors of the negative class, w·x + b = <strong>−1</strong>.</li>
+<li><strong>Writing the margin as 2/‖w‖.</strong> The margin is the distance from the boundary to one edge of the street: 1/‖w‖. 2/‖w‖ is the width of the whole street.</li>
+<li><strong>Stating the effect of C the wrong way round.</strong> As C grows, violations become more expensive: the margin narrows, the number of support vectors drops, the bias falls and the variance rises.</li>
+<li><strong>Using the RBF kernel without scaling.</strong> Since RBF relies on distance, the feature with the largest scale decides the result; the features must be scaled first.</li>
+<li><strong>Thinking that ξ is 0 at every point on the right side.</strong> ξ = max(0, 1 − y·f(x)). If the point is on the right side but inside the street (0 &lt; y·f &lt; 1), ξ takes a value between 0 and 1.</li>
+</ul>
+
+<h2 id="ayarlar-degisince-ne-olur-hiperparametre-tablosu">What happens when a setting changes? (hyperparameter table)</h2>
+<p><b>How to read this table:</b> every row says what happens when the value of a setting (hyperparameter) is <em>increased</em>. <b>Bias</b> asks “is the model too simple, does it make systematic errors?”, <b>variance</b> asks “does the model swing too much with the data?”, and <b>overfitting risk</b> is the danger of memorizing. The rule: if the setting makes the model more flexible, the bias goes ↓ and the variance and the risk go ↑; if it makes the model stiffer, the opposite happens. The exam asks exactly in this form: “What happens if X increases, and why?” <span class="down">Green</span> = decreases, <span class="up">red</span> = increases.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>As it grows</th><th>Bias</th><th>Variance</th><th>Overfitting</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>C</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>narrow margin, few support vectors; λ = 1/C</td></tr>
+<tr><td>RBF γ</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>narrow bumps, islands; γ → 0 approaches linear</td></tr>
+<tr><td>Polynomial degree d</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>d &gt; 3 is rarely needed</td></tr>
+<tr><td>Changing the kernel from linear to RBF</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>the capacity grows</td></tr>
+</tbody></table></div>
+<p class="small">If the share of support vectors is above 50%, C or γ may be too large (or the data very noisy). Note: if we raise C from 0.1 to 100, the margin narrows, the number of support vectors drops, the bias falls and the variance rises. (Some sources define C the other way round, as a “violation budget”; look at the formula: here C is the coefficient of Σξ.)</p>
+
+<h2 id="kendini-sina-kisa-sorular">Self-check: short questions</h2>
+<div class="quiz" data-answer="2"><p>w = (1, 2), b = −3 (canonical). What are the margin and the position of the point (2, 2)? (√5 = 2.236)</p><ol>
+<li data-why="0.894 is the width of the whole street (2/‖w‖). The margin is the distance from the boundary to one edge: 1/‖w‖ = 0.447. Also, since f(2, 2) = 3 > 1, the point is outside the street.">margin 0.894; the point is inside the street</li>
+<li data-why="">margin 1/√5 = 0.447; since f(2,2) = 3 &gt; 1 the point is outside the street; distance 3/√5 = 1.342</li>
+<li data-why="If the point were on the boundary, f would be 0. Since f(2, 2) = 1·2 + 2·2 − 3 = 3, the point is outside the street, on the positive side.">margin 0.447; the point is on the boundary</li>
+<li data-why="The margin is 1/‖w‖ and ‖w‖ = √(1² + 2²) = √5; the margin is 1/√5 ≈ 0.447, not 1/3.">margin 1/3</li></ol><div class="explain">In the canonical form the margin is 1/‖w‖; since ‖w‖ = √(1 + 4) = √5, the margin is 1/√5 ≈ 0.447. Substituting the point gives f(2,2) = 1·2 + 2·2 − 3 = 3. Since this value is greater than 1, the point is outside the street, on the positive side. Its distance to the boundary is |f|/‖w‖ = 3/√5 ≈ 1.342.</div></div>
+
+<div class="quiz" data-answer="4"><p>Positives (2,1), (3,2); negatives (0,1), (1,0). What is the hard-margin solution?</p><ol>
+<li data-why="w and b are right, but for (3, 2), f = 3 + 2 − 2 = 3 > 1: this point stays outside the street, so it is not a support vector.">w = (1, 1), b = −2 and all points are support vectors</li>
+<li data-why="With w = (2, 0), b = −3, f = 1 for (2, 1) but f = −3 for (0, 1) and f = −1 for (1, 0); the street is not symmetric and the margin is not the widest. The right solution comes from the equations of the three support vectors.">w = (2, 0), b = −3</li>
+<li data-why="Since the data can be separated by a line, a hard-margin solution exists; for example, the line x₁ + x₂ = 2 separates all points correctly.">There is no hard-margin solution</li>
+<li data-why="">w = (1, 1), b = −2; boundary x₁ + x₂ = 2, margin 1/√2 ≈ 0.707</li></ol>
+<div class="explain">In a hard-margin SVM the support vectors are exactly on the edge of the street, that is, their scores satisfy y·(w·x + b) = 1. Since the points closest across the classes are (2, 1) (positive) and (0, 1) and (1, 0) (negative), we write three equations: 2w₁ + w₂ + b = 1, w₂ + b = −1, w₁ + b = −1. The last two say that w₁ = w₂; putting this into the first gives 3w₁ + b = 1, and subtracting the second gives 2w₁ = 2: w = (1, 1), b = −2. The boundary is x₁ + x₂ = 2 and the margin is 1/‖w‖ = 1/√2 ≈ 0.707. Check: for the remaining point (3, 2), f = 3 ≥ 1, so it stays outside the street ✓.</div></div>
+
+<div class="quiz" data-answer="1"><p>What happens if C is made smaller in a soft-margin SVM?</p><ol>
+<li data-why="">The margin widens, the number of support vectors grows, the tendency to overfit decreases</li>
+<li data-why="It is the other way round: when C shrinks, violations become cheap, the margin widens, and since more points fall into the street, the number of support vectors grows.">The margin narrows, the support vectors become fewer</li>
+<li data-why="C sets the balance between the width of the margin and the violations; changing it changes the solution itself, not only the time.">Only the training time changes</li>
+<li data-why="A small C makes violations cheap and softens the model. The hard-margin SVM is approached only as C becomes very large (C → ∞).">The hard margin is approached</li></ol><div class="explain">C is the price of every point that violates the margin. When C shrinks, violations become cheap; the model accepts leaving a few points on the wrong side or inside the street, and in return chooses a wider street. As the street widens more points fall inside it, so the number of support vectors grows and the model fits the outliers less.</div></div>
+
+<div class="quiz" data-answer="3"><p>For x = (1, 1), z = (2, 0), what is K = (x·z)², and what does it show?</p><ol>
+<li data-why="The dot product is x·z = 1·2 + 1·0 = 2, but the kernel is its square: K = 2² = 4.">2; the dot product itself</li>
+<li data-why="A number like e⁻² comes from the RBF kernel (exp(−γ‖x − z‖²)); the question asks about the polynomial kernel (x·z)².">e⁻²</li>
+<li data-why="">4; with φ(v) = (v₁², √2v₁v₂, v₂²), φ(x)·φ(z) = 4: the same result without computing φ</li>
+<li data-why="Since the kernel relies on a dot product, it is symmetric: K(x, z) = K(z, x). Nothing is undefined.">Undefined, because K(x, z) ≠ K(z, x)</li></ol><div class="explain">First find the dot product: x·z = 1·2 + 1·0 = 2, and its square is 4. We get the same result by moving the points to three dimensions with φ(v) = (v₁², √2v₁v₂, v₂²) and taking the dot product there: φ(x) = (1, √2, 1), φ(z) = (4, 0, 0), and their dot product is 4. This is exactly the kernel trick: the high-dimensional dot product is computed without moving the points at all.</div></div>
+
+<div class="quiz" data-answer="2"><p>An RBF-SVM gets 100% in training and 60% in testing. What is tried first?</p><ol>
+<li data-why="A large γ narrows the area of influence of every point and makes the boundary draw islands around individual points; it increases memorization.">Making γ larger</li>
+<li data-why="">Making γ (and/or C) smaller; checking the scaling</li>
+<li data-why="The model is already overfitting; a higher-degree polynomial kernel increases the capacity and makes things worse.">Switching to a polynomial kernel and making d larger</li>
+<li data-why="Settings are chosen with the validation set (or with cross-validation); the test set is used only once, at the very end.">Trying a grid of C on the test set</li></ol><div class="explain">A model that is perfect in training and weak in testing is overfitting. In the RBF kernel a large γ narrows the area of influence of every point and makes the boundary draw islands around individual points. Making γ smaller smooths the boundary; making C smaller also simplifies the model by allowing violations. If the data was not scaled, the distances are distorted, so that must be checked first.</div></div>
+
+<div class="quiz" data-answer="4"><p>Why is the VC dimension of lines in the plane not 4?</p><ol>
+<li data-why="3 points that are not on one line can be separated by a line in all 2³ = 8 labellings; so 3 points can be shattered.">Not even 3 points can be shattered</li>
+<li data-why="For the VC dimension it is enough that at least one set of points can be shattered, not all sets. For 4 points no such set exists at all.">Because all sets of 4 are collinear</li>
+<li data-why="The VC dimension need not equal the number of parameters. Lines in the plane have 3 parameters (w₁, w₂, b) and VC dimension 3; but this is not a general rule.">Because a line has 2 parameters</li>
+<li data-why="">No set of 4 points can be shattered: e.g. the labelling where opposite corners share a class (XOR) cannot be separated by one line</li></ol><div class="explain">The VC dimension of a family of models is the size of the largest set of points whose every labelling it can separate. Lines in the plane can separate all 8 labellings of 3 points that are not on one line. But however 4 points are placed, at least one labelling cannot be separated by a single line; for example, when opposite corners of a quadrilateral get the same label (XOR). So the VC dimension is 3.</div></div>
+
+</div></main>
+
+</body>
+</html>
