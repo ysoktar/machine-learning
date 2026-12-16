@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction and basic concepts · Machine Learning</title>
+<meta name="description" content="What machine learning is, the three types of learning, hypothesis spaces, Find-S, and overfitting versus underfitting, with exam-style problems.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w1-intro">
+<main><div class="content">
+
+<!-- gaps -->
+<!-- clarified -->
+<h1>Introduction and basic concepts</h1>
+<p class="lead">What is machine learning, how does it differ from classical programming, what types does it have, and why is “learning” really a search in a hypothesis space? The main message of this week: <strong>the goal is not to memorize the training data but to do well on unseen data (generalization)</strong>.</p>
+<div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> It is the start of the course. Here we answer the questions of what “learning” means, how it is measured, and why memorizing is not enough.</p><p><strong>What comes next?</strong> The raw material of learning is data; week 2 shows how to give data to a model and how to measure whether a model is good. <a href="w2-data.html">Next page</a></p></div>
+<!-- enriched -->
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
+<p class="small"><b>How to use this table:</b> skim it before reading the page, because it tells you what to focus on. It is fine if you do not know the terms yet; come back at the end of the page and check whether you can do every row yourself.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Question type</th><th>How is it asked?</th><th>What earns the points</th></tr></thead><tbody>
+<tr><td>T, E, P and the type of learning</td><td>“Write the task, the experience, the performance measure and the type of learning for a spam filter / a film recommender / a chess program.”</td><td>writing all three concretely (P must be measurable) + naming the type correctly</td></tr>
+<tr><td>Counting hypotheses</td><td>“If an attribute is added to EnjoySport, how many examples and how many semantically distinct hypotheses are there?”</td><td>writing the formula and showing the product explicitly: 1 + ∏(kᵢ + 1)</td></tr>
+<tr><td>Tracing Find-S</td><td>a table of 4 examples; the hypothesis after every step</td><td>writing “no change” for a negative example, putting ? in the right place</td></tr>
+<tr><td>Interpreting over/underfitting</td><td>a table of training and test errors (polynomial degree)</td><td>naming the regime and giving one remedy</td></tr>
+</tbody></table></div><p class="small">This week usually comes as a short (4-point) concept question; the first rows of the hyperparameter table also start here.</p></div>
+<!-- taught -->
+<div class="words"><div class="words-title">Words you will learn on this page (click: glossary)</div><a href="sozluk.html#t-genelleme">Generalization</a> · <a href="sozluk.html#t-asiri-uyum">Overfitting</a> · <a href="sozluk.html#t-yetersiz-uyum">Underfitting</a> · <a href="sozluk.html#t-hipotez-uzayi">Hypothesis space</a> · <a href="sozluk.html#t-tumevarimsal-yanlilik">Inductive bias</a> · <a href="sozluk.html#t-oznitelik">Feature</a> · <a href="sozluk.html#t-hiperparametre">Hyperparameter</a></div>
+<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>The essence: this page in five sentences</div><ol><li>Machine learning means extracting the rule from examples instead of having a programmer write it; a system learns if its performance (P) at a task (T) improves with experience (E).</li><li>If there are labels it is supervised learning (predicting a category is classification, predicting a number is regression); if there are none it is unsupervised; if there is only a reward it is reinforcement learning.</li><li>Learning is searching a chosen hypothesis space for a rule that fits the data; choosing the space is an assumption (inductive bias).</li><li>The goal is not to memorize the training data but to do well on unseen data (generalization); a model that is too flexible overfits, and one that is too stiff underfits.</li><li>The hyperparameter question of every week rests on one idea: a setting that increases flexibility lowers the bias and raises the variance.</li></ol></div>
+
+
+<h2 id="makine-ogrenmesi-nedir-gorev-deneyim-ve-basarim-t-e-p">What is machine learning? Task, experience and performance (T, E, P)</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Machine learning: extracting the rule from examples</div><p>When you teach a child to tell a cat from a dog, you do not write rules like “if the ears are pointed and the whiskers long, it is a cat”; you show hundreds of pictures and say “this is a cat, this is a dog”. The child extracts the rule by itself and also recognizes a cat it has <em>never seen before</em>. This is exactly what machine learning is: <strong>the programmer does not write the rule; the computer extracts it from examples (data)</strong>.</p><p>To say that a system “learns”, three things must be stated: what it does (the task, T), what it learns from (the experience, E), and how we measure that it does well (the performance, P). If the measured performance increases as the experience grows, the system is learning.</p></div>
+<p>The definition of Tom Mitchell (1997), the first to state this idea explicitly, is used directly in the exam: a program learns if its performance at task <strong>T</strong>, measured by <strong>P</strong>, improves with experience <strong>E</strong>. Mitchell's original wording: <em>“A computer program is said to learn from experience E with respect to some class of tasks T and performance measure P, if its performance at tasks in T, as measured by P, improves with experience E.”</em> The table below describes four systems with these three questions.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>System</th><th>Task (T)</th><th>Experience (E)</th><th>Performance (P)</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td>Spam filter</td><td>separating e-mails into spam or not</td><td>e-mails labelled by users</td><td>the rate of correct classification on new e-mails</td><td>supervised, classification</td></tr>
+<tr><td>Flat price</td><td>predicting the price</td><td>past sales (square metres, floor, district, price)</td><td>the average error on new flats</td><td>supervised, regression</td></tr>
+<tr><td>Customer grouping</td><td>finding groups of customers with similar behaviour</td><td>unlabelled shopping history</td><td>the similarity within the groups</td><td>unsupervised, clustering</td></tr>
+<tr><td>A robot learning to walk</td><td>moving forward without falling</td><td>its own attempts and the rewards it receives</td><td>the reward collected in one attempt</td><td>reinforcement</td></tr>
+</tbody></table></div>
+<h3 id="kurali-kim-yazar-klasik-programlama-ile-farki">Who writes the rule? The difference from classical programming</h3>
+<p>In classical programming the programmer writes the rule; the computer applies this rule to the data and produces the answer. Computing taxes or sorting a list works this way: the rule is known exactly and completely. In machine learning, on the other hand, we have the data and the right answers (labels); the computer extracts the rule (the model) from these examples. Recognizing a handwritten “7” or catching a fraudulent credit card transaction works this way: writing the rule is impossible or the rule keeps changing, but there are many examples.</p>
+<p>The place of the concepts relative to each other is also often asked: artificial intelligence covers all methods that produce intelligent behaviour; machine learning is the part of these that learns from data; deep learning is a branch of machine learning that learns with many-layered neural networks; and large language models are deep learning models trained on language data at a very large scale.</p>
+
+<h2 id="uc-ogrenme-turu-gozetimli-gozetimsiz-pekistirmeli">Three types of learning: supervised, unsupervised, reinforcement</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Where is the difference between the three types of learning?</div><p><strong>Supervised</strong>: there is a teacher; the right answer (the label) of every example is given. <strong>Unsupervised</strong>: there is no teacher; there are only examples, and the model finds the structure in them (groups, patterns) by itself. <strong>Reinforcement</strong>: the right answer is not told, but a reward or a penalty comes at the end of what it does; like learning to ride a bicycle by falling and getting up.</p><p>In supervised learning the question is this: is the thing predicted a <em>category</em> (spam or not, which digit: <strong>classification</strong>) or a <em>number</em> (a price, a temperature, how many days: <strong>regression</strong>)?</p></div>
+<p>Let us compare the three types in a table:</p>
+<div data-widget="fig" data-fig="learntypes" data-caption="Three types of learning: learning a boundary from labelled examples, finding groups in unlabelled data, learning behaviour from rewards."></div>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Type</th><th>The data we have</th><th>Sub-problems</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Supervised</strong></td><td>inputs and their right answers (labelled pairs)</td><td><strong>classification</strong> (the answer is a category) and <strong>regression</strong> (the answer is a number)</td><td>is a tumour benign or malignant; how many bicycles will be rented tomorrow</td></tr>
+<tr><td><strong>Unsupervised</strong></td><td>only inputs, no labels</td><td>clustering, dimensionality reduction (PCA), anomaly detection</td><td>grouping news stories that report the same event</td></tr>
+<tr><td><strong>Reinforcement</strong></td><td>the actions taken and the rewards that come after them</td><td>learning a behaviour policy by trial and error</td><td>a program that plays games, a robot learning to walk</td></tr>
+</tbody></table></div>
+<div class="tryit"><div class="tryit-title"><span class="ic ic-try" aria-hidden="true"></span>Try it now</div><p>Which type is “predict how much a customer will spend next month”? And “will the customer cancel the subscription next month?”</p><details><summary>Show the answer</summary><p>The first is <strong>regression</strong> (predicting a number) and the second <strong>classification</strong> (yes/no). Both are supervised, because they are trained with the known outcomes of past customers.</p></details></div>
+<div class="callout exam"><div class="callout-title">Exam pattern</div><p>The questions “write the two kinds of prediction in supervised learning and give an example of each” and “what is the difference between supervised and unsupervised learning; give an unsupervised model and a use case” are in past practice lists. Note: predicting after how many days a machine will break down is predicting a number, that is, regression; assigning a support request to one of five categories is multi-class classification.</p></div>
+
+<h2 id="bir-projede-adimlar-problemden-kullanima">The steps of a project: from the problem to deployment</h2>
+<p>A machine learning project usually goes through six steps:</p>
+<ol>
+<li><strong>Problem:</strong> what the task is and by which measure success will be measured are decided.</li>
+<li><strong>Data:</strong> the data is collected, cleaned and examined.</li>
+<li><strong>Features:</strong> categories are turned into numbers, numbers are scaled and unneeded columns are dropped.</li>
+<li><strong>Model:</strong> a model is chosen and trained; its settings are tuned with validation data.</li>
+<li><strong>Evaluation:</strong> the model is measured only once on the held-out test data, and its errors are examined.</li>
+<li><strong>Deployment:</strong> the model is put into use and watched to see whether it degrades over time.</li>
+</ol>
+<div data-widget="fig" data-fig="workflow" data-caption="The steps of a machine learning project."></div>
+<p>In practice most of the time is spent on the second and third steps. The model itself is a few lines of code; the real work is understanding the data, preparing it and evaluating correctly.</p>
+
+<h2 id="ogrenmek-olasi-kurallar-arasinda-arama-yapmaktir-hipotez-uzayi">Learning is search among possible rules (hypothesis space)</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>What does hypothesis mean?</div><p>A hypothesis is a prediction rule that says “under these conditions the answer is Yes”. A learning algorithm chooses a <em>family</em> of rules (for example “a conjunction (∧) of attribute constraints” or “a line”) and searches this family for the one that fits the data best. All members of the family together are called the <strong>hypothesis space</strong>.</p><p>The richer the family, the better it can fit the data; but a very rich family can explain anything, even the noise, and is useless on new data. This trade-off between the power to fit the data and being useful on new data will come up in every week of the course.</p></div>
+<h3 id="ornek-problem-aldo-hangi-gunler-su-sporu-yapar-enjoysport">An example problem: on which days does Aldo enjoy water sports? (EnjoySport)</h3>
+<p>The classic example from Tom Mitchell's book: on which days does someone called Aldo enjoy water sports? Every day is described with 6 attributes; the values each attribute can take are fixed:</p>
+<div class="table-wrap"><table class="simple compact">
+<thead><tr><th>Attribute</th><th>Possible values</th><th>Number of values</th></tr></thead>
+<tbody>
+<tr><td>Sky</td><td>Sunny, Cloudy, Rainy</td><td>3</td></tr>
+<tr><td>AirTemp</td><td>Warm, Cold</td><td>2</td></tr>
+<tr><td>Humidity</td><td>Normal, High</td><td>2</td></tr>
+<tr><td>Wind</td><td>Strong, Weak</td><td>2</td></tr>
+<tr><td>Water</td><td>Warm, Cool</td><td>2</td></tr>
+<tr><td>Forecast</td><td>Same, Change</td><td>2</td></tr>
+</tbody></table></div>
+<p>We have the records of a few days and, for each day, the label “did he enjoy it? Yes/No”. The goal is to find a <strong>rule</strong> for the question “on which days does Aldo enjoy it?”.</p>
+
+<h3 id="bir-kural-hipotez-nasil-yazilir">How is a rule (hypothesis) written?</h3>
+<p>In this problem rules (hypotheses) are written in a single form: one condition for every attribute, in order, inside angle brackets: <span class="m">⟨Sky, AirTemp, Humidity, Wind, Water, Forecast⟩</span>. Every condition can be one of three kinds:</p>
+<ul>
+<li><strong>A specific value</strong> (e.g. <code>Sunny</code>): the attribute must take exactly this value.</li>
+<li><code>?</code>: “does not matter”, the attribute can take any value.</li>
+<li><code>Ø</code> (the empty set): “no value is acceptable”; no day can satisfy this condition.</li>
+</ul>
+<p>If a day satisfies <em>all</em> conditions of the hypothesis, the hypothesis says “Yes” for that day (the conditions are joined with AND (∧)). Examples:</p>
+<ul>
+<li><span class="m">⟨Sunny, ?, ?, Strong, ?, ?⟩</span>: “Yes if the sky is sunny <em>and</em> the wind is strong; the other attributes do not matter”.</li>
+<li><span class="m">⟨?, ?, ?, ?, ?, ?⟩</span>: Yes on every day (the most general hypothesis).</li>
+<li><span class="m">⟨Ø, Ø, Ø, Ø, Ø, Ø⟩</span>: Yes on no day (the most specific hypothesis). In fact every hypothesis with a single Ø in it also says Yes on no day.</li>
+</ul>
+<p>The <strong>hypothesis space</strong> is the set of all rules that can be written in this form. Learning means finding a rule in this set that is consistent with the labels of the training days.</p>
+
+<h3 id="kac-farkli-kural-yazilabilir-once-minik-bir-ornek">How many different rules can be written? A tiny example first</h3>
+<p>Before moving to the formula, let us count everything one by one in a toy problem with only 2 attributes: <b>Weather</b> (Sunny, Rainy) and <b>Wind</b> (Yes, No).</p>
+<ol>
+<li><strong>How many different days can there be?</strong> 2 values of Weather × 2 values of Wind = <strong>4 days</strong>: (S, Yes), (S, No), (R, Yes), (R, No).</li>
+<li><strong>How many hypotheses without Ø?</strong> For every attribute, 2 values + “?” = 3 options: 3 × 3 = <strong>9 hypotheses</strong>: ⟨S, Yes⟩, ⟨S, No⟩, ⟨S, ?⟩, ⟨R, Yes⟩, ⟨R, No⟩, ⟨R, ?⟩, ⟨?, Yes⟩, ⟨?, No⟩, ⟨?, ?⟩. Each of these says Yes to a different set of days.</li>
+<li><strong>Those with Ø</strong> (⟨Ø, Yes⟩, ⟨S, Ø⟩, ⟨Ø, Ø⟩…) are written differently but all say the same thing: “Yes on no day”. In meaning they are a single hypothesis and are counted <strong>once</strong>.</li>
+<li>The total number of <strong>semantically distinct hypotheses</strong> = 9 + 1 = <strong>10</strong>.</li>
+<li><strong>How many possible “concepts” are there?</strong> A <span data-gl="t-kavram">concept</span> is any labelling that says which of the days are Yes. Each of the 4 days can independently be Yes or No: 2⁴ = <strong>16 concepts</strong>. Our hypothesis language can write only 10 of them. For example, the concept “the days (S, Yes) or (R, No) are Yes” cannot be written as a conjunctive (∧) rule.</li>
+</ol>
+<div class="callout"><div class="callout-title">The general formula (kᵢ: the number of values of attribute i)</div>
+<ul>
+<li>Number of examples (days) = k₁ × k₂ × … (the product of the numbers of values).</li>
+<li>Semantically distinct hypotheses = 1 + (k₁ + 1) × (k₂ + 1) × … (the “?” option is added to every attribute; the 1 at the front is the single “empty” rule that all hypotheses with Ø stand for).</li>
+<li>Number of possible concepts = 2^(number of examples).</li>
+</ul>
+<p><b>EnjoySport</b> (values 3, 2, 2, 2, 2, 2): examples 3·2·2·2·2·2 = <strong>96</strong>; hypotheses 1 + 4·3·3·3·3·3 = 1 + 972 = <strong>973</strong>; concepts 2⁹⁶ (about 8 × 10²⁸).</p></div>
+<div data-widget="hypspace"></div>
+<p><b>Why do these numbers matter?</b> 973 is next to nothing compared with 2⁹⁶. So by choosing the language of “conjunctive (∧) rules”, we have ruled out almost all possible concepts from the start. This may look like a loss, but it is exactly what makes learning possible: since the language is restricted, even a few examples eliminate the candidates quickly (see Find-S and inductive bias below).</p>
+
+<h3 id="orneklerden-en-dar-kurali-bulmak-find-s-ve-tumevarimsal-yanlilik">Finding the narrowest rule from examples (Find-S) and inductive bias</h3>
+<p><strong>Find-S</strong> starts from the most specific hypothesis (⟨Ø, …, Ø⟩) and looks only at the <em>positive</em> examples; if a constraint does not fit an example, it turns that constraint into <code>?</code>. The result is the <em>most specific</em> conjunctive (∧) hypothesis consistent with the data. It never uses the negative examples.</p>
+<div data-widget="finds"></div>
+<div class="callout"><div class="callout-title">Inductive bias</div>
+<p>Choosing “conjunctions (∧) of constraints” as the hypothesis language is an assumption: “Sunny OR (∨) Warm” cannot be written in this language. <strong>A learning algorithm that makes no assumption at all cannot generalize</strong>: the data alone says nothing about unseen examples; every labelling is equally consistent with the training data. Generalization requires preferring some hypotheses over others (smooth, simple, linear, a shallow tree…); every model family carries its own bias.</p>
+<p><strong>The inductive learning hypothesis:</strong> a hypothesis that approximates the target well over a sufficiently large training set will also approximate it well over unseen examples.</p></div>
+
+<h2 id="ezberlemek-mi-ogrenmek-mi-genelleme-asiri-ve-yetersiz-uyum">Memorising or learning? Generalization, overfitting and underfitting</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Memorizing and generalizing: the analogy of a student preparing for an exam</div><p>A student who memorizes last year's questions with their answers gets 100 on those questions (<strong>training error 0</strong>) but does badly on new questions: <strong>overfitting</strong>. A student who does not study at all is bad at both: <strong>underfitting</strong>. A student who understands the topic does well on new questions too: <strong>generalization</strong>.</p><p>That is why we never evaluate a model on the data it was trained on; we measure it on data we held out, which the model has never seen (week 2).</p></div>
+<div data-widget="fig" data-fig="bvcurve" data-formula="Expected test error = bias² + variance + noise   ·   E[(y − ĥ(x))²] = Bias[ĥ(x)]² + Var[ĥ(x)] + σ²" data-legend="y is the true value and ĥ(x) is the trained model's prediction for x. E[…] means the average we would find if we trained the same model again and again on different training sets. Bias measures how far the average of these models deviates from the true value, and Var (variance) measures how scattered the models are around their own average. σ² is the noise in the labels that no model can reduce." data-caption="As the model becomes more complex, the bias falls and the variance rises; the total error first falls and then rises. The goal is to find the point in between where the total error is lowest."></div>
+<p>A classic experiment: we generate 10 points from a sine curve with noise and fit polynomials of different degrees. Degrees 0 and 1 cannot capture the shape of the curve; the training and test errors are both high: <strong>underfitting</strong>. Degree 3 captures the curve well and has the lowest test error. Degree 9 passes through all 10 points and its training error is zero, but it swings wildly in between and the test error grows: <strong>overfitting</strong>. Change the degree yourself in the tool below.</p>
+<div data-widget="polyfit"></div>
+<div data-widget="fig" data-fig="fitpanels" data-caption="The same 10 points, three models: too simple, about right, too flexible."></div>
+<p>Overfitting can also be fought without changing the degree of the polynomial: collecting more data, penalizing large coefficients (regularization), stopping at the best point with a validation set, or averaging several models. For example, if the same degree-9 polynomial were trained on 100 points it could not pass through every noisy point; the model would become more stable and the test error would approach the noise level.</p>
+
+<h2 id="her-hafta-sorulan-soru-bir-ayar-artarsa-ne-olur">The weekly question: what happens if a hyperparameter increases?</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Why the same table every week?</div><p>Every model has a knob that sets “how flexible should it be?”: k in kNN, the depth in a tree, C in an SVM. These knobs are called <strong>hyperparameters</strong> (the model does not learn them; we choose them). Turning the knob towards flexibility makes the model fit the training data more (bias ↓) but makes it less stable (variance ↑). Whoever knows this single idea can derive every row of the table.</p></div>
+<p>For this week's model (polynomial fitting) the table is this:</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>As it grows</th><th>Bias</th><th>Variance</th><th>Overfitting risk</th><th>Why?</th></tr></thead>
+<tbody>
+<tr><td>Polynomial degree</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>a more flexible curve fits the noise too</td></tr>
+<tr><td>Number of training examples</td><td>no change</td><td class="down">decreases</td><td class="down">decreases</td><td>more data steadies the model; but it cannot turn a line into a sine</td></tr>
+<tr><td>Regularization strength λ</td><td class="up">increases</td><td class="down">decreases</td><td class="down">decreases</td><td>the coefficients shrink and the model becomes simpler</td></tr>
+</tbody></table></div>
+<p>Let us repeat the two concepts here. <strong>Bias</strong> is the systematic error that comes from the simplicity of the model (like fitting a line to a sine). <strong>Variance</strong> is how much the model changes when the training data changes a little (like the degree-9 polynomial). The rows of the whole term are collected, with practice, on the <a href="hyper.html">hyperparameter table</a> page.</p>
+
+<h2 id="sinav-tipi-problemler-ve-adim-adim-cozumleri">Exam-style problems with step-by-step solutions</h2>
+<p>The problems below are in the exam format. Try to solve each one on paper first (5–10 minutes), then press “open the solution”: the solution also explains <em>why</em> each step is done the way it is. If you get stuck, go back to the relevant section of the page.</p>
+<h3 id="problem-1-bir-gorevin-t-e-ve-p-sini-yazmak">Problem 1: writing the T, E and P of a task</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(week 1 in class)</span></div><p>For the three systems below, write the task (T), the experience (E) and the performance measure (P), and state the type of learning: (a) a camera that reads number plates, (b) a system that recommends films by looking at the viewing history (users give no ratings), (c) a program that learns chess by playing against itself.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>For every system we answer three questions in order: what does the system do, what does it learn by seeing, and with which number do we measure that it does well?</p><ol class="walk parts"><li><strong>(a)</strong> The task of the camera is to read the text of the plate in the image. Its experience is images whose plate text has been labelled beforehand. We measure its performance by the rate of reading the plates (or the characters) correctly. Since we have the right answer for every image, this is <strong>supervised</strong> learning.</li><li><strong>(b)</strong> The task of the recommender is to rank films for the user. Its experience is what the users watched; nobody gives an explicit label such as “this film was good”. Its performance is the click or viewing rate of the recommended films. Since there is no explicit label, this is a problem that works with implicit feedback and is close to unsupervised learning (finding similar users or films resembles clustering).</li><li><strong>(c)</strong> The task of the chess program is to win the game. Its experience is the games it plays against itself and their outcomes. Its performance is the winning rate. There is no information such as “this was the right move” for any move, only a reward at the end of the game (won/lost); that is why this is <strong>reinforcement</strong> learning.</li></ol><p class="small muted">Scoring hint: write P as a measurable number, not as a vague phrase such as “working well”.</p></div></details>
+<h3 id="problem-2-hipotez-uzayini-say">Problem 2: count the hypothesis space</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(solved in class in week 1)</span></div><p>“Wave” (Low / High, that is, 2 values) is added as a 7th attribute to the 6 attributes of EnjoySport (numbers of values 3, 2, 2, 2, 2, 2). (a) How many different days (examples) are there? (b) How many semantically distinct hypotheses are there? (c) How many possible concepts are there, and how many of them can the hypothesis language write?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<p>We apply the “general formula” box above. The new numbers of values are 3, 2, 2, 2, 2, 2, <b>2</b>.</p>
+<ol>
+<li><strong>(a) Number of examples</strong> = the product of the numbers of values = 3·2·2·2·2·2·2 = 3·2⁶ = 3·64 = <strong>192</strong>. (Shortcut: there used to be 96 days; the new attribute splits every day into 2: 96 × 2 = 192.)</li>
+<li><strong>(b) Number of hypotheses</strong>: the “?” option is added to every attribute, so Sky has 3 + 1 = 4 options and each of the other six attributes has 2 + 1 = 3 options. The number of hypotheses without Ø is 4·3·3·3·3·3·3 = 4·3⁶ = 4·729 = 2916. Since all hypotheses with Ø are the same rule “no day is Yes”, one is added: 2916 + 1 = <strong>2917</strong>.</li>
+<li><strong>(c) Number of concepts</strong>: each of the 192 days can independently be Yes or No, which gives 2¹⁹² concepts. The hypothesis language can write only 2917 of them, so the ratio is practically zero. Interpretation: the language of conjunctive (∧) rules is very restrictive, that is, it has a <strong>strong inductive bias</strong>; but thanks to this restriction a few examples can eliminate the candidates. If there were no restriction at all (if all 2¹⁹² concepts were candidates), no prediction could be made for an unseen day.</li>
+</ol></div></details>
+<h3 id="problem-3-find-s-ile-en-ozel-hipotezi-bulmak">Problem 3: finding the most specific hypothesis with Find-S</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H1)</span></div><p>The attributes are Weather (Sunny/Rainy), Temperature (Warm/Cold) and Wind (Strong/Weak). The training examples, in order, are: 1) a Sunny, Warm, Strong day, labelled Yes; 2) a Sunny, Warm, Weak day, labelled Yes; 3) a Rainy, Cold, Strong day, labelled No; 4) a Sunny, Cold, Strong day, labelled Yes. Apply Find-S step by step. What does the final hypothesis say for the day (Rainy, Warm, Weak)? Is there another conjunctive (∧) hypothesis consistent with the four examples?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>Find-S starts with the narrowest hypothesis, which says Yes to no day, and looks only at the examples labelled Yes. At every Yes example it relaxes the conditions of the hypothesis that do not fit that example (turns them into “?”); in this way the hypothesis widens enough to cover all the positive days it has seen, but no more than necessary.</p><div class="table-wrap"><table class="simple compact"><thead><tr><th>Step</th><th>Hypothesis</th><th>What happened?</th></tr></thead><tbody>
+<tr><td>Start</td><td>⟨Ø, Ø, Ø⟩</td><td>No day is Yes.</td></tr>
+<tr><td>Example 1 (Yes)</td><td>⟨Sunny, Warm, Strong⟩</td><td>The first positive example itself is taken.</td></tr>
+<tr><td>Example 2 (Yes)</td><td>⟨Sunny, Warm, ?⟩</td><td>This time the wind is Weak; since the condition does not hold, it becomes “?”.</td></tr>
+<tr><td>Example 3 (No)</td><td>⟨Sunny, Warm, ?⟩</td><td>A negative example; Find-S does not use it at all.</td></tr>
+<tr><td>Example 4 (Yes)</td><td>⟨Sunny, ?, ?⟩</td><td>This time the temperature is Cold; that condition also becomes “?”.</td></tr></tbody></table></div><p>The final hypothesis says “Yes if the weather is Sunny; the rest does not matter”. On the day (Rainy, Warm, Weak) the weather condition is not satisfied, so the prediction is <strong>No</strong>.</p><p>There is no other consistent hypothesis in the conjunctive (∧) language: the more general ⟨?, ?, ?⟩ would also say Yes to example 3 (No), and a narrower hypothesis would reject one of the positive examples. Outside the conjunctive (∧) language, the rule “Sunny OR (∨) Warm” also fits the four examples, but it cannot be written in this language. So the language we choose determines which rules can be candidates, and this is the inductive bias.</p></div></details>
+<h3 id="problem-4-egitim-ve-test-hatasini-yorumla">Problem 4: interpret the training and test errors</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(practice sheet H1)</span></div><p>Polynomials of degree M = 0, 1, 3 and 9 were fitted to 10 noisy points generated from a sine curve. The training errors are 0.60, 0.42, 0.08 and 0.00, and the test errors are 0.62, 0.45, 0.10 and 0.90, in that order. (a) Which degrees underfit, which one overfits, and which one would you choose? (b) With the same M = 9 and 100 points, the test error drops to 0.12; why? (c) Name two remedies against overfitting that do not change the degree.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><p>When we evaluate a model we look at two errors together: the training error tells how well the model fits the data it has seen, and the test error tells how well it does on data it has not seen.</p><ol class="walk parts"><li><strong>(a)</strong> At M = 0 and M = 1 both errors are high and close to each other: the model is too simple to capture the curve, so there is <strong>underfitting</strong>. At M = 9 the training error is 0 but the test error is 0.90: the model has passed through all 10 points together with their noise, so there is <strong>overfitting</strong>. <strong>M = 3</strong>, which has the lowest test error, is chosen.</li><li><strong>(b)</strong> With 100 points a degree-9 polynomial can no longer pass through every point; the large number of points pins the curve towards the true shape. In this way the model's tendency to move with the data (its variance) decreases, and the test error approaches the noise level.</li><li><strong>(c)</strong> Without changing the degree, one can use regularization that penalizes large coefficients, collect more data, stop the training early with a validation set, or average several models.</li></ol></div></details>
+<h3 id="sinirsiz-alistirma">Unlimited practice</h3>
+<p>The generator below produces a new question from this week's calculation patterns every time you press it. Type your answer and check it; if you get stuck, the solution opens step by step.</p>
+<div data-widget="drill" data-week="1"></div>
+<h2 id="sinavda-sik-yapilan-hatalar">Common mistakes in the exam</h2>
+<ul class="mistakes">
+<li><strong>Counting the hypotheses with Ø separately when counting hypotheses.</strong> Every hypothesis that contains a Ø accepts no day; they are all the same “empty” concept. That is why only <strong>+1</strong> is added at the end of the total.</li>
+<li><strong>Confusing the number of examples with the number of hypotheses.</strong> The number of examples (days) is the product of the numbers of values of the attributes: ∏kᵢ. For the number of hypotheses a “?” option is added to every attribute and the empty hypothesis is counted: 1 + ∏(kᵢ + 1).</li>
+<li><strong>Changing the hypothesis in Find-S when a negative example arrives.</strong> Find-S generalizes the hypothesis only at positive examples; it ignores the negative examples completely.</li>
+<li><strong>Defining reinforcement learning with “labelled data”.</strong> In reinforcement learning there is no label that tells the right answer; the agent receives a <em>reward</em> (or a penalty) as a result of its actions and learns to increase the reward.</li>
+<li><strong>Taking the prediction of a number for classification.</strong> If the target is not a category but a continuous number (remaining time, price, temperature), the problem is regression.</li>
+</ul>
+
+<h2 id="kendini-sina-kisa-sorular">Self-check: short questions</h2>
+<div class="quiz" data-answer="3"><p>Which of these should be solved with classical programming rather than machine learning?</p><ol>
+<li data-why="No rule can be written that covers everyone's handwriting; it is learned from labelled examples.">Recognizing handwritten postal codes</li>
+<li data-why="There is plenty of data here, but there is no fixed rule that defines fraud, and the methods of fraudsters change over time. This is exactly the situation where machine learning is strong.">Flagging fraudulent credit card transactions</li>
+<li data-why="">Computing the income tax from a salary</li>
+<li data-why="No rule can be written that says which film a person will like; preferences are learned from the past behaviour of the users.">Recommending a film to a user</li></ol>
+<div class="explain">Machine learning makes sense when we do not know the rule or cannot write it by hand. The rule of income tax, on the other hand, is written exactly and completely in the law; the programmer can turn this rule directly into code. Trying to learn the rule from data is unnecessary and also carries the risk of producing a wrong approximate rule.</div></div>
+
+<div class="quiz" data-answer="2"><p>If the attribute “Water” (2 values) is removed from EnjoySport, what is the number of semantically distinct hypotheses? (The remaining ones have 3, 2, 2, 2, 2 values.)</p><ol>
+<li data-why="This is the number of examples (days), not of hypotheses: the product of the numbers of values, 3·2·2·2·2 = 48.">48</li>
+<li data-why="">1 + 4·3·3·3·3 = 325</li>
+<li data-why="This number is found by also adding the Ø option to every attribute (number of values + 2). But every hypothesis with a Ø accepts no day; they are all the same empty concept and count as a single hypothesis.">5·4·4·4·4 = 1280</li>
+<li data-why="973 is the number of hypotheses of the 6-attribute EnjoySport before “Water” was removed. When an attribute is removed, the number gets smaller.">973</li></ol>
+<div class="explain">To count the hypotheses we multiply the number of options of every attribute. In a hypothesis every attribute either takes a specific value or is “?” (any value is fine), so the number of options is “number of values + 1”. Sky has 3 values, so it has 3 + 1 = 4 options; the other four attributes have 2 values, so each has 2 + 1 = 3 options: 4·3⁴ = 4·81 = 324. The hypotheses with Ø are added to this; since they are all the same rule that accepts no day, they count as a single hypothesis: 324 + 1 = 325.</div></div>
+
+<div class="quiz" data-answer="4"><p>A friend says: “My model gets 100% in training and 61% on new data; always saying the majority class gives 60%.” What is happening?</p><ol>
+<li data-why="With underfitting the model cannot explain the training data well either, so the training accuracy would also be low. Here training is at 100%.">Underfitting: the model is too simple</li>
+<li data-why="Even saying the majority class without learning anything gives 60%. 61% is hardly better than this baseline; the model has not generalized, it has memorized.">Good generalization: 61% > 60%</li>
+<li data-why="Longer training fits the model even more to the training data and increases the memorization. 100% accuracy in training does not mean it will be good on new data.">The model is right; it should be trained for more epochs</li>
+<li data-why="">Overfitting (memorization): reduce the flexibility / regularize, tune on validation data, check for leakage, add data</li></ol>
+<div class="explain">100% in training but only as much accuracy on new data as saying the majority class shows that the model has memorized the training data (overfitting). First check the evaluation itself: are training and test really separate, has information leaked from the test into the training? Then reduce the flexibility of the model: increase λ, lower the depth of the tree or increase k in kNN; choose these settings on the validation set, not on the test set. If possible, collecting more data also reduces the variance.</div></div>
+
+<div class="quiz" data-answer="1"><p>What does Find-S do with negative examples?</p><ol>
+<li data-why="">Nothing: it generalizes the hypothesis only with positive examples</li>
+<li data-why="Find-S only generalizes the hypothesis and never specializes it. The algorithm that also uses negative examples and can specialize the hypothesis is candidate elimination.">It specializes the hypothesis so as to exclude the negative example</li>
+<li data-why="Since Find-S never looks at negative examples, it does not notice that the hypothesis accepts a negative; it neither stops nor reports an error.">It stops and reports an error if it contradicts a negative example</li>
+<li data-why="Find-S never changes the labels of the examples; it only ignores the negative examples.">It turns the negative examples into positives</li></ol><div class="explain">Find-S starts with the most specific hypothesis and, only when a positive example arrives, generalizes just enough to cover that example. Negative examples never change the hypothesis; that is why the algorithm cannot notice a hypothesis that contradicts the negatives. This is the known weakness of Find-S.</div></div>
+
+<div class="quiz" data-answer="3"><p>Which of these is true for a learning algorithm with no inductive bias at all (one that can express all 2ⁿ concepts)?</p><ol>
+<li data-why="Quite the opposite: an algorithm with no assumption can say nothing beyond the examples it has seen; it cannot generalize.">It generalizes best</li>
+<li data-why="However much data there is, consistent hypotheses that say “Yes” and ones that say “No” remain for every unseen example; the amount of data does not remove this uncertainty.">It can generalize with enough data</li>
+<li data-why="">It can say nothing about unseen examples; it can only memorize</li>
+<li data-why="A linear model makes a strong assumption (the boundary is a line). The problem of the algorithm without assumptions is not its power of expression but that it cannot choose between consistent hypotheses.">It behaves the same way as a linear model</li></ol><div class="explain">For a learning algorithm that can express all possible concepts, half of the hypotheses consistent with the training data say “Yes” to an unseen example and half say “No”. Since no reason for a preference remains beyond the data, the algorithm only memorizes what it has seen. An assumption (inductive bias) is necessary for generalization.</div></div>
+
+</div></main>
+
+</body>
+</html>
