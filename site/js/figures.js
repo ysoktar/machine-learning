@@ -163,6 +163,23 @@ export const FIG = {
     return svg(460, 210, s, L("Zamanda açılmış RNN", "RNN unrolled in time"));
   },
 
+  bnconv: () => {
+    // rows = channels, columns = samples in the mini-batch; each cell is one H×W feature map (3×3)
+    const px = 13, cell = 3 * px, cx = (n) => 92 + n * 52, cy = (c) => 34 + c * 54;
+    let s = DEFS;
+    for (let n = 0; n < 3; n++) s += T(cx(n) + cell / 2, 22, L(`örnek ${n + 1}`, `sample ${n + 1}`), { anchor: "middle", cls: "fig-sub" });
+    s += `<rect x="${cx(0) - 6}" y="${cy(1) - 6}" width="${cx(2) + cell - cx(0) + 12}" height="${cell + 12}" rx="8" class="fig-ring"/>`;
+    for (let c = 0; c < 3; c++) {
+      s += T(cx(0) - 12, cy(c) + cell / 2 + 4, L(`kanal ${c + 1}`, `channel ${c + 1}`), { anchor: "end", cls: "fig-sub" });
+      for (let n = 0; n < 3; n++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
+        s += `<rect x="${cx(n) + j * px}" y="${cy(c) + i * px}" width="${px}" height="${px}" class="${c === 1 ? "fig-hl" : "fig-box2"}"/>`;
+      const y = cy(c) + cell / 2;
+      s += arrow(cx(2) + cell + 10, y, 300, y);
+      s += box(304, cy(c) + 2, 150, cell - 4, `μ${"₁₂₃"[c]}, σ²${"₁₂₃"[c]}  →  γ${"₁₂₃"[c]}, β${"₁₂₃"[c]}`, c === 1 ? "fig-box3" : "fig-box");
+    }
+    s += T(379, 22, L("hesaplanan → öğrenilen", "computed → learned"), { anchor: "middle", cls: "fig-sub" });
+    return svg(470, 196, s, L("Evrişimden sonra BatchNorm: kanal başına istatistik ve kanal başına γ, β", "BatchNorm after a convolution: per-channel statistics and per-channel γ, β"));
+  },
   gradpow: () => lines({ series: [
     { pts: range(1, 15, 14).map((t) => [t, 0.75 ** t]), cls: "curve2", name: L("|J| = 0.75: söner", "|J| = 0.75: vanishes"), color: "neg" },
     { pts: range(1, 15, 14).map((t) => [t, 1]), cls: "curve3", name: L("|J| = 1: korunur", "|J| = 1: preserved"), color: "s3" },
