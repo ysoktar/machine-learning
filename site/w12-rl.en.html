@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reinforcement learning · Machine Learning</title>
+<meta name="description" content="MDPs, value iteration, Monte Carlo and TD, Q-learning, ε-greedy and DQN, plus fairness, interpretability, leakage and MLOps.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w12-rl">
+<main><div class="content">
+
+<h1>Reinforcement learning and trustworthy machine learning</h1>
+<p class="lead">This week we look at learning in which the right answer is never told, and only a reward or a penalty comes at the end of what is done. Using the Markov decision process (MDP), value iteration and Q-learning, we compute by hand how an agent learns, by interacting with an environment, the behaviour that maximizes its total reward. In the second half of the week we briefly look at what is needed for models to be fair, explainable and reliable in production. The exam questions from this week are especially about <strong>the Q-learning update, ε-greedy, the exploration–exploitation balance, the difference between temporal difference (TD) learning and Monte Carlo, the deep Q-network (DQN)</strong>, and the differences from supervised learning.</p>
+<div class="callout news"><div class="callout-title">Not on the final</div><p>Week 12 (reinforcement learning, trustworthy machine learning) is not covered by the final exam of 17 December; according to the final page in the week 12 slides, the scope is weeks 1–9 and 11. This page stays here for learning the topic and for the project.</p></div>
+<div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> In week 1 we listed three types of learning: supervised (weeks 1–10), unsupervised (week 11) and reinforcement. This week we build the last one, the situation in which the right answer is never given and only a reward arrives.</p><p><strong>What comes next?</strong> The topics of the course end here. In the final guide you will find the question patterns of all weeks and mixed practice questions. <a href="exam-final.html">Next page</a></p></div>
+<div class="callout news"><div class="callout-title">Where was this page compiled from?</div><p>The week 12 slides of this term have not been published yet. The page is based on the topic list in the syllabus (“Markov decision processes, value and policy iteration, Q-learning; fairness, interpretability, data leakage, MLOps”) and on the previous term's reinforcement learning lecture notes and final practice questions. When the slides are published, the presentation may be updated to follow them.</p></div>
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Question type</th><th>How is it asked?</th><th>What earns the points</th></tr></thead><tbody>
+<tr><td>Q update</td><td>A transition (s, a, r, s′), the old Q values, α and γ are given; the new Q(s, a) is asked for.</td><td>Writing the target (r + γ·max Q(s′, ·)), the difference and the updated value separately.</td></tr>
+<tr><td>Value iteration / return</td><td>A small grid or chain world is given; the state values after a few iterations, or the discounted return, are asked for.</td><td>Writing the Bellman update for every state and showing the best action.</td></tr>
+<tr><td>Concepts</td><td>The difference between supervised and reinforcement learning, TD versus Monte Carlo, active and passive learning, Q-learning, exploration and exploitation, ε-greedy, DQN.</td><td>Writing both what each method does and why it is needed.</td></tr>
+<tr><td>Hyperparameter table</td><td>What happens to bias, variance and overfitting as the number of states, too little exploration, or too much exploitation grows?</td><td>Choosing the right direction and justifying it with one sentence.</td></tr>
+</tbody></table></div></div>
+<div class="words"><div class="words-title">Words you will learn on this page (click: glossary)</div><a href="sozluk.html#t-pekistirmeli-ogrenme">Reinforcement learning</a> · <a href="sozluk.html#t-mdp-markov-karar-sureci">MDP</a> · <a href="sozluk.html#t-politika">Policy</a> · <a href="sozluk.html#t-deger-fonksiyonu">Value function</a> · <a href="sozluk.html#t-q-ogrenme">Q-learning</a> · <a href="sozluk.html#t-greedy">ε-greedy</a> · <a href="sozluk.html#t-td-ogrenme">TD learning</a> · <a href="sozluk.html#t-adillik">Fairness</a></div>
+<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>The essence: this page in five sentences</div><ol><li>The right answer is not told and only a reward arrives; the goal is to maximize not the reward of a single step but the discounted total of future rewards.</li><li>The value of a state is the reward the best action brings immediately plus the discounted value of the state it leads to (Bellman).</li><li>Q-learning estimates this equality from experience: at every transition it pulls Q towards the target (r + γ·max Q) by α.</li><li>To learn what it does not know, the agent must explore, and to use what it knows, it must exploit; ε-greedy balances the two.</li><li>If there are too many states to fit in a table, a neural network estimates Q (DQN).</li></ol></div>
+
+<h2 id="pekistirmeli-ogrenme-nedir-ajan-cevre-odul">What is reinforcement learning? Agent, environment, reward</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Reinforcement learning: like learning to ride a bicycle</div><p>Nobody tells a child learning to ride a bicycle which muscle to tense and how much at every moment. The child tries things; if it falls (a penalty) it learns to avoid that behaviour, and if it stays balanced (a reward) it learns to keep it up. Sometimes a move that looks bad at first (speeding up) keeps the balance a few seconds later: the reward arrives late. This is reinforcement learning.</p></div>
+<p>In reinforcement learning an <strong>agent</strong> moves step by step in an <strong>environment</strong>. At every step it observes the <strong>state</strong> (s) of the environment, chooses an <strong>action</strong> (a), receives a <strong>reward</strong> (r, a single number) from the environment, and moves to a new state (s′). The goal of the agent is to maximize not the reward of a single step but the <strong>total reward</strong> in the future; for this it sometimes has to give up the reward of the moment.</p>
+<div data-widget="fig" data-fig="rlloop" data-caption="The reinforcement learning loop: the agent sees the state and chooses an action; the environment returns the new state and a reward. The agent improves its behaviour from these experiences."></div>
+<p><strong>The differences from supervised learning:</strong> the right action is not told, and only a reward (often a delayed one) arrives; the actions of the agent change the next data, so the data is not independent; and the decisions are sequential, so the result of an action can appear much later.</p>
+<p><strong>Even when supervised learning is possible</strong>, reinforcement learning is chosen in these situations: when labelling the right actions is too expensive (who will write “the best move” for every chess move?), when a behaviour better than the expert's is wanted (a supervised model at most imitates its teacher), and when the goal is a long-term total result (robot control, recommender systems, games).</p>
+<h3 id="markov-karar-sureci-mdp">The Markov decision process (MDP)</h3>
+<p>The problem is written as an MDP: a set of states S, a set of actions A, a transition model T(s, a, s′) (the probability of moving to s′ when doing a in s), a reward function R(s, a, s′), and a discount factor γ. The word “Markov” says that the future depends only on the current state, and knowing the past gives no extra information. If the environment is fully observable, the agent sees the state directly; if it is partially observable (a robot with a camera does not know its position exactly, and a poker player does not see the opponent's cards), it only receives indirect observations.</p>
+<div class="formula" style="font-size:1.2rem">Gₜ = rₜ₊₁ + γ·rₜ₊₂ + γ²·rₜ₊₃ + …</div>
+<p class="formula-legend"><b>Here:</b> Gₜ is the discounted return collected after time t. rₜ₊₁, rₜ₊₂, … are the rewards received in the following steps. γ (gamma) is a discount factor between 0 and 1: rewards in the distant future are shrunk by the powers of γ. If γ = 0 the agent cares only about the reward it will receive immediately; as γ approaches 1 it cares more about the long term.</p>
+<p><strong>Example.</strong> The agent receives the rewards −1, −1 and +10 in three steps, with γ = 0.9: G = −1 + 0.9·(−1) + 0.81·10 = −1 − 0.9 + 8.1 = <strong>6.2</strong>.</p>
+<p>A reinforcement learning agent can have three components: a <strong>policy</strong> π(s) (which action is chosen in every state; deterministic or stochastic), a <strong>value function</strong> (an estimate of how much reward a state or a state-action pair will bring in the future), and a <strong>model</strong> (an estimate of what the environment will do in the next step: the transitions and the rewards).</p>
+
+<h2 id="degerler-ve-bellman-denklemi-deger-yinelemesi">Values and the Bellman equation: value iteration</h2>
+<p>V(s) is the expected return when starting from state s and behaving optimally. Q(s, a) is the expected return when first doing action a in s and then behaving optimally. The two are linked by the Bellman equation: the value of a state is the reward the best action brings immediately plus the discounted value of the state it leads to.</p>
+<div class="formula" style="font-size:1.15rem">V*(s) = maxₐ Σ_(s′) T(s, a, s′)·[R(s, a, s′) + γ·V*(s′)]<br>Q*(s, a) = Σ_(s′) T(s, a, s′)·[R(s, a, s′) + γ·maxₐ′ Q*(s′, a′)]</div>
+<p class="formula-legend"><b>Here:</b> V*(s) is the value of s under optimal behaviour, and Q*(s, a) is the best value obtainable when doing a in s. T(s, a, s′) is the transition probability, R(s, a, s′) the reward of this transition, and γ the discount factor. maxₐ chooses the best among all actions; Σ_(s′) takes the probability-weighted average over all possible next states. If the transitions are deterministic, the sum reduces to a single term.</p>
+<p><strong>Value iteration</strong> starts all values at 0 and, in every iteration, recomputes every state with the formula on the right-hand side using the values of the previous iteration; when the values stop changing, the best policy in every state is the action that gives the max. <strong>Policy iteration</strong> does two steps in turn: compute the values of the current policy, then choose the best action in every state according to these values; it stops when the policy does not change. Both require knowing T and R (planning).</p>
+<h3 id="elle-ornek-dort-kareli-bir-koridor">A worked example: a corridor of four squares</h3>
+<p>The corridor consists of A, B, C and the goal G. There are two actions in every state: going right or going left (going left in A leaves the agent in A). Entering G gives a reward of +10 and ends the game; every other move gives a reward of −1. The transitions are deterministic and γ = 0.9. At the start all values are 0.</p>
+<div data-widget="fig" data-fig="corridor" data-caption="The corridor of four squares. The number under each box is the state value found at the end of value iteration; the arrows show the best policy (go right everywhere)."></div>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>What is done for every state in every iteration</div><ol>
+<li>For every action: reward + γ·(the value of the state reached, from the previous iteration).</li>
+<li>New value = the largest of these action values. (Since G ends the game, its value is always 0.)</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Iteration 1.</strong> C: right gives 10 + 0.9·0 = 10, left gives −1 + 0.9·0 = −1; V₁(C) = <strong>10</strong>. B: right gives −1 + 0.9·0 = −1, left gives −1; V₁(B) = <strong>−1</strong>. A: both actions give −1; V₁(A) = <strong>−1</strong>.</li>
+<li><strong>Iteration 2.</strong> C: again 10. B: right gives −1 + 0.9·V₁(C) = −1 + 9 = 8, left gives −1 + 0.9·(−1) = −1.9; V₂(B) = <strong>8</strong>. A: right gives −1 + 0.9·V₁(B) = −1.9, left gives −1 + 0.9·V₁(A) = −1.9; V₂(A) = <strong>−1.9</strong>.</li>
+<li><strong>Iteration 3.</strong> C: 10. B: −1 + 0.9·10 = 8. A: right gives −1 + 0.9·V₂(B) = −1 + 7.2 = <strong>6.2</strong>, left gives −1 + 0.9·(−1.9) = −2.71; V₃(A) = 6.2.</li>
+<li><strong>Iteration 4.</strong> No value changes: V = (6.2, 8, 10). The best policy is to go right in every state. V(A) = 6.2 is the same as the discounted return starting from A (−1, −1, +10).</li>
+</ol>
+<div data-widget="valueiter"></div>
+
+<h2 id="modeli-bilmeden-ogrenmek-monte-carlo-ve-td">Learning without a model: Monte Carlo and TD</h2>
+<p>In real problems we usually do not know the transition probabilities and the rewards; the agent has to learn by actually acting in the environment. There are two ways. In <strong>model-based</strong> learning the agent first estimates T and R from its experiences by counting (how many times each s′ was reached for each (s, a)), then it runs value iteration with this learned model. In <strong>model-free</strong> learning the values are learned directly from experience.</p>
+<p><strong>Passive and active learning.</strong> In passive reinforcement learning the policy is fixed; the agent only follows it and learns the state values of this policy (policy evaluation). In active reinforcement learning the agent chooses its actions itself, and its goal is to learn the best policy; that is why it must balance exploration and exploitation. When a real agent is expected to improve its behaviour, active learning is needed.</p>
+<p><strong>Monte Carlo (MC)</strong> records, every time it visits a state, the actual return collected until the end of the game, and estimates the value as the average of these returns. It is easy to understand and does not require knowing T and R. But it has to wait for the end of every episode, it cannot be used in problems without an end, it learns every state separately because it does not use the connections between states, and it gives slow, noisy (high-variance) estimates.</p>
+<p><strong>Temporal difference (TD) learning</strong> updates right after every transition. Instead of the actual return, “the current reward + the current estimate of the next state” is used, and the value is shifted a little towards this target:</p>
+<div class="formula" style="font-size:1.2rem">V(s) ← V(s) + α·[r + γ·V(s′) − V(s)]</div>
+<p class="formula-legend"><b>Here:</b> V(s) is the current value estimate of state s, r the reward received in the transition, s′ the state reached, and γ the discount factor. The expression in the square brackets is the TD error: the difference between the target coming from the new sample (r + γ·V(s′)) and the old estimate. α is the learning rate (between 0 and 1): the estimate is moved towards the target by α times this difference. This is a running average that gives more weight to recent samples.</p>
+<p>The advantages of TD are that it learns before the episode ends (so it also works in problems without an end), it uses the connections between states by using the estimate of the next state, it is less noisy, and it usually learns faster. Its price is that it is biased at the start, because it relies on its own estimate. That is why TD is more common than MC in practice.</p>
+
+<h2 id="q-ogrenme-eylem-degerlerini-deneyimden-ogrenmek">Q-learning: learning action values from experience</h2>
+<p>State values can be learned with TD, but to derive a policy from V one needs to know which action leads to which state (the model). Q-learning instead learns the value Q(s, a) of every state-action pair; the policy is then directly “choose the action with the largest Q”, and no model is needed. The Q values are kept in a table and updated after every transition like this:</p>
+<div class="formula" style="font-size:1.25rem">Q(s, a) ← Q(s, a) + α·[r + γ·maxₐ′ Q(s′, a′) − Q(s, a)]</div>
+<p class="formula-legend"><b>Here:</b> s is the current state, a the action taken, r the reward received, and s′ the state reached. maxₐ′ Q(s′, a′) is the current Q value of the best action in the state reached. r + γ·maxₐ′ Q(s′, a′) is the target coming from the new sample; the expression in the square brackets is the difference between the target and the old value (the TD error). α is the learning rate and γ the discount factor. If the state reached is terminal, the max term is taken as 0.</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>One Q update: 4 steps</div><ol>
+<li><strong>Best next value:</strong> the largest of the Q values of all actions in s′.</li>
+<li><strong>Target:</strong> r + γ·(this largest value).</li>
+<li><strong>Difference:</strong> target − old Q(s, a).</li>
+<li><strong>Update:</strong> new Q(s, a) = old Q(s, a) + α·difference.</li>
+</ol></div>
+<p><strong>Example.</strong> Q(s, a) = 2, the reward is r = 1, the Q values in s′ are 4 and 3, α = 0.5 and γ = 0.9.</p>
+<ol class="walk">
+<li><strong>Best next value.</strong> max(4, 3) = 4.</li>
+<li><strong>Target.</strong> 1 + 0.9·4 = 4.6.</li>
+<li><strong>Difference.</strong> 4.6 − 2 = 2.6.</li>
+<li><strong>Update.</strong> Q(s, a) = 2 + 0.5·2.6 = <strong>3.3</strong>. The value moved halfway towards the target.</li>
+</ol>
+<div data-widget="qlearn"></div>
+<h3 id="koridorda-iki-bolum-q-ogrenme">Two episodes of Q-learning in the corridor</h3>
+<p>In the same corridor, let all Q values start at 0, with α = 0.5 and γ = 0.9. In every episode the agent starts from A and always goes right.</p>
+<ol class="walk">
+<li><strong>Episode 1, from A to B.</strong> Q(A, right) = 0 + 0.5·(−1 + 0.9·0 − 0) = <strong>−0.5</strong>. In the transition from B to C, in the same way, Q(B, right) = −0.5.</li>
+<li><strong>Episode 1, from C to G.</strong> Since G is terminal, the max term is 0: Q(C, right) = 0 + 0.5·(10 − 0) = <strong>5</strong>.</li>
+<li><strong>Episode 2, from A to B.</strong> The Q values in B are −0.5 for right and 0 for left, which has not been tried yet; the largest is 0. Q(A, right) = −0.5 + 0.5·(−1 + 0.9·0 + 0.5) = <strong>−0.75</strong>. The value 0 of the untried action was misleading here.</li>
+<li><strong>Episode 2, from B to C.</strong> The largest Q in C is now 5: Q(B, right) = −0.5 + 0.5·(−1 + 0.9·5 + 0.5) = −0.5 + 0.5·4 = <strong>1.5</strong>. The reward at the goal has been carried one step back.</li>
+<li><strong>Episode 2, from C to G.</strong> Q(C, right) = 5 + 0.5·(10 − 5) = <strong>7.5</strong>. As the episodes are repeated, Q(C, right) approaches 10, Q(B, right) approaches 8, and Q(A, right) approaches 6.2: the values found by value iteration.</li>
+</ol>
+<details class="aside code-read"><summary>In code: Q-learning in the corridor (not required in the exam)</summary><pre class="code">import numpy as np
+Q = np.zeros((3, 2))            # states A, B, C; actions 0 = left, 1 = right
+alpha, gamma = 0.5, 0.9
+for episode in range(2):
+    s = 0                       # every episode starts from A
+    while True:
+        a = 1                   # in this example the agent always goes right
+        s2 = s + 1
+        done = s2 == 3          # going right from C reaches G
+        r = 10 if done else -1
+        target = r + (0 if done else gamma * Q[s2].max())
+        Q[s, a] += alpha * (target - Q[s, a])
+        if done: break
+        s = s2
+    print(episode + 1, Q[:, 1])
+# 1 [-0.5 -0.5  5. ]
+# 2 [-0.75  1.5  7.5 ]</pre><p class="small">The target line is the target of Q-learning, and the next line is the update. The output is the same as the hand computation of the two episodes above; the −0.75 in A comes from the value 0 of the left action in B, which has not been tried yet.</p></details>
+<p>Run the same process yourself: move the agent step by step and watch how the reward spreads backwards from the goal.</p>
+<div data-widget="qcorridor"></div>
+<p>A remarkable property of Q-learning is that it converges to the optimal Q values even if the agent takes non-optimal actions (as long as there is enough exploration and α is reduced appropriately). This is because the target uses not the action the agent will actually choose but the value of the best action (max). This is called <strong>off-policy</strong> learning.</p>
+
+<h2 id="kesif-ile-somuru-dengesi-ve-greedy">The exploration–exploitation trade-off and ε-greedy</h2>
+<p>If the agent always chooses the best action it knows (<strong>exploitation</strong>), it never tries actions that might be better and gets stuck in a poor policy; in the example above the value of the left action, which was never tried, always stays wrong. If it always acts randomly (<strong>exploration</strong>), it does not use what it has learned and collects little reward. A good agent balances the two: it explores a lot at the start and gives more weight to exploitation as it learns.</p>
+<div class="formula">ε-greedy: a random action with probability ε, argmaxₐ Q(s, a) with probability 1 − ε</div>
+<p class="formula-legend"><b>Here:</b> ε (epsilon) is a small number between 0 and 1 (for example 0.1). argmaxₐ Q(s, a) is the action with the largest Q value. Since the random choice can also pick the best action, the total probability of choosing the best action is 1 − ε + ε/|A|, where |A| is the number of actions.</p>
+<p><strong>Example.</strong> With four actions and ε = 0.1, the best action is chosen with probability 0.9 + 0.1/4 = <strong>0.925</strong>, and each of the others with probability 0.1/4 = <strong>0.025</strong>. In practice ε is reduced during training (for example from 1 to 0.05). Other strategies are giving a bonus to actions that have been tried few times (an exploration function, UCB), choosing actions stochastically with the softmax of the Q values, and initializing the Q values optimistically (large).</p>
+<h3 id="derin-q-agi-dqn">The deep Q-network (DQN)</h3>
+<p>Table-based Q-learning keeps a separate number for every state-action pair. If there are very many states (the screen image of a game, the continuous position of a robot), the table does not fit in memory and no generalization between similar states is possible. <strong>DQN</strong> replaces the table with a neural network that takes the state and gives the Q value of every action, and it trains the network by reducing the squared error between the Q-learning target r + γ·max Q(s′, a′) and the prediction.</p>
+<ul><li><strong>Experience replay:</strong> the transitions are stored in a memory and the network is trained on random mini-batches; this breaks the dependence between consecutive samples.</li><li><strong>Target network:</strong> the targets are computed with a separate, slowly updated copy of the network, so the target does not shift at every step.</li></ul>
+<p>Its advantage is that it works in very large and continuous state spaces and generalizes to unseen states (like learning Atari games from the screen image).</p>
+
+<h2 id="guvenilir-makine-ogrenmesi-adillik-yorumlanabilirlik-sizinti-ve-mlops">Trustworthy machine learning: fairness, interpretability, leakage and MLOps</h2>
+<p><strong>Fairness.</strong> Even a model with high accuracy can treat some groups (gender, age, region) systematically differently; the historical biases in the data are carried into the model (<a href="w10-seq.html">the embedding example in week 10</a>). Metrics are compared group by group: <strong>demographic parity</strong> (are the positive prediction rates the same?) and <strong>equal opportunity</strong> (are the recalls the same?). These criteria may not be satisfiable at the same time; which one matters depends on the application. Removing the sensitive attribute is not enough: attributes such as the postal code carry it indirectly.</p>
+<p><strong>Interpretability.</strong> Being able to explain why a model made a decision is important for finding errors, gaining trust and meeting legal requirements. Linear models and small trees are interpretable by themselves. For complex models, feature importance (<a href="w6-ensembles.html">week 6</a>), permutation importance (how much does the performance drop when a feature is shuffled?), and methods such as SHAP and LIME that explain a single prediction are used. Attention maps also give an idea, but on their own they do not count as a reliable explanation.</p>
+<p><strong>Data leakage</strong> (<a href="w3-knn.html">week 3</a>): test information getting mixed into the training (doing the scaling with all the data, putting images of the same patient both in training and in testing, using a feature that will only be known in the future) makes the scores optimistic, and the model fails in production. In language models, the presence of test data in the pre-training data is also leakage.</p>
+<p><strong>Machine learning in production (MLOps).</strong> The work does not end once the model is trained. The distribution of the data can change over time (<strong>data drift</strong>: new customer profiles, the season), and the performance drops silently; that is why the inputs and the predictions are monitored, and the model is retrained when the performance drops. The data, the code and the model are versioned, experiments are logged, and the seed is fixed so that results can be reproduced. Latency and cost are also measured.</p>
+
+<h2 id="sinav-tipi-problemler-ve-adim-adim-cozumleri">Exam-style problems with step-by-step solutions</h2>
+<h3 id="problem-1-tek-bir-q-guncellemesi">Problem 1: a single Q update</h3>
+<div class="problem"><div class="ptitle">Question</div><p>An agent takes action a in state s, receives the reward r = −2 and moves to state s′. Q(s, a) = 5, and the Q values in s′ are 6, 8 and 3. α = 0.1 and γ = 0.9. What is the new Q(s, a)? What would happen if s′ were terminal?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Formula used</div><ol>
+<li>Q(s, a) ← Q(s, a) + α·[r + γ·maxₐ′ Q(s′, a′) − Q(s, a)]</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Best next value.</strong> max(6, 8, 3) = 8.</li>
+<li><strong>Target.</strong> −2 + 0.9·8 = −2 + 7.2 = 5.2.</li>
+<li><strong>Difference.</strong> 5.2 − 5 = 0.2.</li>
+<li><strong>Update.</strong> Q(s, a) = 5 + 0.1·0.2 = <strong>5.02</strong>.</li>
+<li><strong>If s′ were terminal.</strong> The next value is taken as 0: the target is −2, the difference is −2 − 5 = −7, and the new Q = 5 + 0.1·(−7) = <strong>4.3</strong>.</li>
+</ol></div></details>
+<h3 id="problem-2-indirimli-getiri-ve-nin-etkisi">Problem 2: the discounted return and the effect of γ</h3>
+<div class="problem"><div class="ptitle">Question</div><p>In an episode the rewards are, in order, 0, 0, 0, +100. Find the return at the start for (a) γ = 0.9 and (b) γ = 0.5. (c) If every step gave −1 and the same +100 came at the very end, what would the return be with γ = 0.9?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Formula used</div><ol><li>G = r₁ + γ·r₂ + γ²·r₃ + γ³·r₄</li></ol></div>
+<ol class="walk parts">
+<li><strong>(a)</strong> G = 0 + 0 + 0 + 0.9³·100 = 0.729·100 = <strong>72.9</strong>.</li>
+<li><strong>(b)</strong> G = 0.5³·100 = 0.125·100 = <strong>12.5</strong>. A small γ cares much less about a distant reward.</li>
+<li><strong>(c)</strong> G = −1 + 0.9·(−1) + 0.81·(−1) + 0.729·100 = −2.71 + 72.9 = <strong>70.19</strong>. A penalty per step pushes the agent to reach the goal by a short path.</li>
+</ol></div></details>
+<h3 id="problem-3-greedy-olasiliklari">Problem 3: ε-greedy probabilities</h3>
+<div class="problem"><div class="ptitle">Question</div><p>In a state the Q values of three actions are 2, 5 and 1. ε-greedy is applied with ε = 0.3. What is the probability of choosing each action?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<ol class="walk">
+<li><strong>The best action.</strong> The second action has the largest Q value (5).</li>
+<li><strong>The random part.</strong> With probability ε = 0.3, one of the three actions is chosen with equal probability: 0.3/3 = 0.1 for each.</li>
+<li><strong>The greedy part.</strong> With probability 1 − ε = 0.7, the best action is chosen.</li>
+<li><strong>Result.</strong> The second action has probability 0.7 + 0.1 = <strong>0.8</strong>, and the first and third actions <strong>0.1</strong> each. The total is 1.</li>
+</ol></div></details>
+<h3 id="problem-4-kavram-sorulari-gecmis-final-listesi">Problem 4: concept questions (previous final list)</h3>
+<div class="problem"><div class="ptitle">Question</div><p>(a) How does TD learning differ from Monte Carlo, and what are its advantages? (b) What is Q-learning, and why is it used? (c) How does the exploration–exploitation balance affect learning? (d) What is the difference between DQN and Q-learning, and what is its advantage?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<ol class="walk parts">
+<li><strong>(a)</strong> Monte Carlo computes the actual return when the episode ends and adds it to the average; TD updates immediately after every transition, using the reward and the current estimate of the next state. TD learns before the episode ends (so it also works in tasks without an end), uses the connections between states, is less noisy, and usually learns faster.</li>
+<li><strong>(b)</strong> It is a model-free method that learns the value of every state-action pair from experience with the update Q(s, a) ← Q(s, a) + α·[r + γ·max Q(s′, a′) − Q(s, a)]. Since the policy is directly the action with the largest Q, there is no need to know the model of the environment, and the agent learns the best policy even while exploring (off-policy).</li>
+<li><strong>(c)</strong> An agent that only exploits can never learn the values of the actions it has not tried and gets stuck in a poor policy; an agent that only explores does not use what it has learned and collects little reward. The balance is struck with ε-greedy (reducing ε over time), exploration bonuses, or softmax selection.</li>
+<li><strong>(d)</strong> DQN uses, instead of the Q table, a neural network that predicts the Q values from the state; it is trained with experience replay and a target network. It can work in very large or continuous state spaces (image inputs) and generalizes between similar states; table-based Q-learning cannot do this.</li>
+</ol></div></details>
+
+<h3 id="sinirsiz-alistirma">Unlimited practice</h3>
+<p>The generator below produces a new question from this week's calculation patterns every time you press it. Type your answer and check it; if you get stuck, the solution opens in the same order as the steps on the page.</p>
+<div data-widget="drill" data-week="12"></div>
+<h2 id="sinavda-sik-yapilan-hatalar">Common mistakes in the exam</h2>
+<ul class="mistakes">
+<li><strong>Taking the value of the action taken instead of the max in the Q target.</strong> In Q-learning the target is computed with the largest Q value in the state reached; what the agent does there afterwards does not matter.</li>
+<li><strong>Adding the max term in a terminal state.</strong> If the episode has ended, the next value is 0 and the target is the reward alone.</li>
+<li><strong>Forgetting α in the update.</strong> The new value is not the target itself; the old value is moved towards the target by α times the difference.</li>
+<li><strong>Counting the powers of γ wrongly.</strong> The first reward is not discounted (γ⁰ = 1); the second reward is multiplied by γ and the third by γ².</li>
+<li><strong>Writing 1 − ε as the probability of the best action in ε-greedy.</strong> Since it can also come up in the random choice, its probability is 1 − ε + ε/|A|.</li>
+<li><strong>Using the new values of the same iteration in value iteration.</strong> In classical value iteration every iteration is computed with the values of the previous iteration.</li>
+</ul>
+
+<h2 id="ayarlar-degisince-ne-olur-hiperparametre-tablosu">What happens when a setting changes? (hyperparameter table)</h2>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>As it grows</th><th>Bias</th><th>Variance</th><th>Overfitting</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Number of states (a finer state representation)</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>every state is visited less often, and the estimates become noisy</td></tr>
+<tr><td>Too little exploration</td><td class="up">increases</td><td class="up">increases</td><td class="up">increases</td><td>the values of rarely tried actions stay wrong; the agent overfits the little experience it has seen</td></tr>
+<tr><td>Too much exploitation</td><td class="up">increases</td><td class="up">increases</td><td class="up">increases</td><td>better actions are not discovered; the policy is memorized from narrow experience</td></tr>
+<tr><td>Discount factor γ</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>distant rewards gain importance, and the return estimates become noisy</td></tr>
+<tr><td>Learning rate α</td><td>no change</td><td class="up">increases</td><td>no change</td><td>a large α overreacts to recent samples; a small α learns slowly</td></tr>
+</tbody></table></div>
+<p class="small">The rows “too little exploration” and “too much exploitation” come from the table in the previous final list; for these rows other justifications may also be accepted depending on the application. Explain your answer with one sentence.</p>
+
+<h2 id="kendini-sina-kisa-sorular">Self-check: short questions</h2>
+<div class="quiz" data-answer="2"><p>What is the basic property that distinguishes reinforcement learning from supervised learning?</p><ol>
+<li data-why="Both can use neural networks, so this does not distinguish them.">That it uses neural networks</li>
+<li data-why="">That the right action is not told and there is only a reward signal (often a delayed one)</li>
+<li data-why="In reinforcement learning the data depends on the actions of the agent, so it is neither collected in advance nor independent.">That the data is collected in advance and is independent</li>
+<li data-why="The reward is a numerical signal, not a label that tells the right answer.">That every example has a label</li></ol><div class="explain">The agent is not told the right answer; only a reward arrives, which shows how good the action it took was. In addition, the actions change the next data, and the results can be delayed.</div></div>
+<div class="quiz" data-answer="4"><p>Q(s, a) = 1, r = 0, the Q values in s′ are 2 and 4, α = 0.5 and γ = 0.5. What is the new Q(s, a)?</p><ol>
+<li data-why="This is the target, not the updated value; the old value moves only halfway towards it.">2</li>
+<li data-why="You took the first value instead of the max; with max(2, 4) = 4 the target is 2 and the new value is 1.5.">1</li>
+<li data-why="You forgot α: without it the result would be 1 + 1 = 2, and adding the target again gives nothing meaningful.">3</li>
+<li data-why="">1.5</li></ol><div class="explain">The target is 0 + 0.5·max(2, 4) = 2, the difference is 2 − 1 = 1, and the new value is 1 + 0.5·1 = 1.5.</div></div>
+<div class="quiz" data-answer="1"><p>What is one advantage of TD learning over Monte Carlo?</p><ol>
+<li data-why="">It can learn after every transition, before the episode ends</li>
+<li data-why="TD is biased at the start because it relies on its own estimate; MC is unbiased.">Its estimates are always unbiased</li>
+<li data-why="Both are model-free, so neither requires the transition model.">It requires knowing the transition model</li>
+<li data-why="TD also uses a learning rate α.">It does not require a learning rate</li></ol><div class="explain">TD updates at every step using the reward and the estimate of the next state; that is why it also works in tasks without an end and usually learns faster.</div></div>
+<div class="quiz" data-answer="3"><p>With five actions and ε = 0.2, what is the probability of choosing the best action in ε-greedy?</p><ol>
+<li data-why="The best action can also come up in the random choice, so its probability is higher than 0.8.">0.8</li>
+<li data-why="This is the share of each action in the random part, not the total probability of the best action.">0.04</li>
+<li data-why="">0.84</li>
+<li data-why="ε belongs to the random choice as a whole, not to each action.">0.2</li></ol><div class="explain">With probability 0.8 the best action is chosen; with probability 0.2 one of the five actions is chosen at random, and the best action is one of them: 0.8 + 0.2/5 = 0.84.</div></div>
+<div class="quiz" data-answer="2"><p>Why does DQN use experience replay?</p><ol>
+<li data-why="Exploration is provided by ε-greedy, not by experience replay.">To increase exploration</li>
+<li data-why="">To break the dependence between consecutive samples and make training stable</li>
+<li data-why="Experience replay does not change the rewards.">To enlarge the rewards</li>
+<li data-why="Experience replay does not change the size of the network; its purpose is different.">To reduce the number of parameters of the network</li></ol><div class="explain">Consecutive transitions are very similar to each other, and training on them in order makes the network unstable. When the transitions are stored in a memory and the network is trained on random mini-batches, the samples become more independent.</div></div>
+<div class="quiz" data-answer="4"><p>The performance of a model in production dropped silently over several months, and the code did not change. What is the most likely reason?</p><ol>
+<li data-why="If the code did not change, the seed does not change the result over time.">The seed was not fixed</li>
+<li data-why="With leakage in training, the production performance would have been poor from the start, not dropped gradually.">Data leakage during training</li>
+<li data-why="A model does not change after training, so its weights do not decay.">The weights decayed over time</li>
+<li data-why="">Data drift: the input distribution changed</li></ol><div class="explain">The world changes: new customer profiles, the season, new products. When the distribution the model sees moves away from the training distribution, the performance drops; that is why the inputs and the predictions are monitored, and the model is retrained when needed.</div></div>
+
+</div></main>
+
+</body>
+</html>
