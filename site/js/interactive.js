@@ -97,7 +97,7 @@ export function knn(ds) {
     const nPos = r.slice(0, K).filter((p) => p.y > 0).length, nNeg = K - nPos;
     const calc = (p) => (M === "euclid2" ? `(${f(p.x[0])}−${f(q[0])})² + (${f(p.x[1])}−${f(q[1])})² = ${f(p.d)}` : `|${f(p.x[0])}−${f(q[0])}| + |${f(p.x[1])}−${f(q[1])}| = ${f(p.d)}`);
     const decision = v.tie ? tl("beraberlik (k'yı tek seçin ya da kural koyun)", "a tie (choose an odd k or set a rule)") : v.label > 0 ? "+" : "−";
-    const byK = [1, 2, 3, 4, 5, 6, 7].filter((kk) => kk <= r.length).map((kk) => { const vv = ml.knnVote(r, kk); return [kk, vv.tie ? "berabere" : vv.label > 0 ? "+" : "−"]; });
+    const byK = [1, 2, 3, 4, 5, 6, 7].filter((kk) => kk <= r.length).map((kk) => { const vv = ml.knnVote(r, kk); return [kk, vv.tie ? tl("berabere", "tie") : vv.label > 0 ? "+" : "−"]; });
     put(out,
       h("div", { class: "narrate" }, h("b", {}, `k = ${K}: `), tl(`q = (${f(q[0])}, ${f(q[1])}) noktasına en yakın ${K} komşu `, `The ${K} nearest neighbours of q = (${f(q[0])}, ${f(q[1])}) are `),
         r.slice(0, K).map((p) => `${p.name}(${p.y > 0 ? "+" : "−"})`).join(", "), tl(`. Bu komşuların ${nPos} tanesi artı, ${nNeg} tanesi eksi olduğu için çoğunluk oyuyla karar `, `. Since ${nPos} of these neighbours are positive and ${nNeg} are negative, the majority vote gives `), h("b", {}, decision), tl(" olur.", "."),
@@ -289,7 +289,7 @@ export function lineplay(ds) {
 // ======================================================================= sigmoid and log-loss explorer
 export function sigplay() {
   const { el, body } = frame(tl("Sigmoid ve log-loss: skor değişince olasılık ve kayıp ne yapar?", "Sigmoid and log-loss: what do the probability and the loss do when the score changes?"), tl("Keşfet", "Explore"));
-  const z = slider("skor z", -6, 6, 0.1, 1, () => render());
+  const z = slider(tl("skor z", "score z"), -6, 6, 0.1, 1, () => render());
   const out = h("div", { class: "out" });
   function render() {
     const Z = z.get(), p = ml.sigmoid(Z);
@@ -322,7 +322,7 @@ export function entplay() {
       lines({ series: [{ pts: Array.from({ length: 101 }, (_, i) => [i / 100, ml.entropy([i, 100 - i])]), cls: "curve1", name: "H(p)", color: "pos" }, { pts: [[p, 0], [p, H]], cls: "curve3", dots: true, name: tl("bu düğüm", "this node"), color: "s3" }], xlim: [0, 1], ylim: [0, 1.05], xstep: 0.25, ystep: 0.25, xlabel: tl("p = Evet oranı", "p = share of Yes") }),
       h("div", {},
         h("div", { class: "vote-bar" }, A ? h("div", { class: "vp", style: { flex: A } }, tl(`Evet ${A}`, `Yes ${A}`)) : null, Bn ? h("div", { class: "vn", style: { flex: Bn } }, tl(`Hayır ${Bn}`, `No ${Bn}`)) : null),
-        h("p", {}, `H = ${sym(A)} + ${sym(Bn)} = ${val(A)} + ${val(Bn)} = `, h("b", {}, f(H)), " bit", A && Bn ? "" : " (0·log 0 = 0 kabul edilir)"),
+        h("p", {}, `H = ${sym(A)} + ${sym(Bn)} = ${val(A)} + ${val(Bn)} = `, h("b", {}, f(H)), " bit", A && Bn ? "" : tl(" (0·log 0 = 0 kabul edilir)", " (0·log 0 is taken as 0)")),
         h("p", {}, "Gini = 1 − (", `${A}/${n})² − (${Bn}/${n})² = `, h("b", {}, f(G))),
         h("p", { class: "small" }, H === 0 ? tl("Saf düğüm: belirsizlik yok, burası yaprak olur.", "A pure node: there is no uncertainty, so this becomes a leaf.") : Math.abs(p - 0.5) < 1e-9 ? tl("Yarı yarıya: en belirsiz durum (1 bit).", "Half and half: the most uncertain case (1 bit).") : tl("Karışık düğüm: bölmeye devam etmek kazanç getirebilir.", "A mixed node: continuing to split can bring a gain.")))));
   }

@@ -232,7 +232,7 @@ export const FIG = {
     s += box(6, 92, 96, 36, "q₃ = (1, 1)", "fig-box3");
     ys.forEach((y, i) => {
       s += box(128, y, 92, 36, ks[i], "fig-box2") + arrow(104, 110, 126, y + 18);
-      s += T(228, y + 14, `skor ${sc[i]}`, { cls: "fig-sub" }) + T(228, y + 30, `a = ${a[i]}`, { cls: "fig-sub" });
+      s += T(228, y + 14, L(`skor ${sc[i]}`, `score ${sc[i]}`), { cls: "fig-sub" }) + T(228, y + 30, `a = ${a[i]}`, { cls: "fig-sub" });
       s += box(306, y, 92, 36, vs[i], "fig-box2");
       s += `<line x1="400" y1="${y + 18}" x2="420" y2="110" class="fig-arrow" style="stroke-width:${1 + 7 * a[i]}px"/>`;
     });
@@ -346,7 +346,7 @@ export const FIG = {
     let s = "";
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 5; c++) s += `<rect x="${70 + c * 66}" y="${12 + r * 30}" width="62" height="24" rx="4" class="${c === r ? "fig-box3" : "fig-box"}"/>`;
-      s += T(10, 29 + r * 30, `Tur ${r + 1}`) + T(410, 29 + r * 30, `→ skor ${r + 1}`);
+      s += T(10, 29 + r * 30, L(`Tur ${r + 1}`, `Round ${r + 1}`)) + T(410, 29 + r * 30, L(`→ skor ${r + 1}`, `→ score ${r + 1}`));
     }
     return svg(470, 175, s + T(235, 170, L("renkli kat doğrulama, diğer dördü eğitim · sonuç = ortalama ± std", "coloured fold is validation, the other four training · result = mean ± std"), { anchor: "middle", cls: "fig-sub" }), L("Çapraz doğrulama", "Cross-validation"));
   },
@@ -393,7 +393,7 @@ export const FIG = {
   tree: () => {
     const nb = (x, y, t, sub, cls = "fig-box") => box(x - 70, y, 140, 44, t, cls, sub);
     return svg(460, 260, `${DEFS}${nb(230, 10, L("Acele var mı?", "In a hurry?"), L("kök: en büyük IG", "root: largest IG"))}
-      ${arrow(195, 54, 110, 100)}${arrow(265, 54, 340, 100)}${T(130, 80, L("hayır", "no"))}${T(320, 80, "evet")}
+      ${arrow(195, 54, 110, 100)}${arrow(265, 54, 340, 100)}${T(130, 80, L("hayır", "no"))}${T(320, 80, L("evet", "yes"))}
       ${nb(100, 100, L("→ Evet", "→ Yes"), L("yaprak [4/0]", "leaf [4/0]"), "fig-box3")}${nb(350, 100, L("Kiminle?", "With whom?"), L("[1 Evet / 2 Hayır]", "[1 Yes / 2 No]"))}
       ${arrow(320, 144, 270, 190)}${arrow(380, 144, 420, 190)}${T(268, 172, L("yalnız", "alone"))}${T(408, 172, L("arkadaş", "friend"))}
       ${nb(250, 190, L("→ Hayır", "→ No"), "[0/2]", "fig-box3")}${box(370, 190, 85, 44, L("→ Evet", "→ Yes"), "fig-box3", "[1/0]")}`, L("Karar ağacı", "Decision tree"));
@@ -401,12 +401,12 @@ export const FIG = {
 
   ensemble: () => svg(470, 280, `${DEFS}
     ${T(10, 16, L("Bagging / rastgele orman: paralel, bağımsız", "Bagging / random forest: parallel, independent"))}
-    ${box(10, 50, 70, 34, "veri")}
+    ${box(10, 50, 70, 34, L("veri", "data"))}
     ${[0, 1, 2].map((i) => arrow(80, 67, 128, 41 + i * 30)).join("")}
     ${[0, 1, 2].map((i) => box(130, 28 + i * 30, 140, 26, L(`örneklem ${i + 1} → ağaç`, `sample ${i + 1} → tree`), "fig-box2")).join("")}
     ${[0, 1, 2].map((i) => arrow(270, 41 + i * 30, 304, 67)).join("")}${box(306, 50, 150, 34, L("oy / ortalama", "vote / average"), "fig-box3", L("varyans ↓", "variance ↓"))}
     ${T(10, 142, L("Boosting: sıralı, her model öncekinin hatasına odaklanır", "Boosting: sequential, each model focuses on the previous one's errors"))}
-    ${box(10, 160, 80, 40, "model 1")}${arrow(90, 180, 125, 180)}${box(125, 160, 80, 40, "model 2", "fig-box", L("hataları ağır", "errors weigh more"))}${arrow(205, 180, 240, 180)}${box(240, 160, 80, 40, "model 3")}${arrow(320, 180, 350, 180)}${box(350, 160, 106, 40, "Σ αₜ·hₜ", "fig-box3", L("yanlılık ↓", "bias ↓"))}
+    ${box(10, 160, 80, 40, "model 1")}${arrow(90, 180, 125, 180)}${box(125, 160, 80, 40, "model 2", "fig-box", L("hataları ağır", "errors count more"))}${arrow(205, 180, 240, 180)}${box(240, 160, 80, 40, "model 3")}${arrow(320, 180, 350, 180)}${box(350, 160, 106, 40, "Σ αₜ·hₜ", "fig-box3", L("yanlılık ↓", "bias ↓"))}
     ${T(235, 236, L("AdaBoost: yanlış örneklerin ağırlığını artırır", "AdaBoost: raises the weight of misclassified examples"), { anchor: "middle", cls: "fig-sub" })}${T(235, 256, L("Gradyan artırma: kalan hataya (kalıntıya) yeni ağaç uydurur", "Gradient boosting: fits a new tree to the remaining error (residual)"), { anchor: "middle", cls: "fig-sub" })}`, L("Topluluk yöntemleri", "Ensemble methods")),
 
   knnidea: () => {
@@ -680,7 +680,7 @@ Object.assign(FIG, {
     { pts: [[0.6, 4], [4.4, 4]], cls: "curve1", name: L("F₀ = 4 (ortalama)", "F₀ = 4 (mean)"), color: "pos" },
     { pts: [[0.6, 3], [2.5, 3], [2.5, 5], [4.4, 5]], cls: "curve2", name: L("F₁ = F₀ + 0.5·kütük", "F₁ = F₀ + 0.5·stump"), color: "neg" },
     { pts: [[0.6, 2.5], [1.5, 2.5], [1.5, 3.5], [2.5, 3.5], [2.5, 4.5], [3.5, 4.5], [3.5, 5.5], [4.4, 5.5]], cls: "curve1", name: L("F₂ (her tur hatanın bir kısmını kapatır)", "F₂ (each round closes part of the error)"), color: "pos" },
-  ], xlim: [0.5, 4.5], ylim: [0, 8], xstep: 1, ystep: 2, xlabel: "x", ylabel: "tahmin", aria: L("Gradyan artırma", "Gradient boosting") }),
+  ], xlim: [0.5, 4.5], ylim: [0, 8], xstep: 1, ystep: 2, xlabel: "x", ylabel: L("tahmin", "prediction"), aria: L("Gradyan artırma", "Gradient boosting") }),
 
   kerneltrick: () => {
     const xs = [-3, -2.5, -2, 2, 2.5, 3], inner = [-1, -0.5, 0, 0.5, 1];
@@ -721,8 +721,8 @@ Object.assign(FIG, {
     for (let i = 0; i < 7; i++) { a += pt(20 + rnd() * 50, 50 + rnd() * 100, "pos", 5); a += pt(90 + rnd() * 50, 50 + rnd() * 100, "neg", 5); }
     a += `<line x1="80" y1="40" x2="82" y2="160" class="line dash"/>`;
     for (const [cx, cy] of [[200, 70], [270, 90], [225, 140]]) for (let i = 0; i < 6; i++) b += pt(cx + (rnd() - 0.5) * 34, cy + (rnd() - 0.5) * 30, "gray", 4.5);
-    const c = `${DEFS}${box(330, 50, 60, 34, L("ajan", "agent"), "fig-box2")}${box(400, 120, 60, 34, "ortam", "fig-box3")}${arrow(392, 72, 425, 118)}${arrow(405, 137, 365, 88)}${T(420, 92, "eylem", { cls: "fig-sub" })}${T(318, 125, L("ödül", "reward"), { cls: "fig-sub" })}`;
-    return svg(470, 200, panel(5, L("gözetimli", "supervised"), a, L("etiketli örnekler, sınır öğren", "labelled examples, learn a boundary")) + panel(160, L("gözetimsiz", "unsupervised"), b, L("etiket yok, grupları bul", "no labels, find groups")) + c + `<rect x="315" y="28" width="150" height="140" rx="8" class="fig-box" style="fill:none"/>` + T(390, 18, L("pekiştirmeli", "reinforcement"), { anchor: "middle" }) + T(390, 186, L("dene, ödüle göre davran", "try, act by the reward"), { anchor: "middle", cls: "fig-sub" }), L("Öğrenme türleri", "Types of learning"));
+    const c = `${DEFS}${box(330, 50, 60, 34, L("ajan", "agent"), "fig-box2")}${box(372, 120, 86, 34, L("ortam", "environment"), "fig-box3")}${arrow(392, 72, 425, 118)}${arrow(405, 137, 365, 88)}${T(420, 92, L("eylem", "action"), { cls: "fig-sub" })}${T(318, 125, L("ödül", "reward"), { cls: "fig-sub" })}`;
+    return svg(470, 200, panel(5, L("gözetimli", "supervised"), a, L("etiketli örnekler, sınır öğren", "labelled data, learn a boundary")) + panel(160, L("gözetimsiz", "unsupervised"), b, L("etiket yok, grupları bul", "no labels, find groups")) + c + `<rect x="315" y="28" width="150" height="140" rx="8" class="fig-box" style="fill:none"/>` + T(390, 18, L("pekiştirmeli", "reinforcement"), { anchor: "middle" }) + T(390, 186, L("dene, ödüle göre davran", "try, act by the reward"), { anchor: "middle", cls: "fig-sub" }), L("Öğrenme türleri", "Types of learning"));
   },
 });
 

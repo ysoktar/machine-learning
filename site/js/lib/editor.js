@@ -184,7 +184,7 @@ export function pointEditor(opts) {
       ed.points = ed.points.filter((p) => p !== gone);
       hover = null;
       changed();
-      flash(`${gone.name} silindi.`);
+      flash(L(`${gone.name} silindi.`, `${gone.name} was deleted.`));
     } else if (drag.moved) changed();
     drag = null;
   };

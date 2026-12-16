@@ -1,5 +1,5 @@
 // Small SVG plotting: a 2-D scatter with lines and shaded half-planes, and a line chart. Theme colours come from CSS.
-import { h } from "./ui.js";
+import { h, L } from "./ui.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const s = (tag, attrs = {}, ...kids) => {
@@ -34,7 +34,7 @@ export function scatter(opts) {
   const X = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
   const Y = (v) => H - m.b - ((v - y0) / (y1 - y0)) * (H - m.t - m.b);
   const inv = (px, py) => [x0 + ((px - m.l) / (W - m.l - m.r)) * (x1 - x0), y0 + ((H - m.b - py) / (H - m.t - m.b)) * (y1 - y0)];
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "plot", role: "img", "aria-label": opts.aria || "Grafik" });
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "plot", role: "img", "aria-label": opts.aria || L("Grafik", "Chart") });
   const clipId = "c" + Math.random().toString(36).slice(2);
   svg.append(s("defs", {}, s("clipPath", { id: clipId }, s("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }))));
   const plotArea = s("g", { "clip-path": `url(#${clipId})` });
@@ -122,7 +122,7 @@ export function lines(opts) {
   const X = (v) => m.l + ((v - x0) / (x1 - x0 || 1)) * (W - m.l - m.r);
   // curves are clipped at the plot edge (not flattened onto it); values far outside are capped so the path stays sane
   const Y = (v) => H - m.b - ((Math.min(Math.max(v, y0 - 10 * (y1 - y0)), y1 + 10 * (y1 - y0)) - y0) / (y1 - y0 || 1)) * (H - m.t - m.b);
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "plot", role: "img", "aria-label": opts.aria || "Grafik" });
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "plot", role: "img", "aria-label": opts.aria || L("Grafik", "Chart") });
   const g = s("g", { class: "grid" }), ax = s("g", { class: "axis" });
   const sx = opts.xstep ?? nice(x0, x1), sy = opts.ystep ?? nice(y0, y1);
   for (let v = Math.ceil(x0 / sx) * sx; v <= x1 + 1e-9; v += sx) { g.append(s("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b })); ax.append(s("text", { x: X(v), y: H - m.b + 15, "text-anchor": "middle" }, +v.toFixed(4))); }
