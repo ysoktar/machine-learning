@@ -97,7 +97,7 @@ export function readNumber(s) {
 export function parseRows(s) {
   return normMinus(s).split("\n").map((l) => l.replace(/#.*/, "").trim()).filter(Boolean).map((l) => l.split(/[\s,;|]+/).filter(Boolean));
 }
-export function errorBox(msg) { return h("p", { class: "err" }, "⚠ " + msg); }
+export function errorBox(msg) { return h("p", { class: "err" }, msg); }
 export const sup = (s) => h("sup", {}, s);
 export const sub = (s) => h("sub", {}, s);
 

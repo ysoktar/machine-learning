@@ -25,8 +25,8 @@
 <tr><td>Parametre sayısı</td><td>Girdi ve gizli boyut verilir; RNN, LSTM ya da GRU katmanının parametre sayısı istenir.</td><td>Bir kapının parametresini (h·(d + h) + h) bulup kapı sayısıyla (LSTM'de 4, GRU'da 3) çarpmak.</td></tr>
 <tr><td>Kavram</td><td>RNN neden MLP'den iyidir, BPTT nedir, LSTM kapıları ne yapar, GRU farkı, dikkat neden gerekir, gömmeler one-hot'tan neden iyidir, BERT ile GPT farkı.</td><td>Her mekanizmanın ne yaptığını ve hangi sorunu çözdüğünü birlikte yazmak.</td></tr>
 </tbody></table></div></div>
-<div class="words"><div class="words-title">Bu sayfada öğreneceğin kelimeler (tıkla: sözlük)</div><a href="sozluk.html#t-rnn-ozyinelemeli-sinir-agi">RNN</a> · <a href="sozluk.html#t-gizli-durum">Gizli durum</a> · <a href="sozluk.html#t-bptt-zamanda-geri-yayilim">BPTT</a> · <a href="sozluk.html#t-lstm">LSTM</a> · <a href="sozluk.html#t-gru">GRU</a> · <a href="sozluk.html#t-dikkat-mekanizmasi">Dikkat mekanizması</a> · <a href="sozluk.html#t-transformer">Transformer</a> · <a href="sozluk.html#t-gomme-vektoru">Gömme vektörü</a> · <a href="sozluk.html#t-kosinus-benzerligi">Kosinüs benzerliği</a> · <a href="sozluk.html#t-word2vec">Word2Vec</a></div>
-<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>Özün özü: bu sayfa beş cümlede</div><ol><li>Sıra anlam taşır; RNN geçmişi tek bir gizli durumda taşır ve her adımda aynı ağırlıkları kullanır.</li><li>Uzun dizide gradyan her adımda çarpılarak söner; LSTM ve GRU belleği toplayarak günceller ve kapılarla neyin kalacağını seçer.</li><li>Dikkat yumuşak bir aramadır: sorgu anahtarlarla karşılaştırılır, benzerlikler softmax ile ağırlığa, ağırlıklar da değerlerin karışımına dönüşür.</li><li>Transformer, dikkat, ileri beslemeli ağ, artık bağlantı ve konum bilgisinden oluşur; her kelime tek adımda bütün kelimelere bakar.</li><li>Gömme anlamı geometriye çevirir: benzer kelimeler birbirine yakın düşer, ilişkiler yönlere dönüşür ve benzerlik kosinüsle ölçülür.</li></ol></div>
+<div class="words"><div class="words-title">Bu sayfada öğreneceğiniz terimler (sözlük için tıklayın)</div><a href="sozluk.html#t-rnn-ozyinelemeli-sinir-agi">RNN</a> · <a href="sozluk.html#t-gizli-durum">Gizli durum</a> · <a href="sozluk.html#t-bptt-zamanda-geri-yayilim">BPTT</a> · <a href="sozluk.html#t-lstm">LSTM</a> · <a href="sozluk.html#t-gru">GRU</a> · <a href="sozluk.html#t-dikkat-mekanizmasi">Dikkat mekanizması</a> · <a href="sozluk.html#t-transformer">Transformer</a> · <a href="sozluk.html#t-gomme-vektoru">Gömme vektörü</a> · <a href="sozluk.html#t-kosinus-benzerligi">Kosinüs benzerliği</a> · <a href="sozluk.html#t-word2vec">Word2Vec</a></div>
+<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>Bu sayfanın beş cümlelik özeti</div><ol><li>Sıra anlam taşır; RNN geçmişi tek bir gizli durumda taşır ve her adımda aynı ağırlıkları kullanır.</li><li>Uzun dizide gradyan her adımda çarpılarak söner; LSTM ve GRU belleği toplayarak günceller ve kapılarla neyin kalacağını seçer.</li><li>Dikkat yumuşak bir aramadır: sorgu anahtarlarla karşılaştırılır, benzerlikler softmax ile ağırlığa, ağırlıklar da değerlerin karışımına dönüşür.</li><li>Transformer, dikkat, ileri beslemeli ağ, artık bağlantı ve konum bilgisinden oluşur; her kelime tek adımda bütün kelimelere bakar.</li><li>Gömme anlamı geometriye çevirir: benzer kelimeler birbirine yakın düşer, ilişkiler yönlere dönüşür ve benzerlik kosinüsle ölçülür.</li></ol></div>
 
 <h2>Dizi verisi: sıra neden önemli ve neden ayrı bir model gerekir?</h2><p class="h-en" lang="en">Sequence data: why order matters and why it needs its own model</p>
 <p>Şimdiye kadarki modellerin hepsi sabit uzunlukta bir öznitelik vektörü alıyordu: bir müşterinin yaşı, geliri, şehri. Oysa bir cümle 3 kelime de olabilir 30 kelime de, ve kelimelerin <strong>sırası</strong> anlamı değiştirir. “Köpek adamı ısırdı” ile “adam köpeği ısırdı” aynı kelimelerden oluşur ama anlamları çok farklıdır. Kelimeleri sırasız bir torbaya atan klasik yöntem (kelime torbası ve üstüne lojistik regresyon) bu farkı göremez.</p>
@@ -98,7 +98,7 @@
 <ol class="walk">
 <li><strong>Yeni bellek.</strong> Eski belleğin %90'ı kalır, adayın yarısı eklenir: cₜ = 0.9·1.0 + 0.5·0.6 = 0.9 + 0.3 = <strong>1.2</strong>.</li>
 <li><strong>Yeni gizli durum.</strong> Belleğin tanh'ının %80'i dışarı verilir: hₜ = 0.8·tanh(1.2) = 0.8·0.834 = <strong>0.667</strong>.</li>
-<li><strong>Kapıların etkisini yorumla.</strong> Unutma kapısı 0 olsaydı eski bellek tamamen silinir ve cₜ = 0.3 olurdu. Girdi kapısı 0 olsaydı hiçbir şey yazılmaz ve cₜ = 0.9 olurdu.</li>
+<li><strong>Kapıların etkisini yorumlayın.</strong> Unutma kapısı 0 olsaydı eski bellek tamamen silinir ve cₜ = 0.3 olurdu. Girdi kapısı 0 olsaydı hiçbir şey yazılmaz ve cₜ = 0.9 olurdu.</li>
 </ol>
 <div data-widget="lstmstep"></div>
 
@@ -138,8 +138,8 @@
 <div data-widget="attnplay"></div>
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Dikkati elle hesaplamak: 4 adım</div><ol>
 <li><strong>Skorlar:</strong> her sorgu ile her anahtarın iç çarpımı, sᵢⱼ = qᵢ·kⱼ.</li>
-<li><strong>Ölçekle:</strong> her skoru √dₖ'ye böl.</li>
-<li><strong>Softmax (satır satır):</strong> her değerin eˣ'ini al, satır toplamına böl: aᵢⱼ = e^(sᵢⱼ/√dₖ) / Σⱼ e^(sᵢⱼ/√dₖ).</li>
+<li><strong>Ölçekle:</strong> her skoru √dₖ'ye bölün.</li>
+<li><strong>Softmax (satır satır):</strong> her değerin eˣ'ini alın, satır toplamına bölün: aᵢⱼ = e^(sᵢⱼ/√dₖ) / Σⱼ e^(sᵢⱼ/√dₖ).</li>
 <li><strong>Ağırlıklı toplam:</strong> zᵢ = Σⱼ aᵢⱼ·vⱼ. Bu, i'inci kelimenin bağlama göre yeni vektörüdür.</li>
 </ol></div>
 <h3>Elle örnek: üç kelime, dₖ = 2</h3>
@@ -210,9 +210,9 @@ print(Z.round(2))   # [[0.99 1.2] [1.4 0.8] [0.99 1.]]</pre><p class="small">Ell
 <p class="formula-legend"><b>Burada:</b> u ve v karşılaştırılan iki vektördür. u·v iç çarpımdır, yani karşılıklı bileşenlerin çarpımlarının toplamı. ‖u‖ = √(u₁² + u₂² + …) vektörün uzunluğudur. Sonuç −1 ile 1 arasındadır: 1 aynı yön, 0 dik (ilgisiz), −1 zıt yön demektir.</p>
 <p><strong>Örnek.</strong> Üç kelimenin 3 boyutlu gömmeleri kedi = (2, 1, 0), köpek = (1, 2, 0), borsa = (0, 1, 3) olsun.</p>
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Her çift için yapılan</div><ol>
-<li><strong>İç çarpım:</strong> karşılıklı bileşenleri çarp ve topla.</li>
+<li><strong>İç çarpım:</strong> karşılıklı bileşenleri çarpın ve toplayın.</li>
 <li><strong>Uzunluklar:</strong> her vektör için bileşenlerin karelerinin toplamının karekökü.</li>
-<li><strong>Böl:</strong> iç çarpımı iki uzunluğun çarpımına böl.</li>
+<li><strong>Bölün:</strong> iç çarpımı iki uzunluğun çarpımına bölün.</li>
 </ol></div>
 <ol class="walk">
 <li><strong>Uzunluklar.</strong> ‖kedi‖ = √(4 + 1) = √5 ≈ 2.236, ‖köpek‖ = √5 ≈ 2.236, ‖borsa‖ = √(1 + 9) = √10 ≈ 3.162.</li>
@@ -246,7 +246,7 @@ print(Z.round(2))   # [[0.99 1.2] [1.4 0.8] [0.99 1.]]</pre><p class="small">Ell
 <h2>Sınav tipi problemler ve adım adım çözümleri</h2><p class="h-en" lang="en">Exam-style problems with step-by-step solutions</p>
 <h3>Problem 1: Yeni bir sorgunun dikkat ağırlıkları</h3>
 <div class="problem"><div class="ptitle">Soru <span class="muted small">(10. hafta derste)</span></div><p>Anahtarlar k₁ = (1, 0), k₂ = (0, 1), k₃ = (1, 1); değerler v₁ = (1, 2), v₂ = (3, 0), v₃ = (0, 1); dₖ = 2. Yeni sorgu q = (2, 0) için dikkat ağırlıklarını ve çıktıyı bulun. q = (1, 0) iken ağırlıklar (0.40, 0.20, 0.40) idi; ne değişti? (e^1.414 ≈ 4.113)</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formüller</div><ol>
 <li><strong>Skor:</strong> sⱼ = q·kⱼ / √dₖ</li>
 <li><strong>Ağırlık:</strong> aⱼ = e^(sⱼ) / Σ e^(sⱼ)</li>
@@ -261,7 +261,7 @@ print(Z.round(2))   # [[0.99 1.2] [1.4 0.8] [0.99 1.]]</pre><p class="small">Ell
 </ol></div></details>
 <h3>Problem 2: En yakın cümleyi kosinüsle bulmak</h3>
 <div class="problem"><div class="ptitle">Soru <span class="muted small">(10. hafta derste)</span></div><p>Kelime torbası vektörleri dört boyutludur (fiyat, kargo, hızlı, sorun). Sorgu s₀ = “kargo hızlı” = (0, 1, 1, 0). Adaylar s₁ = “fiyat kargo” = (1, 1, 0, 0), s₂ = “fiyat hızlı” = (1, 0, 1, 0), s₃ = “kargo hızlı sorun” = (0, 1, 1, 1). Sorguya en yakın cümle hangisi? Öklid uzaklığı aynı sıralamayı verir mi?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formüller</div><ol>
 <li><strong>Kosinüs:</strong> cos(u, v) = u·v / (‖u‖·‖v‖)</li>
 <li><strong>Öklid uzaklığı:</strong> √(Σ (uᵢ − vᵢ)²)</li>
@@ -275,10 +275,10 @@ print(Z.round(2))   # [[0.99 1.2] [1.4 0.8] [0.99 1.]]</pre><p class="small">Ell
 </ol></div></details>
 <h3>Problem 3: Word2Vec eğitim çiftleri</h3>
 <div class="problem"><div class="ptitle">Soru <span class="muted small">(10. hafta derste; geçmiş final listesinde de var)</span></div><p>Cümle: “öğrenci sınav öncesi evde ders çalışmayı sever” (7 kelime), pencere = 2. (a) Skip-gram çiftlerini yazın ve sayın. (b) “öncesi” için CBOW örneği nedir? (c) Pencere 5 olunca ne değişir? (d) Etiketleri kim yazdı?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Her kelimede yapılan</div><ol>
-<li>Kelimeyi merkez seç; solundan ve sağından en çok 2'şer komşu al (cümlenin ucunda daha az kalır).</li>
-<li><strong>Skip-gram:</strong> her komşu için ayrı bir (merkez, komşu) çifti yaz.</li>
+<li>Kelimeyi merkez seçin; solundan ve sağından en çok 2'şer komşu al (cümlenin ucunda daha az kalır).</li>
+<li><strong>Skip-gram:</strong> her komşu için ayrı bir (merkez, komşu) çifti yazın.</li>
 <li><strong>CBOW:</strong> komşuların hepsi girdi, merkez etiket.</li>
 </ol></div>
 <ol class="walk parts">
@@ -290,7 +290,7 @@ print(Z.round(2))   # [[0.99 1.2] [1.4 0.8] [0.99 1.]]</pre><p class="small">Ell
 <p class="small">Geçmiş final listesindeki “2-gram komşuluk” ifadesi, her yönde 1 komşu (pencere = 1) anlamına gelir. 7 kelimelik bir cümlede bu durumda 2·(7 − 1) = 12 skip-gram çifti çıkar.</p></div></details>
 <h3>Problem 4: LSTM ve GRU katmanının parametre sayısı</h3>
 <div class="problem"><div class="ptitle">Soru <span class="muted small">(10. hafta derste)</span></div><p>Girdi boyutu 128, gizli boyut 256 olan bir katman için yalın RNN, LSTM ve GRU'nun parametre sayılarını bulun.</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formül</div><ol>
 <li><strong>Bir grup:</strong> h·(d + h) + h; RNN 1, LSTM 4, GRU 3 grup.</li>
 </ol></div>
@@ -303,10 +303,10 @@ print(Z.round(2))   # [[0.99 1.2] [1.4 0.8] [0.99 1.]]</pre><p class="small">Ell
 </ol></div></details>
 <h3>Problem 5: maskeli (GPT tarzı) dikkat</h3>
 <div class="problem"><div class="ptitle">Soru <span class="muted small">(10. hafta derste)</span></div><p>Elle örnekteki veri: sorgular ve anahtarlar q₁ = k₁ = (1, 0), q₂ = k₂ = (0, 1), q₃ = k₃ = (1, 1); değerler v₁ = (1, 2), v₂ = (3, 0), v₃ = (0, 1); dₖ = 2 (kedi, hasır, üstünde). Buna GPT tarzı nedensel maske uygulanıyor; her kelime yalnız kendisine ve öncesine bakabilir. Her kelimenin ağırlıklarını ve çıktısını bulun.</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Her satırda yapılan</div><ol>
-<li>Gelecekteki (sağdaki) skorları −∞ yap; bunların ağırlığı 0 olur.</li>
-<li>Kalan skorlara softmax uygula ve değerlerin ağırlıklı toplamını al.</li>
+<li>Gelecekteki (sağdaki) skorları −∞ yapın; bunların ağırlığı 0 olur.</li>
+<li>Kalan skorlara softmax uygulayın ve değerlerin ağırlıklı toplamını alın.</li>
 </ol></div>
 <ol class="walk">
 <li><strong>Kedi.</strong> Yalnız kendisini görür: ağırlıklar (1, 0, 0), çıktı z₁ = v₁ = <strong>(1, 2)</strong>.</li>
@@ -315,7 +315,7 @@ print(Z.round(2))   # [[0.99 1.2] [1.4 0.8] [0.99 1.]]</pre><p class="small">Ell
 </ol></div></details>
 <h3>Problem 6: Kavram soruları (geçmiş final listesi)</h3>
 <div class="problem"><div class="ptitle">Soru</div><p>(a) Gizli durum geçmiş bilgiyi nasıl taşır? (b) BPTT sıradan geri yayılımdan nasıl ayrılır? (c) LSTM'nin kapılarını ve görevlerini yazın. (d) GRU'nun LSTM'ye göre bir avantajı ve bir dezavantajı nedir? (e) Gömmeler one-hot kodlamanın hangi sınırlarını aşar?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <ol class="walk parts">
 <li><strong>(a)</strong> Her adımda yeni gizli durum, o adımın girdisi ile bir önceki gizli durumdan hesaplanır: hₜ = tanh(W·xₜ + U·hₜ₋₁ + b). Böylece hₜ, o ana kadarki bütün girdilerin sıkıştırılmış bir özetini taşır.</li>
 <li><strong>(b)</strong> Ağ zamanda açılır ve gradyan zaman adımları boyunca geri yayılır. Bütün adımlar aynı ağırlıkları paylaştığı için her adımın gradyanı toplanıp ortak ağırlık bir kez güncellenir. Uzun dizilerde gradyan çok sayıda çarpandan geçtiği için kaybolabilir ya da patlayabilir.</li>

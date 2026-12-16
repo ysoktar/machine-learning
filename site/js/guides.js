@@ -138,7 +138,7 @@ export const GUIDE = {
   },
   loo: {
     what: "Doğrulama kümesi yokken k seçmek için: her nokta sırayla dışarıda bırakılır, kalanlarla tahmin edilir, doğruluk sayılır (birini dışarıda bırak, LOO).",
-    tryit: ["Tablodaki ✗ satırlarına bakın: hangi noktalar yanlış tahmin ediliyor, neden?", "Denenecek k'lara 5 ekleyin."],
+    tryit: ["Tablodaki “yanlış” işaretli satırlara bakın: hangi noktalar yanlış tahmin ediliyor, neden?", "Denenecek k'lara 5 ekleyin."],
     see: "Eğitim doğruluğu (k = 1'de hep %100) yanıltıcıdır; LOO dürüst bir tahmindir ve en iyi k'yı gösterir.",
   },
   lsq: {
@@ -169,7 +169,7 @@ export const GUIDE = {
   sigplay: {
     what: "Skor z'yi kaydırınca sigmoid'in verdiği olasılığı ve iki durumdaki log-loss'u gösterir.",
     tryit: ["z = 0: p = 0.5 ve iki kayıp da 0.693.", "z = 4'e çekin ve y = 0 kaybına bakın."],
-    see: "Doğru sınıfa yüksek olasılık verirsen kayıp küçük; emin olup yanılırsan kayıp çok büyür.",
+    see: "Model doğru sınıfa yüksek olasılık verirse kayıp küçük kalır; emin olup yanılırsa kayıp çok büyür.",
   },
   logstep: {
     what: "Tek bir örnek üzerinde lojistik regresyonun bir gradyan adımını sınav sırasıyla hesaplar: z, p, kayıp, gradyan, yeni w ve b, yeni p.",
@@ -178,7 +178,7 @@ export const GUIDE = {
   },
   perceptron: {
     what: "Perceptron'u örnek örnek oynatır. Halkalı nokta şu an işlenen örnek, kesikli gri çizgi bir önceki sınır, çarpılı noktalar şu an yanlış sınıflananlar; üstteki kutu her adımda ne olduğunu ve nedenini anlatır.",
-    tryit: ["“İleri ▶” ile adım adım gidin ve her güncellemede doğrunun nasıl döndüğünü izleyin.", "Bir noktayı sürükleyip veriyi ayrılamaz yapın: algoritma hiç durmuyor.", "η'yı değiştirin: doğru ne kadar hızlı dönüyor?"],
+    tryit: ["“İleri” ile adım adım gidin ve her güncellemede doğrunun nasıl döndüğünü izleyin.", "Bir noktayı sürükleyip veriyi ayrılamaz yapın: algoritma hiç durmuyor.", "η'yı değiştirin: doğru ne kadar hızlı dönüyor?"],
     see: "Yalnız yanlış sınıflanan örnekler değişikliğe yol açar; her güncelleme sınırı o örneğin doğru tarafa geçeceği yöne çevirir. Ayrılabilir veride sonunda hatasız bir tur gelir.",
   },
   softmax: {
@@ -397,7 +397,7 @@ export const GUIDE_EN = {
   },
   loo: {
     what: "This is for choosing k when there is no validation set: every point is left out in turn, predicted from the rest, and the correct predictions are counted (leave-one-out, LOO).",
-    tryit: ["Look at the ✗ rows of the table: which points are predicted wrongly, and why?", "Add 5 to the k values to try."],
+    tryit: ["Look at the rows marked “wrong” of the table: which points are predicted wrongly, and why?", "Add 5 to the k values to try."],
     see: "The training accuracy (always 100% at k = 1) is misleading; LOO is an honest estimate and shows the best k.",
   },
   lsq: {
@@ -437,7 +437,7 @@ export const GUIDE_EN = {
   },
   perceptron: {
     what: "This tool plays the perceptron example by example. The ringed point is the example being processed, the dashed grey line is the previous boundary, and the crossed points are the ones currently misclassified; the box at the top explains what happens at every step and why.",
-    tryit: ["Go step by step with “Next ▶” and watch how the line turns at every update.", "Drag a point to make the data inseparable: the algorithm never stops.", "Change η: how fast does the line turn?"],
+    tryit: ["Go step by step with “Next” and watch how the line turns at every update.", "Drag a point to make the data inseparable: the algorithm never stops.", "Change η: how fast does the line turn?"],
     see: "Only misclassified examples cause a change; every update turns the boundary in the direction that brings that example to the correct side. On separable data an error-free pass eventually comes.",
   },
   softmax: {

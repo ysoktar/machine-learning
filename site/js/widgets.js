@@ -38,7 +38,7 @@ export function mountAll(root) {
           h("p", {}, h("span", { class: "ic ic-guide", "aria-hidden": "true" }), " ", g.what),
           g.tryit?.length || g.see ? h("details", { class: "guide" }, h("summary", {}, L("Ne denemeli, ne görmeli?", "What to try, what to see")),
             g.tryit?.length ? h("ol", {}, g.tryit.map((t) => h("li", {}, t))) : null,
-            g.see ? h("p", { class: "see" }, h("b", {}, L("Ne görmelisin? ", "What should you see? ")), g.see) : null) : null));
+            g.see ? h("p", { class: "see" }, h("b", {}, L("Ne görmelisiniz? ", "What should you see? ")), g.see) : null) : null));
       }
       el.replaceWith(made);
     } catch (e) { console.error(e); el.replaceWith(errorBox(L("Araç yüklenemedi: ", "The tool could not load: ") + e.message)); }
@@ -334,7 +334,7 @@ W.loo = (ds) => {
     const K = parseNums(ks.value).filter((v) => v >= 1 && v < pts.length);
     const res = ml.loo(pts, K);
     const head = [L("nokta", "point"), L("sınıf", "class"), ...res.flatMap((r) => [L(`k=${r.k} komşular (d²)`, `k=${r.k} neighbours (d²)`), L("tahmin", "prediction")])];
-    const rows = pts.map((p, i) => [p.name, signTxt(p.y), ...res.flatMap((r) => [r.rows[i].top.map((n) => `${n.name}(${f(n.d)})`).join(" "), { v: signTxt(r.rows[i].pred) + (r.rows[i].ok ? "" : " ✗"), cls: r.rows[i].ok ? "good" : "bad" }])]);
+    const rows = pts.map((p, i) => [p.name, signTxt(p.y), ...res.flatMap((r) => [r.rows[i].top.map((n) => `${n.name}(${f(n.d)})`).join(" "), { v: signTxt(r.rows[i].pred) + (r.rows[i].ok ? "" : L(" (yanlış)", " (wrong)")), cls: r.rows[i].ok ? "good" : "bad" }])]);
     const best = res.reduce((a, b) => (b.acc > a.acc ? b : a), res[0]);
     put(out, table(head, rows, { cls: "compact" }), h("p", {}, res.map((r) => L(`k = ${r.k}: LOO doğruluğu ${r.rows.filter((x) => x.ok).length}/${pts.length} = ${f(r.acc)}`, `k = ${r.k}: LOO accuracy ${r.rows.filter((x) => x.ok).length}/${pts.length} = ${f(r.acc)}`)).join(" · "), best ? h("strong", {}, L(` → seçim k = ${best.k}`, ` → choose k = ${best.k}`)) : null),
       h("p", { class: "small muted" }, L("Eğitim doğruluğu k = 1'de hep 1.0'dır (her nokta kendi komşusudur); seçim ölçütü olamaz. LOO = n katlı çapraz doğrulama.", "Training accuracy is always 1.0 at k = 1 (every point is its own neighbour), so it cannot be the selection criterion. LOO = n-fold cross-validation.")));
@@ -564,9 +564,9 @@ W.id3 = (ds) => {
           h("button", { type: "button", class: "btn small", onclick: () => { state.shown = maxDepth; run(); } }, L("Tahmin etmeden bütün çözümü göster", "Show the whole solution without guessing")))));
       return;
     }
-    const verdict = state.guess ? (state.guess === tree.feature ? h("div", { class: "goal done" }, L(`✓ Doğru: kök ${tree.feature}.`, `✓ Correct: the root is ${tree.feature}.`)) : h("div", { class: "goal" }, L(`Tahminin ${state.guess} (kazanç ${f(rootGain[state.guess])}), ama ${tree.feature} daha çok kazandırıyor (${f(rootGain[tree.feature])}). Aşağıdaki tabloda nedenini görün.`, `Your guess was ${state.guess} (gain ${f(rootGain[state.guess])}), but ${tree.feature} gains more (${f(rootGain[tree.feature])}). See why in the table below.`))) : null;
+    const verdict = state.guess ? (state.guess === tree.feature ? h("div", { class: "goal done" }, L(`Doğru: kök ${tree.feature}.`, `Correct: the root is ${tree.feature}.`)) : h("div", { class: "goal" }, L(`Tahminin ${state.guess} (kazanç ${f(rootGain[state.guess])}), ama ${tree.feature} daha çok kazandırıyor (${f(rootGain[tree.feature])}). Aşağıdaki tabloda nedenini görün.`, `Your guess was ${state.guess} (gain ${f(rootGain[state.guess])}), but ${tree.feature} gains more (${f(rootGain[tree.feature])}). See why in the table below.`))) : null;
     const visible = blocks.filter((b) => b.depth <= state.shown).flatMap((b) => b.part);
-    const more = state.shown < maxDepth ? h("div", { class: "stepbar" }, h("button", { type: "button", class: "btn small primary", onclick: () => { state.shown++; run(); } }, L(`Sonraki seviyeyi göster (${state.shown + 2}. seviye) ▶`, `Show the next level (level ${state.shown + 2}) ▶`)),
+    const more = state.shown < maxDepth ? h("div", { class: "stepbar" }, h("button", { type: "button", class: "btn small primary", onclick: () => { state.shown++; run(); } }, L(`Sonraki seviyeyi göster (${state.shown + 2}. seviye)`, `Show the next level (level ${state.shown + 2})`)),
       h("button", { type: "button", class: "btn small", onclick: () => { state.shown = maxDepth; run(); } }, L("Hepsini göster", "Show everything"))) : null;
     put(out, verdict, ...visible, more, state.shown >= maxDepth ? [h("p", {}, h("strong", {}, L("Son ağaç", "Final tree")), L(" (köşeli parantezde sınıf sayıları):", " (class counts in square brackets):")), treeSvg(tree), h("details", {}, h("summary", { class: "small" }, L("Ağacın metin hâli", "The tree as text")), h("div", { class: "tree" }, treeText(tree)))] : null);
   });
@@ -712,7 +712,7 @@ W.softsvm = () => {
     const objs = H.map(([w, b]) => ml.softObjective(w, b, pts, 1));
     const plot = scatter({ ...bounds(pts, 0.3), equal: true, points: pts, lines: [{ w: H[0][0], b: H[0][1], cls: "accent" }, { w: H[1][0], b: H[1][1] }], xlabel: "x₁", ylabel: "x₂" });
     put(out, h("div", { class: "two-col" }, table([L("nokta", "point"), "y", "ξ (H1)", "ξ (H2)"], pts.map((p, i) => [`(${p.x.join(", ")})`, signTxt(p.y), f(objs[0].slacks[i]), f(objs[1].slacks[i])]), { cls: "compact" }), plot),
-      table(["", "½‖w‖²", "Σξ", L("marj 1/‖w‖", "margin 1/‖w‖"), ...Cs.map((c) => `J (C = ${c})`)], H.map(([w], k) => [L(`H${k + 1} (çizgi: ${k ? "koyu" : "renkli"})`, `H${k + 1} (line: ${k ? "dark" : "coloured"})`), f(objs[k].half), f(objs[k].sumXi), f(1 / ml.norm(w)), ...Cs.map((c) => { const J = objs[k].half + c * objs[k].sumXi, J2 = objs[1 - k].half + c * objs[1 - k].sumXi; return { v: f(J) + (J < J2 ? " ✓" : ""), cls: J < J2 ? "good" : "" }; })]), { cls: "compact" }),
+      table(["", "½‖w‖²", "Σξ", L("marj 1/‖w‖", "margin 1/‖w‖"), ...Cs.map((c) => `J (C = ${c})`)], H.map(([w], k) => [L(`H${k + 1} (çizgi: ${k ? "koyu" : "renkli"})`, `H${k + 1} (line: ${k ? "dark" : "coloured"})`), f(objs[k].half), f(objs[k].sumXi), f(1 / ml.norm(w)), ...Cs.map((c) => { const J = objs[k].half + c * objs[k].sumXi, J2 = objs[1 - k].half + c * objs[1 - k].sumXi; return { v: f(J) + (J < J2 ? L(" (daha küçük)", " (smaller)") : ""), cls: J < J2 ? "good" : "" }; })]), { cls: "compact" }),
       h("p", { class: "small muted" }, L("Küçük C: geniş marj için birkaç ihlali göze alır (yüksek yanlılık, düşük varyans). Büyük C: ihlal pahalı, dar marj, aykırı noktayı izler (sert marja yaklaşır).", "Small C: accepts a few violations for a wide margin (high bias, low variance). Large C: violations are expensive, the margin is narrow and follows the outlier (close to a hard margin).")));
   });
   return el;
@@ -828,7 +828,7 @@ W.boolmlp = (ds) => {
       mlpSvg(net, r.nVars),
       table(L(["gizli nöron", "terim (VE)", "z = w·x + b", "neden bu bias?"], ["hidden neuron", "term (AND)", "z = w·x + b", "why this bias?"]), unitRows, { cls: "compact" }),
       h("p", {}, single ? L("Tek terim var: bu nöronun kendisi çıktı olabilir (gizli katman gerekmez).", "There is one term: this neuron itself can be the output (no hidden layer needed).") : L(`Çıktı nöronu (VEYA): y = step(${net.units.map((_, k) => `h${sub(k + 1)}`).join(" + ")} − 0.5).`, `Output neuron (OR): y = step(${net.units.map((_, k) => `h${sub(k + 1)}`).join(" + ")} − 0.5).`)),
-      h("p", { class: "small" }, L(`Doğruluk tablosunun ${X.length} satırı denetlendi: `, `All ${X.length} rows of the truth table were checked: `), bad.length ? h("span", { class: "bad" }, L(`${bad.length} satır tutmuyor!`, `${bad.length} rows do not match!`)) : h("span", { class: "good" }, L("hepsi tutuyor ✓", "all match ✓"))),
+      h("p", { class: "small" }, L(`Doğruluk tablosunun ${X.length} satırı denetlendi: `, `All ${X.length} rows of the truth table were checked: `), bad.length ? h("span", { class: "bad" }, L(`${bad.length} satır tutmuyor!`, `${bad.length} rows do not match!`)) : h("span", { class: "good" }, L("hepsi tutuyor", "all match"))),
       h("details", {}, h("summary", { class: "small" }, L("Doğruluk tablosunu göster", "Show the truth table")), table([...Array.from({ length: r.nVars }, (_, i) => `x${sub(i + 1)}`), ...net.units.map((_, k) => `h${sub(k + 1)}`), "y"], X.map((x) => { const e = ml.evalMLP(net, x); return { row: [...x, ...e.h, e.y], cls: e.y ? "hl" : "" }; }), { cls: "center compact" })));
   });
   return el;
@@ -1384,7 +1384,7 @@ W.drill = (ds) => {
         input.classList.toggle("ok", ok); input.classList.toggle("no", !ok);
         all &&= ok;
       }
-      verdict.replaceChildren(all ? h("span", { class: "verdict ok" }, L("✓ Hepsi doğru.", "✓ All correct.")) : h("span", { class: "verdict no" }, L("Kırmızı kutuları yeniden hesaplayın (3 ondalık yeter).", "Recompute the red boxes (3 decimals are enough).")));
+      verdict.replaceChildren(all ? h("span", { class: "verdict ok" }, L("Hepsi doğru.", "All correct.")) : h("span", { class: "verdict no" }, L("Kırmızı kutuları yeniden hesaplayın (3 ondalık yeter).", "Recompute the red boxes (3 decimals are enough).")));
       if (!counted) { counted = true; stats = { ok: stats.ok + (all ? 1 : 0), all: stats.all + 1 }; store.set("drill-stats", stats); paintScore(); }
     };
     put(out, h("h4", {}, `${g.title} · ${L("soru", "question")} ${seed}`), ...p.prompt,
@@ -1410,7 +1410,7 @@ W.countdown = (ds) => {
     const d = Math.floor(ms / 864e5), hh = Math.floor((ms % 864e5) / 36e5), mm = Math.floor((ms % 36e5) / 6e4), ss = Math.floor((ms % 6e4) / 1e3);
     box.replaceChildren(h("div", { class: "label" }, L("Finale kalan", "Time to the final")), h("div", { class: "when" }, L("17 Aralık 2026 Perşembe, 14:50–17:30 · 204, 205 ve 206 numaralı sınıflar", "Thursday 17 December 2026, 14:50–17:30 · rooms 204, 205 and 206")),
       h("div", { class: "digits" }, [[d, L("gün", "days")], [hh, L("saat", "hours")], [mm, L("dakika", "minutes")], [ss, L("saniye", "seconds")]].map(([v, l]) => h("div", {}, h("b", {}, String(v).padStart(2, "0")), h("span", {}, l)))),
-      h("p", { class: "small muted", style: { margin: "0.6rem 0 0" } }, L("Kâğıt üzerinde · 1–9. ve 11. haftalar · hesap makinesi yok · formül sayfası kitapçıkta", "On paper · weeks 1–9 and 11 · no calculator · formula sheet in the booklet")));
+      h("p", { class: "small muted", style: { margin: "0.6rem 0 0" } }, L("Sınav kâğıt üzerinde yapılır ve 1–9. ile 11. haftaları kapsar. Hesap makinesi kullanılmaz; formül sayfası kitapçıktadır.", "The exam is on paper and covers weeks 1–9 and 11. No calculator is allowed; the formula sheet is in the booklet.")));
   };
   paint();
   setInterval(paint, 1000);
@@ -1745,7 +1745,7 @@ W.convstep = () => {
   const pad = h("input", { type: "text", value: "0", style: { width: "3rem" } }), st = h("input", { type: "text", value: "1", style: { width: "3rem" } });
   let pos = 0;
   const pic = h("div"), info = h("div");
-  const prev = button(L("◀ önceki", "◀ previous"), () => { pos--; draw(); }), next = button(L("sonraki ▶", "next ▶"), () => { pos++; draw(); }, "primary"), all = button(L("hepsini doldur", "fill all"), () => { pos = 1e9; draw(); });
+  const prev = button(L("önceki", "previous"), () => { pos--; draw(); }), next = button(L("sonraki", "next"), () => { pos++; draw(); }, "primary"), all = button(L("hepsini doldur", "fill all"), () => { pos = 1e9; draw(); });
   body.append(h("div", { class: "two-col" }, h("div", {}, h("p", { class: "field-hint" }, L("Görüntü", "Image")), img), h("div", {}, h("p", { class: "field-hint" }, L("Filtre", "Filter")), ker)),
     h("div", { class: "controls" }, h("label", {}, L("dolgu ", "padding "), pad), h("label", {}, L("adım ", "stride "), st), prev, next, all), pic, info);
   const draw = () => {
@@ -1881,7 +1881,7 @@ W.conv1step = () => {
     button(L("basamak sinyali", "step signal"), () => { sig.value = "6 6 6 9 12 0 12 6 0 6"; reset(); }));
   let pos = 0;
   const pic = h("div"), plot = h("div"), info = h("div");
-  const prev = button("◀", () => { pos--; draw(); }), next = button(L("sonraki konum ▶", "next position ▶"), () => { pos++; draw(); }, "primary"), all = button(L("hepsi", "all"), () => { pos = 1e9; draw(); });
+  const prev = button(L("önceki konum", "previous position"), () => { pos--; draw(); }), next = button(L("sonraki konum", "next position"), () => { pos++; draw(); }, "primary"), all = button(L("hepsi", "all"), () => { pos = 1e9; draw(); });
   body.append(h("div", { class: "controls" }, h("label", {}, L("sinyal f ", "signal f "), sig), h("label", {}, L("filtre g ", "filter g "), fil), padSel.label, h("label", {}, L("adım ", "stride "), st)),
     h("div", { class: "controls" }, presets), h("div", { class: "controls" }, prev, next, all), pic, info, plot);
   const reset = () => { pos = 0; draw(); };
@@ -1928,7 +1928,7 @@ W.poolstep = () => {
   const sz = h("input", { type: "text", value: "2", style: { width: "3rem" } });
   let pos = 0;
   const pic = h("div"), info = h("div");
-  const next = button(L("sonraki blok ▶", "next block ▶"), () => { pos++; draw(); }, "primary"), all = button(L("hepsi", "all"), () => { pos = 1e9; draw(); });
+  const next = button(L("sonraki blok", "next block"), () => { pos++; draw(); }, "primary"), all = button(L("hepsi", "all"), () => { pos = 1e9; draw(); });
   body.append(h("div", { class: "two-col" }, img, h("div", {}, h("div", { class: "controls" }, kind.label, h("label", {}, L("pencere = adım ", "window = stride "), sz)), h("div", { class: "controls" }, next, all))), pic, info);
   const draw = () => {
     const I = matRows(img.value), k = Math.max(1, Math.round(readNumber(sz.value)) || 2);
@@ -2075,7 +2075,7 @@ W.template = () => {
   body.append(h("p", { class: "small" }, L("Görüntünün piksellerine tıklayın (+1 koyu, −1 açık) ya da bir ön ayar seçin. Filtrenin hücrelerine tıklayınca +1, 0, −1 arasında döner; boyutunu da değiştirebilirsiniz. Harita, filtrenin her konumdaki iç çarpımıdır: koyu mavi “desen burada güçlü”, koyu kırmızı “tersi burada”.", "Click the image pixels (+1 dark, −1 light) or pick a preset. Clicking a filter cell cycles it through +1, 0, −1; you can also change its size. The map is the filter's dot product at each position: dark blue means “the pattern is strong here”, dark red means “its opposite is here”.")),
     h("div", { class: "controls" }, h("span", { class: "field-hint" }, L("görüntü ön ayarları: ", "image presets: ")), letters),
     h("div", { class: "controls" }, h("span", { class: "field-hint" }, L("filtre ön ayarları: ", "filter presets: ")), filters, h("label", {}, L("filtre boyu (satır sütun) ", "filter size (rows columns) "), kh)),
-    h("div", { class: "controls" }, button(L("◀ kaydır", "◀ shift"), () => shift(0, -1)), button(L("kaydır ▶", "shift ▶"), () => shift(0, 1)), button("▲", () => shift(-1, 0)), button("▼", () => shift(1, 0))),
+    h("div", { class: "controls" }, h("span", { class: "field-hint" }, L("görüntüyü kaydır: ", "shift the image: ")), button(L("sola", "left"), () => shift(0, -1)), button(L("sağa", "right"), () => shift(0, 1)), button(L("yukarı", "up"), () => shift(-1, 0)), button(L("aşağı", "down"), () => shift(1, 0))),
     h("div", { class: "tmpl-row" }, h("div", {}, h("p", { class: "field-hint" }, L(`görüntü (${N}×${N})`, `image (${N}×${N})`)), imgBox), h("div", {}, h("p", { class: "field-hint" }, L("filtre", "filter")), kerBox), h("div", {}, h("p", { class: "field-hint" }, L("öznitelik haritası", "feature map")), pic)), info);
   kh.addEventListener("change", () => { const [a, b] = parseNums(kh.value); const r = Math.max(1, Math.min(4, a || 2)), c = Math.max(1, Math.min(4, b || a || 2)); K = Array.from({ length: r }, (_, i) => Array.from({ length: c }, (_, j) => (K[i] && K[i][j] !== undefined ? K[i][j] : 0))); draw(true); });
   let gI, gK;

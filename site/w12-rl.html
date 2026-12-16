@@ -25,8 +25,8 @@
 <tr><td>Kavram</td><td>Gözetimli ve pekiştirmeli öğrenme farkı, TD ile Monte Carlo, aktif ve pasif öğrenme, Q-öğrenme, keşif ve sömürü, ε-greedy, DQN.</td><td>Her yöntemin ne yaptığını ve neden gerektiğini birlikte yazmak.</td></tr>
 <tr><td>Hiperparametre tablosu</td><td>Durum sayısı, az keşif ve aşırı sömürü arttıkça yanlılık, varyans ve aşırı uyuma ne olur?</td><td>Yönü doğru seçip bir cümleyle gerekçelendirmek.</td></tr>
 </tbody></table></div></div>
-<div class="words"><div class="words-title">Bu sayfada öğreneceğin kelimeler (tıkla: sözlük)</div><a href="sozluk.html#t-pekistirmeli-ogrenme">Pekiştirmeli öğrenme</a> · <a href="sozluk.html#t-mdp-markov-karar-sureci">MDP</a> · <a href="sozluk.html#t-politika">Politika</a> · <a href="sozluk.html#t-deger-fonksiyonu">Değer fonksiyonu</a> · <a href="sozluk.html#t-q-ogrenme">Q-öğrenme</a> · <a href="sozluk.html#t-greedy">ε-greedy</a> · <a href="sozluk.html#t-td-ogrenme">TD öğrenme</a> · <a href="sozluk.html#t-adillik">Adillik</a></div>
-<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>Özün özü: bu sayfa beş cümlede</div><ol><li>Doğru cevap söylenmez, yalnız ödül gelir; amaç tek adımın değil, gelecekteki indirimli toplam ödülün en büyük olmasıdır.</li><li>Bir durumun değeri, en iyi eylemin hemen getirdiği ödül ile varılan durumun indirimli değerinin toplamıdır (Bellman).</li><li>Q-öğrenme bu eşitliği deneyimle tahmin eder: Q'yu her geçişte hedefe (r + γ·max Q) doğru α kadar çeker.</li><li>Bilmediğini öğrenmek için keşfetmek, bildiğinden yararlanmak için sömürmek gerekir; ε-greedy ikisini dengeler.</li><li>Durumlar tabloya sığmayacak kadar çoksa Q'yu bir sinir ağı tahmin eder (DQN).</li></ol></div>
+<div class="words"><div class="words-title">Bu sayfada öğreneceğiniz terimler (sözlük için tıklayın)</div><a href="sozluk.html#t-pekistirmeli-ogrenme">Pekiştirmeli öğrenme</a> · <a href="sozluk.html#t-mdp-markov-karar-sureci">MDP</a> · <a href="sozluk.html#t-politika">Politika</a> · <a href="sozluk.html#t-deger-fonksiyonu">Değer fonksiyonu</a> · <a href="sozluk.html#t-q-ogrenme">Q-öğrenme</a> · <a href="sozluk.html#t-greedy">ε-greedy</a> · <a href="sozluk.html#t-td-ogrenme">TD öğrenme</a> · <a href="sozluk.html#t-adillik">Adillik</a></div>
+<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>Bu sayfanın beş cümlelik özeti</div><ol><li>Doğru cevap söylenmez, yalnız ödül gelir; amaç tek adımın değil, gelecekteki indirimli toplam ödülün en büyük olmasıdır.</li><li>Bir durumun değeri, en iyi eylemin hemen getirdiği ödül ile varılan durumun indirimli değerinin toplamıdır (Bellman).</li><li>Q-öğrenme bu eşitliği deneyimle tahmin eder: Q'yu her geçişte hedefe (r + γ·max Q) doğru α kadar çeker.</li><li>Bilmediğini öğrenmek için keşfetmek, bildiğinden yararlanmak için sömürmek gerekir; ε-greedy ikisini dengeler.</li><li>Durumlar tabloya sığmayacak kadar çoksa Q'yu bir sinir ağı tahmin eder (DQN).</li></ol></div>
 
 <h2>Pekiştirmeli öğrenme nedir? Ajan, çevre, ödül</h2><p class="h-en" lang="en">What is reinforcement learning? Agent, environment, reward</p>
 <div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Pekiştirmeli öğrenme: bisiklete binmeyi öğrenmek gibi</div><p>Bisiklete binmeyi öğrenen bir çocuğa kimse her an hangi kası ne kadar kasacağını söylemez. Çocuk bir şeyler dener; düşerse (ceza) o davranıştan kaçınmayı, dengede kalırsa (ödül) onu sürdürmeyi öğrenir. Bazen hemen kötü görünen bir hareket (hızlanmak) birkaç saniye sonra dengeyi sağlar: ödül gecikmeli gelir. Pekiştirmeli öğrenme budur.</p></div>
@@ -78,14 +78,14 @@
 <li><strong>En iyi sonraki değer:</strong> s′'ndeki bütün eylemlerin Q'larının en büyüğü.</li>
 <li><strong>Hedef:</strong> r + γ·(bu en büyük değer).</li>
 <li><strong>Fark:</strong> hedef − eski Q(s, a).</li>
-<li><strong>Güncelle:</strong> yeni Q(s, a) = eski Q(s, a) + α·fark.</li>
+<li><strong>Güncelleyin:</strong> yeni Q(s, a) = eski Q(s, a) + α·fark.</li>
 </ol></div>
 <p><strong>Örnek.</strong> Q(s, a) = 2, ödül r = 1, s′'ndeki Q değerleri 4 ve 3, α = 0.5, γ = 0.9.</p>
 <ol class="walk">
 <li><strong>En iyi sonraki değer.</strong> max(4, 3) = 4.</li>
 <li><strong>Hedef.</strong> 1 + 0.9·4 = 4.6.</li>
 <li><strong>Fark.</strong> 4.6 − 2 = 2.6.</li>
-<li><strong>Güncelle.</strong> Q(s, a) = 2 + 0.5·2.6 = <strong>3.3</strong>. Değer hedefe doğru yarı yol kadar yaklaştı.</li>
+<li><strong>Güncelleyin.</strong> Q(s, a) = 2 + 0.5·2.6 = <strong>3.3</strong>. Değer hedefe doğru yarı yol kadar yaklaştı.</li>
 </ol>
 <div data-widget="qlearn"></div>
 <h3>Koridorda iki bölüm Q-öğrenme</h3>
@@ -137,7 +137,7 @@ for episode in range(2):
 <h2>Sınav tipi problemler ve adım adım çözümleri</h2><p class="h-en" lang="en">Exam-style problems with step-by-step solutions</p>
 <h3>Problem 1: tek bir Q güncellemesi</h3>
 <div class="problem"><div class="ptitle">Soru</div><p>Bir ajan s durumunda a eylemini yapıyor, r = −2 ödül alıp s′ durumuna geçiyor. Q(s, a) = 5; s′'ndeki Q değerleri 6, 8 ve 3. α = 0.1, γ = 0.9. Yeni Q(s, a) nedir? s′ son durum olsaydı ne olurdu?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formül</div><ol>
 <li>Q(s, a) ← Q(s, a) + α·[r + γ·maxₐ′ Q(s′, a′) − Q(s, a)]</li>
 </ol></div>
@@ -145,12 +145,12 @@ for episode in range(2):
 <li><strong>En iyi sonraki değer.</strong> max(6, 8, 3) = 8.</li>
 <li><strong>Hedef.</strong> −2 + 0.9·8 = −2 + 7.2 = 5.2.</li>
 <li><strong>Fark.</strong> 5.2 − 5 = 0.2.</li>
-<li><strong>Güncelle.</strong> Q(s, a) = 5 + 0.1·0.2 = <strong>5.02</strong>.</li>
+<li><strong>Güncelleyin.</strong> Q(s, a) = 5 + 0.1·0.2 = <strong>5.02</strong>.</li>
 <li><strong>s′ son durum olsaydı.</strong> Sonraki değer 0 alınır: hedef −2, fark −2 − 5 = −7, yeni Q = 5 + 0.1·(−7) = <strong>4.3</strong>.</li>
 </ol></div></details>
 <h3>Problem 2: İndirimli getiri ve γ'nın etkisi</h3>
 <div class="problem"><div class="ptitle">Soru</div><p>Bir bölümde ödüller sırasıyla 0, 0, 0, +100. (a) γ = 0.9 ve (b) γ = 0.5 için başlangıçtaki getiriyi bulun. (c) Her adım −1 olsaydı ve aynı +100 en sonda gelseydi γ = 0.9 ile getiri ne olurdu?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formül</div><ol><li>G = r₁ + γ·r₂ + γ²·r₃ + γ³·r₄</li></ol></div>
 <ol class="walk parts">
 <li><strong>(a)</strong> G = 0 + 0 + 0 + 0.9³·100 = 0.729·100 = <strong>72.9</strong>.</li>
@@ -159,7 +159,7 @@ for episode in range(2):
 </ol></div></details>
 <h3>Problem 3: ε-greedy olasılıkları</h3>
 <div class="problem"><div class="ptitle">Soru</div><p>Bir durumda üç eylemin Q değerleri 2, 5 ve 1. ε = 0.3 ile ε-greedy uygulanıyor. Her eylemin seçilme olasılığı nedir?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <ol class="walk">
 <li><strong>En iyi eylem.</strong> Q değeri en büyük olan ikinci eylemdir (5).</li>
 <li><strong>Rastgele kısım.</strong> Olasılık ε = 0.3 ile üç eylemden biri eşit olasılıkla seçilir: her birine 0.3/3 = 0.1.</li>
@@ -168,7 +168,7 @@ for episode in range(2):
 </ol></div></details>
 <h3>Problem 4: Kavram soruları (geçmiş final listesi)</h3>
 <div class="problem"><div class="ptitle">Soru</div><p>(a) TD öğrenmesi Monte Carlo'dan nasıl ayrılır, avantajları nelerdir? (b) Q-öğrenme nedir, neden kullanılır? (c) Keşif ve sömürü dengesi öğrenmeyi nasıl etkiler? (d) DQN'in Q-öğrenmeden farkı ve avantajı nedir?</p></div>
-<details class="solution"><summary>Önce kendin dene, sonra çözümü aç</summary><div class="body">
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
 <ol class="walk parts">
 <li><strong>(a)</strong> Monte Carlo bölüm bitince gerçek getiriyi hesaplayıp ortalamaya ekler; TD her geçişten sonra, ödül ile sonraki durumun şimdiki tahminini kullanarak hemen günceller. TD bölüm bitmeden öğrenir (sonu olmayan görevlerde de çalışır), durumlar arasındaki bağlantıdan yararlanır, daha az gürültülüdür ve genellikle daha hızlı öğrenir.</li>
 <li><strong>(b)</strong> Her durum-eylem çiftinin değerini Q(s, a) ← Q(s, a) + α·[r + γ·max Q(s′, a′) − Q(s, a)] güncellemesiyle deneyimden öğrenen modelsiz bir yöntemdir. Politika doğrudan en büyük Q'lu eylem olduğu için çevrenin modelini bilmeye gerek kalmaz ve ajan keşif yaparken bile en iyi politikayı öğrenir (politika dışı).</li>

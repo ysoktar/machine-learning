@@ -131,7 +131,7 @@ function buildSidebar(current) {
     for (const it of part.items) {
       const a = h("a", { href: href(it.id) },
         h("span", {}, it.title,
-          store.get(studiedKey(it.id), false) ? h("span", { class: "nav-check", title: L("Çalıştım olarak işaretlendi", "Marked as studied") }, "✓") : null),
+          store.get(studiedKey(it.id), false) ? h("span", { class: "ic ic-check nav-check", role: "img", "aria-label": L("Çalıştım olarak işaretlendi", "Marked as studied"), title: L("Çalıştım olarak işaretlendi", "Marked as studied") }) : null),
         it.week ? h("span", { class: "nav-week" }, `${L("H", "W")}${it.week}`) : null);
       if (it.week && OFF_FINAL.has(it.week)) { a.classList.add("nav-off"); a.title = L("Finalde yok", "Not on the final"); }
       if (LANG === "en" && !EN_READY.has(it.id)) a.append(h("span", { class: "nav-tr", title: "Not translated yet: opens in Turkish" }, "TR"));
@@ -194,7 +194,7 @@ export function enhanceQuizzes(root = document) {
       for (const x of buttons) { x.disabled = true; x.classList.remove("wrong"); }
       buttons[answer - 1].classList.add("correct");
       const list = items.map((li, i) => (li.dataset.why ? `<li class="${i + 1 === answer ? "ok" : "no"}"><strong>${letter(i)}</strong> ${i + 1 === answer ? "✓" : "✗"} ${li.dataset.why}</li>` : "")).join("");
-      fb.innerHTML = `<span class="verdict ${revealed ? "no" : "ok"}">${revealed ? L(`Doğru cevap: ${letter(answer - 1)}.`, `Correct answer: ${letter(answer - 1)}.`) : L("✓ Doğru.", "✓ Correct.")}</span> ${explain ? explain.innerHTML : ""}` + (list ? `<ul class="quiz-whys">${list}</ul>` : "");
+      fb.innerHTML = `<span class="verdict ${revealed ? "no" : "ok"}">${revealed ? L(`Doğru cevap: ${letter(answer - 1)}.`, `Correct answer: ${letter(answer - 1)}.`) : L("Doğru.", "Correct.")}</span> ${explain ? explain.innerHTML : ""}` + (list ? `<ul class="quiz-whys">${list}</ul>` : "");
       // figures or widgets inside an explanation are mounted when the explanation is shown
       if (fb.querySelector("[data-widget]")) import("./widgets.js").then((m) => m.mountAll(fb));
     };
@@ -209,7 +209,7 @@ export function enhanceQuizzes(root = document) {
         if (ok) { finish(false); return; }
         for (const x of buttons) x.classList.remove("wrong");
         b.classList.add("wrong");
-        fb.replaceChildren(h("span", { class: "verdict no" }, L("✗ Değil.", "✗ No.")), " ", h("span", { html: li.dataset.why || L("Bu seçenek doğru değil.", "This option is not correct.") }), " ",
+        fb.replaceChildren(h("span", { class: "verdict no" }, L("Yanlış.", "Wrong.")), " ", h("span", { html: li.dataset.why || L("Bu seçenek doğru değil.", "This option is not correct.") }), " ",
           h("button", { type: "button", class: "link-btn", onclick: () => finish(true) }, L("Cevabı göster", "Show the answer")));
       });
       opts.append(b);
@@ -343,29 +343,29 @@ const HOWTO_TR = {
   week: {
     title: "<span class='ic ic-book' aria-hidden='true'></span>Bu sayfa nasıl çalışılır?",
     steps: [
-      "<b><span class='ic ic-target' aria-hidden='true'></span>Sınav haritasına</b> 1 dakika göz at: bu haftadan ne sorulduğunu ve puanın nereden geldiğini söyler. Terimleri henüz bilmiyorsan sorun değil.",
-      "Bölümleri <b>yukarıdan aşağı</b> oku. Her bölüm önce sarı <b><span class='ic ic-idea' aria-hidden='true'></span>sezgi</b> kutusuyla başlar: önce fikri anla, formül sonra gelir.",
-      "Her formülün altındaki <b>“Nasıl okunur?”</b> satırları sembolleri tek tek açıklar. Altı <span class=\"term-demo\">noktalı çizili</span> bir kelimeye takılırsan üzerine gel ya da dokun: kısa tanımı çıkar.",
-      "Mor çerçeveli <b><span class='ic ic-guide' aria-hidden='true'></span>araç kılavuzunu</b> okuyup aracı kullan: “Şunu dene” adımlarını yap, “Ne görmelisin?” cümlesini kendin gözlemle.",
-      "<b><span class='ic ic-try' aria-hidden='true'></span>Hemen dene</b> sorularını cevabı açmadan çöz; yapamazsan bir önceki paragrafa dön.",
-      "<b><span class='ic ic-recipe' aria-hidden='true'></span>Tarif</b> kutuları sınavda kâğıda nasıl yazacağını adım adım söyler; sınav tipi problemleri bu tariflerle çöz.",
-      "Son olarak <b>sık hatalar</b> listesini ve <b>sınama sorularını</b> yap. Sağdaki içindekiler nerede olduğunu gösterir; bitirince en üstteki “Bu sayfayı çalıştım”ı işaretle.",
+      "<b><span class='ic ic-target' aria-hidden='true'></span>Sınav haritasına</b> 1 dakika göz atın: bu haftadan ne sorulduğunu ve puanın nereden geldiğini söyler. Terimleri henüz bilmiyorsanız sorun değil.",
+      "Bölümleri <b>yukarıdan aşağı</b> okuyun. Her bölüm sarı bir <b><span class='ic ic-idea' aria-hidden='true'></span>sezgi</b> kutusuyla başlar; önce fikri anlayın, formül sonra gelir.",
+      "Her formülün altındaki <b>“Nasıl okunur?”</b> satırları sembolleri tek tek açıklar. Altı <span class=\"term-demo\">noktalı çizili</span> bir kelimeye takılırsanız üzerine gelin ya da dokunun; kısa tanımı açılır.",
+      "Mor çerçeveli <b><span class='ic ic-guide' aria-hidden='true'></span>araç kılavuzunu</b> okuyup aracı kullanın. “Şunu deneyin” adımlarını yapın ve “Ne görmelisiniz?” cümlesinde yazanı araçta kendiniz gözleyin.",
+      "<b><span class='ic ic-try' aria-hidden='true'></span>Hemen dene</b> sorularını cevabı açmadan çözün; yapamazsanız bir önceki paragrafa dönün.",
+      "<b><span class='ic ic-recipe' aria-hidden='true'></span>Tarif</b> kutuları sınavda kâğıda neyi hangi sırayla yazacağınızı gösterir; sınav tipi problemleri bu tariflerle çözün.",
+      "Son olarak <b>sık hatalar</b> listesine bakın ve <b>sınama sorularını</b> çözün. Sağdaki içindekiler sayfada nerede olduğunuzu gösterir. Bitirince en üstteki “Bu sayfayı çalıştım” kutusunu işaretleyin.",
     ],
   },
   exam: {
     title: "<span class='ic ic-book' aria-hidden='true'></span>Bu sayfa nasıl kullanılır?",
     steps: [
-      "Önce soruyu kâğıtta kendin çöz (süre tut), sonra “çözüm”ü aç ve adım adım karşılaştır.",
-      "Takıldığın her adımın yanında ilgili haftanın sayfasına bağlantı var: oradaki <span class='ic ic-idea' aria-hidden='true'></span>sezgi ve <span class='ic ic-recipe' aria-hidden='true'></span>tarif kutularına dön.",
-      "Çözüm içindeki araçlar aynı veriyle hazır gelir: bir sayıyı değiştirip sonucun nasıl değiştiğine bak.",
+      "Önce soruyu kâğıtta süre tutarak kendiniz çözün, sonra çözümü açıp adım adım karşılaştırın.",
+      "Takıldığınız her adımın yanında ilgili haftanın sayfasına bağlantı var: oradaki <span class='ic ic-idea' aria-hidden='true'></span>sezgi ve <span class='ic ic-recipe' aria-hidden='true'></span>tarif kutularına dönün.",
+      "Çözüm içindeki araçlar aynı veriyle hazır gelir: bir sayıyı değiştirip sonucun nasıl değiştiğine bakın.",
     ],
   },
   tool: {
     title: "<span class='ic ic-book' aria-hidden='true'></span>Bu sayfa nasıl kullanılır?",
     steps: [
-      "Aracın üstündeki <span class='ic ic-guide' aria-hidden='true'></span>kutusunu oku: ne yaptığını ve ne denemen gerektiğini söyler.",
-      "Cevabını önce kendin bul, sonra denetle; yanlışsa çözümü açmadan bir kez daha dene.",
-      "Bir türde üst üste 3 doğru yaptıysan o konu hazır; zayıf olduğun türe geç.",
+      "Aracın üstündeki <span class='ic ic-guide' aria-hidden='true'></span>kutusunu okuyun; aracın ne yaptığını ve neyi denemeniz gerektiğini söyler.",
+      "Cevabı önce kendiniz bulun, sonra denetleyin. Yanlışsa çözümü açmadan bir kez daha deneyin.",
+      "Bir türde üst üste 3 doğru yaptıysanız o konu hazırdır; zayıf olduğunuz türe geçin.",
     ],
   },
 };
@@ -446,7 +446,7 @@ async function buildWords(content, week) {
   if (!terms.length) return;
   const old = $(":scope > .words", content);
   const box = h("div", { class: "words" },
-    h("div", { class: "words-title" }, L(`Bu hafta öğreneceğin ${terms.length} terim`, `${terms.length} terms you learn this week`), h("span", { class: "words-hint" }, L(" · üzerine gel: tanım · tıkla: sözlük", " · hover: definition · click: glossary"))),
+    h("div", { class: "words-title" }, L(`Bu hafta öğreneceğiniz ${terms.length} terim`, `${terms.length} terms you learn this week`), h("span", { class: "words-hint" }, L(" · tanım için üzerine gelin, sözlük için tıklayın", " · hover for the definition, click for the glossary"))),
     h("div", { class: "words-list" }, terms.map((t) => LANG === "en"
       ? h("a", { href: `${href("sozluk")}#${t.id}`, class: "word-chip no-gl", title: t.defEn || t.def }, t.en || t.term)
       : h("a", { href: `sozluk.html#${t.id}`, class: "word-chip no-gl", title: `${t.def}${t.en ? ` (${t.en})` : ""}` }, t.term, t.en ? h("span", { class: "en-tag" }, t.en) : null))));

@@ -203,7 +203,7 @@ export function perceptron(ds) {
     count.textContent = tl(`adım ${t} / ${steps.length - 1}`, `step ${t} / ${steps.length - 1}`);
     if (ed) ed.redraw();
     if (!cur.step) {
-      put(narr, h("b", {}, tl("Başlangıç. ", "Start. ")), `w = ${vec(cur.w)}, b = ${f(cur.b)}. ` + (Math.abs(cur.w[0]) < 1e-12 && Math.abs(cur.w[1]) < 1e-12 ? tl(`Ağırlıklar sıfır olduğu için henüz bir sınır yok: her noktada z = b = ${f(cur.b)}, bu yüzden model bütün düzleme ${cur.b >= 0 ? "+" : "−"} diyor.`, `Since the weights are zero, there is no boundary yet: at every point z = b = ${f(cur.b)}, so the model says ${cur.b >= 0 ? "+" : "−"} for the whole plane.`) : tl("Çizgi bu ağırlıkların karar sınırı; mavi bölge modelin + dediği, kırmızı bölge − dediği taraf.", "The line is the decision boundary of these weights; the blue region is the side where the model says +, and the red region is the side where it says −.")) + tl(" Çarpı işaretli noktalar şu an yanlış sınıflanıyor. ▶ ile ilk örneğe geçin.", " The points marked with a cross are currently misclassified. Press ▶ to go to the first example."));
+      put(narr, h("b", {}, tl("Başlangıç. ", "Start. ")), `w = ${vec(cur.w)}, b = ${f(cur.b)}. ` + (Math.abs(cur.w[0]) < 1e-12 && Math.abs(cur.w[1]) < 1e-12 ? tl(`Ağırlıklar sıfır olduğu için henüz bir sınır yok: her noktada z = b = ${f(cur.b)}, bu yüzden model bütün düzleme ${cur.b >= 0 ? "+" : "−"} diyor.`, `Since the weights are zero, there is no boundary yet: at every point z = b = ${f(cur.b)}, so the model says ${cur.b >= 0 ? "+" : "−"} for the whole plane.`) : tl("Çizgi bu ağırlıkların karar sınırı; mavi bölge modelin + dediği, kırmızı bölge − dediği taraf.", "The line is the decision boundary of these weights; the blue region is the side where the model says +, and the red region is the side where it says −.")) + tl(" Çarpı işaretli noktalar şu an yanlış sınıflanıyor. “İleri” ile ilk örneğe geçin.", " The points marked with a cross are currently misclassified. Press “Next” to go to the first example."));
     } else {
       const s = cur.step, x = s.x, p = cur.prev;
       const term = (c, k) => `${c < 0 ? (k ? " − " : "−") : k ? " + " : ""}${f(Math.abs(c))}`;
@@ -223,8 +223,8 @@ export function perceptron(ds) {
       ev.length && result.passes.length ? (() => { const c = ml.confusion(ev.map((e) => e.y), ev.map((e) => e.pred)); return h("p", { class: "small" }, tl(`Son ağırlıklarla: TP ${c.TP}, FN ${c.FN}, FP ${c.FP}, TN ${c.TN}; accuracy ${f(ml.metrics(c).accuracy)}.`, `With the final weights: TP ${c.TP}, FN ${c.FN}, FP ${c.FP}, TN ${c.TN}; accuracy ${f(ml.metrics(c).accuracy)}.`)); })() : null);
   }
   const go = (d) => { t = Math.max(0, Math.min(steps.length - 1, t + d)); show(); };
-  function stop() { clearInterval(timer); timer = 0; playBtn.textContent = tl("▶▶ Oynat", "▶▶ Play"); }
-  const playBtn = h("button", { type: "button", class: "btn small" }, tl("▶▶ Oynat", "▶▶ Play"));
+  function stop() { clearInterval(timer); timer = 0; playBtn.textContent = tl("Oynat", "Play"); }
+  const playBtn = h("button", { type: "button", class: "btn small" }, tl("Oynat", "Play"));
   playBtn.addEventListener("click", () => {
     if (timer) { stop(); return; }
     if (t >= steps.length - 1) t = 0;
@@ -232,11 +232,11 @@ export function perceptron(ds) {
     timer = setInterval(() => { if (t >= steps.length - 1) stop(); else go(1); }, 1100);
   });
   const bar = h("div", { class: "stepbar" },
-    h("button", { type: "button", class: "btn small", onclick: () => { stop(); t = 0; show(); } }, tl("|◀ Baştan", "|◀ Restart")),
-    h("button", { type: "button", class: "btn small", onclick: () => { stop(); go(-1); } }, "◀ Geri"),
-    h("button", { type: "button", class: "btn small primary", onclick: () => { stop(); go(1); } }, tl("İleri ▶", "Next ▶")),
+    h("button", { type: "button", class: "btn small", onclick: () => { stop(); t = 0; show(); } }, tl("Baştan", "Restart")),
+    h("button", { type: "button", class: "btn small", onclick: () => { stop(); go(-1); } }, tl("Geri", "Back")),
+    h("button", { type: "button", class: "btn small primary", onclick: () => { stop(); go(1); } }, tl("İleri", "Next")),
     playBtn,
-    h("button", { type: "button", class: "btn small", onclick: () => { stop(); t = steps.length - 1; show(); } }, tl("Sona ▶|", "To the end ▶|")), count);
+    h("button", { type: "button", class: "btn small", onclick: () => { stop(); t = steps.length - 1; show(); } }, tl("Sona git", "Go to the end")), count);
   for (const i of [wIn, bIn, eIn, epIn]) i.addEventListener("input", () => { t = 0; recompute(); });
   body.append(h("div", { class: "controls" }, h("label", {}, "w ", wIn), h("label", {}, "b ", bIn), h("label", {}, "η ", eIn), h("label", {}, tl("en çok epoch ", "max epochs "), epIn), two ? mode.el : null),
     bar, narr, two ? h("div", { class: "two-col" }, ed.el, out) : out, data.el);
@@ -272,7 +272,7 @@ export function lineplay(ds) {
     const w = W(), B0 = b.get(), n = Math.hypot(...w);
     const wrong = ed.points.filter((p) => ((ml.dot(w, p.x) + B0) >= 0 ? 1 : -1) !== p.y);
     goal.className = "goal" + (wrong.length ? "" : " done");
-    goal.textContent = wrong.length ? tl(`Görev: bütün noktaları doğru tarafa al. Şu an ${wrong.length} yanlış (çarpılı): ${wrong.map((p) => p.name).join(", ")}.`, `Task: bring all the points to the correct side. Right now ${wrong.length} are wrong (crossed): ${wrong.map((p) => p.name).join(", ")}.`) : tl("✓ Bütün noktalar doğru tarafta! Şimdi aynı oranla w₁, w₂, b'yi iki katına çıkarın: sınır hiç kıpırdamaz.", "✓ All points are on the correct side! Now double w₁, w₂ and b in the same ratio: the boundary does not move at all.");
+    goal.textContent = wrong.length ? tl(`Görev: bütün noktaları doğru tarafa al. Şu an ${wrong.length} yanlış (çarpılı): ${wrong.map((p) => p.name).join(", ")}.`, `Task: bring all the points to the correct side. Right now ${wrong.length} are wrong (crossed): ${wrong.map((p) => p.name).join(", ")}.`) : tl("Bütün noktalar doğru tarafta! Şimdi aynı oranla w₁, w₂, b'yi iki katına çıkarın: sınır hiç kıpırdamaz.", "All points are on the correct side! Now double w₁, w₂ and b in the same ratio: the boundary does not move at all.");
     const eq = Math.abs(w[1]) > 1e-9 ? `x₂ = ${f(-w[0] / w[1])}·x₁ ${-B0 / w[1] < 0 ? "−" : "+"} ${f(Math.abs(B0 / w[1]))}` : Math.abs(w[0]) > 1e-9 ? `x₁ = ${f(-B0 / w[0])}` : "—";
     put(out, h("div", { class: "narrate" }, tl(`Sınır: ${lin(w, B0)} = 0  ⇔  ${eq}`, `Boundary: ${lin(w, B0)} = 0  ⇔  ${eq}`)),
       h("ul", { class: "steps small" },
@@ -352,7 +352,7 @@ export function gdplay() {
         h("p", { class: "small" }, tl(`Bu η ile: ${fate}. (Bu eğride sınır η = 1.)`, `With this η: ${fate}. (On this curve the limit is η = 1.)`)),
         table(tl(["adım", "w", "L(w)"], ["step", "w", "L(w)"]), path.slice(-6).map((v, i) => [path.length - Math.min(6, path.length) + i, f(v), f(L(v))]), { cls: "compact" }))));
   }
-  body.append(eta.el, w0.el, h("div", { class: "stepbar" }, h("button", { type: "button", class: "btn small primary", onclick: step }, tl("Bir adım ▶", "One step ▶")), h("button", { type: "button", class: "btn small", onclick: () => { for (let i = 0; i < 10; i++) step(); } }, tl("10 adım", "10 steps")), h("button", { type: "button", class: "btn small", onclick: reset }, tl("Sıfırla", "Reset"))), out);
+  body.append(eta.el, w0.el, h("div", { class: "stepbar" }, h("button", { type: "button", class: "btn small primary", onclick: step }, tl("Bir adım ilerle", "Take one step")), h("button", { type: "button", class: "btn small", onclick: () => { for (let i = 0; i < 10; i++) step(); } }, tl("10 adım", "10 steps")), h("button", { type: "button", class: "btn small", onclick: reset }, tl("Sıfırla", "Reset"))), out);
   reset();
   return el;
 }
@@ -371,7 +371,7 @@ export function threshplay(ds) {
     const c = ml.confusion(labels, pred, 1);
     const m = ml.metrics(c);
     put(strip, scores.map((s, i) => {
-      const chip = h("button", { type: "button", class: `chip-ex ${labels[i] ? "is-pos" : "is-neg"} ${pred[i] ? "said-pos" : ""}`, title: tl("Tıkla: gerçek sınıfı değiştir", "Click: change the true class") },
+      const chip = h("button", { type: "button", class: `chip-ex ${labels[i] ? "is-pos" : "is-neg"} ${pred[i] ? "said-pos" : ""}`, title: tl("Gerçek sınıfı değiştirmek için tıklayın", "Click: change the true class") },
         h("span", { class: "sc" }, f(s, 2)), h("span", { class: "gt" }, labels[i] ? "+" : "−"), h("span", { class: "tg" }, c.tags[i]));
       chip.addEventListener("click", () => { labels = labels.map((v, j) => (j === i ? 1 - v : v)); render(); });
       return chip;
@@ -470,10 +470,10 @@ export function adaboost(ds) {
   }
   const go = (d) => { t = Math.max(0, Math.min(rounds.length + 1, t + d)); show(); };
   body.append(h("div", { class: "stepbar" },
-    h("button", { type: "button", class: "btn small", onclick: () => { t = 0; show(); } }, tl("|◀ Baştan", "|◀ Restart")),
-    h("button", { type: "button", class: "btn small", onclick: () => go(-1) }, "◀ Geri"),
-    h("button", { type: "button", class: "btn small primary", onclick: () => go(1) }, tl("Sonraki tur ▶", "Next round ▶")),
-    h("button", { type: "button", class: "btn small", onclick: () => { t = rounds.length + 1; show(); } }, tl("Son oylama ▶|", "Final vote ▶|")), count, mode.el),
+    h("button", { type: "button", class: "btn small", onclick: () => { t = 0; show(); } }, tl("Baştan", "Restart")),
+    h("button", { type: "button", class: "btn small", onclick: () => go(-1) }, tl("Geri", "Back")),
+    h("button", { type: "button", class: "btn small primary", onclick: () => go(1) }, tl("Sonraki tur", "Next round")),
+    h("button", { type: "button", class: "btn small", onclick: () => { t = rounds.length + 1; show(); } }, tl("Son oylamaya git", "Go to the final vote")), count, mode.el),
     narr, h("div", { class: "two-col" }, ed.el, out), data.el);
   recompute();
   return el;
