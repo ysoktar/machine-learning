@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequences, attention and the Transformer · Machine Learning</title>
+<meta name="description" content="RNN, BPTT, LSTM, GRU, parameter counts, attention computed by hand, the Transformer, Word2Vec, cosine similarity and LLMs, with exam-style problems.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="w10-seq">
+<main><div class="content">
+
+<h1>Sequences, attention and the Transformer</h1>
+<p class="lead">This week we learn about models that work with data in which order matters (sentences, sound, time series). First we build recurrent networks (RNNs), which carry the past inside a “hidden state”, and LSTM and GRU, which solve their problem with long dependencies. Then we compute by hand the attention mechanism, the foundation of today's language models, and get to know the Transformer, word embeddings and large language models (LLMs). The exam questions from this week are mostly about <strong>computing attention by hand, cosine similarity, Word2Vec training pairs, the parameter count of LSTM/GRU, and the roles of the gates</strong>.</p>
+<div class="callout news"><div class="callout-title">Not on the final</div><p>Week 10 (sequences, attention, the Transformer) is not covered by the final exam of 17 December; according to the final page in the week 12 slides, the scope is weeks 1–9 and 11. This page stays here for learning the topic and for the project.</p></div>
+<div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> The convolutional network (CNN) used the neighbourhood structure of the image, but the size of the input was fixed and there was no notion of order. In sentences, sound and time series the order carries meaning and the length varies; this week we build models that process order.</p><p><strong>What comes next?</strong> So far we have always worked with labelled data. Week 11 shows how to find structure in data without labels (clustering, dimensionality reduction) and how to decide with probabilities; clustering with embeddings comes together there. <a href="w11-unsup.html">Next page</a></p></div>
+<div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Question type</th><th>How is it asked?</th><th>What earns the points</th></tr></thead><tbody>
+<tr><td>Computing attention</td><td>The query, key and value vectors of three words and a table of eˣ are given; the attention weights and the output of one word are asked for. The masked (GPT-style) version can also be asked.</td><td>Writing the scores, dividing by √dₖ, applying the softmax row by row, and taking the weighted sum of the values.</td></tr>
+<tr><td>Cosine similarity</td><td>A few word or sentence vectors are given; which one is closest to which is asked.</td><td>Writing the dot product and the two lengths separately; saying that the cosine measures direction while the Euclidean distance also measures length.</td></tr>
+<tr><td>Word2Vec</td><td>A sentence and a window size are given; the skip-gram or CBOW training pairs (input and label) are asked for.</td><td>Writing the neighbours in the window completely for every centre word and finding the total number of pairs.</td></tr>
+<tr><td>Parameter count</td><td>The input and hidden sizes are given; the number of parameters of an RNN, LSTM or GRU layer is asked for.</td><td>Finding the parameters of one gate (h·(d + h) + h) and multiplying by the number of gates (4 in LSTM, 3 in GRU).</td></tr>
+<tr><td>Concepts</td><td>Why an RNN is better than an MLP, what BPTT is, what the LSTM gates do, how GRU differs, why attention is needed, why embeddings are better than one-hot, and how BERT differs from GPT.</td><td>Writing both what each mechanism does and which problem it solves.</td></tr>
+</tbody></table></div></div>
+<div class="words"><div class="words-title">Words you will learn on this page (click: glossary)</div><a href="sozluk.html#t-rnn-ozyinelemeli-sinir-agi">RNN</a> · <a href="sozluk.html#t-gizli-durum">Hidden state</a> · <a href="sozluk.html#t-bptt-zamanda-geri-yayilim">BPTT</a> · <a href="sozluk.html#t-lstm">LSTM</a> · <a href="sozluk.html#t-gru">GRU</a> · <a href="sozluk.html#t-dikkat-mekanizmasi">Attention mechanism</a> · <a href="sozluk.html#t-transformer">Transformer</a> · <a href="sozluk.html#t-gomme-vektoru">Embedding vector</a> · <a href="sozluk.html#t-kosinus-benzerligi">Cosine similarity</a> · <a href="sozluk.html#t-word2vec">Word2Vec</a></div>
+<div class="essence"><div class="essence-title"><span class="ic ic-idea" aria-hidden="true"></span>The essence: this page in five sentences</div><ol><li>Order carries meaning; an RNN carries the past in a single hidden state and uses the same weights at every step.</li><li>In a long sequence the gradient fades because it is multiplied at every step; LSTM and GRU update the memory by addition and choose with gates what stays.</li><li>Attention is a soft lookup: the query is compared with the keys, the similarities become weights through the softmax, and the weights become a mixture of the values.</li><li>The Transformer consists of attention, a feed-forward network, residual connections and position information; every word looks at all words in a single step.</li><li>An embedding turns meaning into geometry: similar words fall close to each other, relations turn into directions, and similarity is measured with the cosine.</li></ol></div>
+
+<h2 id="dizi-verisi-sira-neden-onemli-ve-neden-ayri-bir-model-gerekir">Sequence data: why order matters and why it needs its own model</h2>
+<p>All the models so far took a feature vector of fixed length: the age, income and city of a customer. A sentence, however, can have 3 words or 30, and the <strong>order</strong> of the words changes the meaning. “The dog bit the man” and “the man bit the dog” consist of the same words, but their meanings are very different. The classical method that throws the words into an unordered bag (a bag of words with logistic regression on top) cannot see this difference.</p>
+<p>For sequence modelling a model must be able to do four things: process input of variable length, know the position in the order, remember information from the distant past, and use the same parameters at every position of the sequence. Tasks are divided into five groups depending on whether the input and the output are sequences:</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Scenario</th><th>Input</th><th>Output</th><th>Example task</th><th>Typical model</th></tr></thead><tbody>
+<tr><td>One to one</td><td>a fixed vector</td><td>fixed</td><td>Image classification</td><td>MLP, CNN (weeks 8–9)</td></tr>
+<tr><td>Many to one</td><td>a sequence</td><td>a single value</td><td>Sentiment analysis, spam, time series forecasting</td><td>RNN, encoder Transformer</td></tr>
+<tr><td>One to many</td><td>a single item</td><td>a sequence</td><td>Image captioning, music generation</td><td>CNN followed by an RNN decoder</td></tr>
+<tr><td>Many to many (delayed)</td><td>a sequence</td><td>a sequence (afterwards)</td><td>Translation, summarization: read first, then generate</td><td>seq2seq, Transformer</td></tr>
+<tr><td>Many to many (synchronous)</td><td>a sequence</td><td>a sequence (at every step)</td><td>Labelling video frames, part-of-speech tagging</td><td>RNN, encoder Transformer</td></tr>
+</tbody></table></div>
+<p>There are three generations of models in this field: recurrent networks (RNNs, 1990s; in translation 2014), the attention mechanism (2015), and the Transformer (2017). The page follows this order.</p>
+
+<h2 id="ozyinelemeli-sinir-agi-rnn-gecmisi-bir-gizli-durumda-tasimak">Recurrent neural network (RNN): carrying the past in a hidden state</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>The hidden state: the summary you keep in mind while reading a book</div><p>While reading a novel you interpret every new sentence together with a summary of what you have read so far. After reading the sentence you update your summary and move on to the next sentence. An RNN works exactly like this: the summary in its mind is called the <strong>hidden state</strong> (h), and it is updated at every step together with the new word.</p></div>
+<p>An RNN reads the elements of the sequence one by one. At step t it takes two things: the input of that step, xₜ (for example the vector of a word), and the hidden state left from the previous step, hₜ₋₁. It combines the two and computes the new hidden state. If needed, it also produces an output from the hidden state at every step.</p>
+<div class="formula">hₜ = tanh(W·xₜ + U·hₜ₋₁ + b)<br>ŷₜ = softmax(V·hₜ)</div>
+<p class="formula-legend"><b>Here:</b> xₜ is the input of step t, hₜ₋₁ the hidden state of the previous step, and hₜ the new hidden state. W and U are the weight matrices that carry the input and the previous hidden state into the hidden state; b is the constant term (the bias). tanh is the activation function that squeezes the result between −1 and 1. V is the weight matrix from the hidden state to the output, and the softmax turns the outputs into probabilities. At the first step h₀ is usually the zero vector.</p>
+<div data-widget="fig" data-fig="rnnunroll" data-caption="The RNN unrolled in time. Every box is the same cell; the red arrows carry the hidden state to the next step. The same W, U and V are used at all steps."></div>
+<p>An RNN “unrolled” in time as in the figure looks like a deep network in which every layer is a time step. The important difference is that the <strong>same</strong> weights W, U and V are used at all steps. That is why the number of parameters does not depend on the length of the sequence, and the model processes a sentence of 5 words and one of 50 words with the same weights. Just as a filter is used everywhere in the image in a CNN, here one cell is used at every step of time.</p>
+<p><strong>Why is an RNN better than an MLP?</strong> An MLP needs a fixed number of inputs and does not know their order; it has to learn separate weights for every position. An RNN, on the other hand, can read a sequence of variable length, keeps the order in the hidden state, and since it uses the same weights at every position, it generalizes better with fewer parameters.</p>
+<h3 id="kucuk-bir-ornek-uc-adimda-gizli-durum">A small example: the hidden state over three steps</h3>
+<p>Consider an RNN in which everything is a single number: w = 1, u = 0.5, b = 0, and the initial h₀ = 0. The input sequence is x = (1, 0, −1). In the exam the tanh values are given in the question.</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>What is done at every step</div><ol>
+<li><strong>Sum:</strong> zₜ = w·xₜ + u·hₜ₋₁ + b</li>
+<li><strong>New state:</strong> hₜ = tanh(zₜ)</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Step 1.</strong> z₁ = 1·1 + 0.5·0 = 1, h₁ = tanh(1) = <strong>0.762</strong>.</li>
+<li><strong>Step 2.</strong> Even though the input is 0, the previous state contributes: z₂ = 1·0 + 0.5·0.762 = 0.381, h₂ = tanh(0.381) = <strong>0.363</strong>.</li>
+<li><strong>Step 3.</strong> z₃ = 1·(−1) + 0.5·0.363 = −0.818, h₃ = tanh(−0.818) = <strong>−0.674</strong>.</li>
+</ol>
+<p>In the second step the hidden state did not become zero even though the input was zero: the information of the first word was carried through the weight u. This carried information shrinks at every step as it is multiplied by u; below we will see why this is a problem.</p>
+<h3 id="cift-yonlu-rnn">Bidirectional RNN</h3>
+<p>The meaning of a word can also depend on what comes after it: whether “bank” means the side of a river or a place that keeps money is often made clear by the following words. A <strong>bidirectional RNN</strong> processes the sequence with two RNNs, one reading from the start and one from the end, and puts the two hidden states side by side at every position; in this way every word sees both the left and the right context. It is widely used in speech recognition and tagging, but since it cannot give an output without seeing the whole sequence, it is not suitable for generating text or for real-time prediction.</p>
+
+<h2 id="zamanda-geri-yayilim-bptt-ve-kaybolan-gradyan">Backpropagation through time (BPTT) and the vanishing gradient</h2>
+<p>To train an RNN we first think of the unrolled network as a deep feed-forward network. The whole sequence is processed forwards, the loss of every step is computed, and the total loss is the sum of the losses of all steps. Then the gradients propagate backwards from the end to the start, along the time steps. This is called <strong>backpropagation through time</strong> (BPTT).</p>
+<p>BPTT differs from ordinary backpropagation in two ways. First, the gradient flows along time steps instead of layers. Second, since all steps share the same weights, the gradients computed separately at every step are <strong>added up</strong>, and the shared weight is updated once with this sum.</p>
+<div class="formula">∂L/∂h₁ = ∂L/∂hₜ · (∂hₜ/∂hₜ₋₁) · … · (∂h₂/∂h₁)</div>
+<p class="formula-legend"><b>Here:</b> L is the total loss, hₜ the hidden state of the last step, and h₁ that of the first step. Every factor (∂hₖ/∂hₖ₋₁) shows how much the hidden state at one step changes with respect to the previous one. The gradient that reaches the first step is the product of t − 1 such factors.</p>
+<p>If the size of these factors (|J| in the figure below) is smaller than 1, the product quickly approaches zero: the 15th power of 0.75 is 0.013. This is called the <strong>vanishing gradient</strong>, and as a result a plain RNN cannot learn dependencies more than 10–20 steps away. If the factors are larger than 1, the opposite happens: the 15th power of 1.15 is 8.1, the gradient <strong>explodes</strong>, and the loss becomes NaN.</p>
+<div data-widget="fig" data-fig="gradpow" data-formula="product = |J|ᵗ" data-legend="|J| is the size of the factor at every step, and t is the number of steps the gradient is carried backwards." data-caption="The size of the gradient after being carried t steps back. If the factor is 0.75 it fades, and if it is 1.15 it explodes; it is preserved only when the factor is exactly 1."></div>
+<p>Against the exploding gradient, <strong>gradient clipping</strong> is used: if the length (norm) of the gradient exceeds a threshold chosen in advance, the gradient is shrunk to the threshold length while its direction is kept.</p>
+<div class="formula">if ‖g‖ > c then g ← c · g / ‖g‖</div>
+<p class="formula-legend"><b>Here:</b> g is the vector made of the gradients of all parameters, ‖g‖ its length, and c the chosen clipping threshold. g/‖g‖ is the direction vector of length 1; multiplying it by c makes the length exactly c.</p>
+<p>Gradient clipping only prevents explosion; it does not solve vanishing. The remedy for the vanishing gradient is to change the structure of the cell, and this is what LSTM and GRU do.</p>
+
+<h2 id="lstm-kapilarla-neyin-hatirlanacagina-karar-veren-hucre">LSTM: a cell that decides with gates what to remember</h2>
+<p>We will build the LSTM (Long Short-Term Memory) in three steps, fixing one shortcoming at each step. What distinguishes the LSTM from the plain RNN is that, next to the hidden state, it carries a separate <strong>cell state</strong> (c, the memory).</p>
+<h3 id="1-adim-toplamali-bir-yol">Step 1: an additive path</h3>
+<p>In the plain RNN the new state was found by multiplying the old state by a matrix and passing it through tanh; since there was a multiplication at every step, the gradient faded. The basic idea of the LSTM is to update the memory not by multiplying but by <strong>adding</strong>: cₜ = cₜ₋₁ + gₜ. Here gₜ is the new information to be written into the memory at this step (the candidate). In this case ∂cₜ/∂cₜ₋₁ = 1, and the gradient flows backwards through the memory without being multiplied at all. Hochreiter (1997) called this the “constant error carousel”. The problem is that something is added to the memory at every step but nothing is ever erased, so the memory grows and overflows.</p>
+<h3 id="2-adim-girdi-ve-cikti-kapilari">Step 2: input and output gates</h3>
+<p>To control how much is written into the memory and how much of the memory is given out, we add two “taps”. Each tap is a number between 0 and 1 and is called a <strong>gate</strong>. The input gate iₜ decides how much of the candidate is written, and the output gate oₜ decides how much of the memory is given to the hidden state (outside). Each gate is a small sigmoid neuron that looks at the input and the previous hidden state; its weights are learned in training.</p>
+<h3 id="3-adim-unutma-kapisi-ve-tam-hucre">Step 3: the forget gate and the full cell</h3>
+<p>The last missing piece is being able to erase the memory. The forget gate fₜ chooses how much of the old memory stays: if fₜ = 1 all of it stays, and if fₜ = 0 all of it is erased (Gers et al., 2000). Today “LSTM” means this cell with three gates:</p>
+<div class="formula" style="font-size:1.15rem">fₜ = σ(W_f·[xₜ; hₜ₋₁] + b_f)   iₜ = σ(W_i·[xₜ; hₜ₋₁] + b_i)   oₜ = σ(W_o·[xₜ; hₜ₋₁] + b_o)<br>gₜ = tanh(W_g·[xₜ; hₜ₋₁] + b_g)<br>cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ gₜ<br>hₜ = oₜ ⊙ tanh(cₜ)</div>
+<p class="formula-legend"><b>Here:</b> [xₜ; hₜ₋₁] is the vector made by stacking the input and the previous hidden state. σ is the sigmoid function and squeezes every gate between 0 and 1. fₜ is the forget gate, iₜ the input gate and oₜ the output gate; gₜ is the candidate to be written into the memory (between −1 and 1). cₜ₋₁ is the old and cₜ the new cell state (the memory); hₜ is the new hidden state (the output given out). ⊙ is the element-wise product. Every gate has its own weight matrix W and constant term b.</p>
+<div data-widget="fig" data-fig="lstmcell" data-caption="The LSTM cell. The horizontal path at the top is the cell state (the memory): it is multiplied by the forget gate, and the candidate that passes the input gate is added. The output gate chooses how much of the tanh of the memory is given to the hidden state."></div>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Gate</th><th>The question it asks</th><th>Its place in the equation</th></tr></thead><tbody>
+<tr><td>Forget fₜ</td><td>How much of the old memory should stay?</td><td>fₜ ⊙ cₜ₋₁</td></tr>
+<tr><td>Input iₜ</td><td>How much of the new information should be written?</td><td>iₜ ⊙ gₜ</td></tr>
+<tr><td>Output oₜ</td><td>How much of the memory should be given out?</td><td>oₜ ⊙ tanh(cₜ)</td></tr>
+</tbody></table></div>
+<p><strong>How does a gate keep or discard information?</strong> Since a gate is a sigmoid output, it is a number between 0 and 1, and it is multiplied element by element with the information. A gate close to 1 passes the information unchanged, a gate close to 0 erases it, and a value in between passes it partly. Since the value of the gate depends on the current input and the previous hidden state, the network can learn, for example, to forget the old subject when it sees a new subject in the sentence.</p>
+<p><strong>How does the LSTM solve the vanishing gradient?</strong> The memory is updated by addition, as cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ gₜ. When the gradient goes backwards along this path, it is multiplied only by fₜ at every step; the network can keep fₜ close to 1 for information it needs to remember for a long time and so prevent the gradient from fading. This does not remove the problem completely, but it makes learning long dependencies much easier. For the exploding gradient, gradient clipping is still used.</p>
+<h3 id="bir-lstm-adimini-elle-hesaplamak">Computing one LSTM step by hand</h3>
+<p>Suppose the gate values of a one-dimensional cell have been computed: fₜ = 0.9, iₜ = 0.5, oₜ = 0.8, the candidate gₜ = 0.6, and the old memory cₜ₋₁ = 1.0. Suppose the question gives tanh(1.2) ≈ 0.834.</p>
+<ol class="walk">
+<li><strong>New memory.</strong> 90% of the old memory stays and half of the candidate is added: cₜ = 0.9·1.0 + 0.5·0.6 = 0.9 + 0.3 = <strong>1.2</strong>.</li>
+<li><strong>New hidden state.</strong> 80% of the tanh of the memory is given out: hₜ = 0.8·tanh(1.2) = 0.8·0.834 = <strong>0.667</strong>.</li>
+<li><strong>Interpret the effect of the gates.</strong> If the forget gate were 0, the old memory would be erased completely and cₜ = 0.3. If the input gate were 0, nothing would be written and cₜ = 0.9.</li>
+</ol>
+<div data-widget="lstmstep"></div>
+
+<h2 id="gru-ayni-fikir-iki-kapi">GRU: the same idea with two gates</h2>
+<p>The GRU (Gated Recurrent Unit) is a simplified form of the LSTM. It has no separate cell state; the hidden state hₜ is both the memory and the output. The forget and input gates merge into a single <strong>update gate</strong> (zₜ), and a <strong>reset gate</strong> (rₜ) chooses how much of the past enters the new candidate.</p>
+<div class="formula" style="font-size:1.15rem">rₜ = σ(W_r·[xₜ; hₜ₋₁] + b_r)   zₜ = σ(W_z·[xₜ; hₜ₋₁] + b_z)<br>h′ₜ = tanh(W·[xₜ; rₜ ⊙ hₜ₋₁] + b)<br>hₜ = (1 − zₜ) ⊙ hₜ₋₁ + zₜ ⊙ h′ₜ</div>
+<p class="formula-legend"><b>Here:</b> rₜ is the reset gate; when it is close to 0, the candidate h′ₜ does not see the past, which amounts to saying “start a new sentence”. zₜ is the update gate and gives the mixing ratio between the old state and the new candidate: if zₜ = 0 the old state is kept unchanged, and if zₜ = 1 the candidate replaces it completely. h′ₜ is the candidate hidden state, and ⊙ is the element-wise product.</p>
+<p><strong>Example.</strong> If zₜ = 0.2, hₜ₋₁ = 1 and the candidate h′ₜ = −0.5, then hₜ = 0.8·1 + 0.2·(−0.5) = 0.8 − 0.1 = <strong>0.7</strong>: since the update gate is small, most of the old information was kept.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th></th><th>LSTM</th><th>GRU</th></tr></thead><tbody>
+<tr><td>Number of gates</td><td>3 (forget, input, output)</td><td>2 (reset, update)</td></tr>
+<tr><td>State</td><td>the cell state cₜ and the hidden state hₜ are separate</td><td>only hₜ</td></tr>
+<tr><td>Parameters</td><td>4 groups of weight matrices</td><td>3 groups (about 25% fewer)</td></tr>
+<tr><td>Advantage</td><td>Slightly stronger on long sequences and with plenty of data</td><td>Trains faster and is less prone to overfitting with little data</td></tr>
+<tr><td>Disadvantage</td><td>More parameters, slower</td><td>Since it cannot control the memory separately, it can fall slightly behind on very long dependencies</td></tr>
+</tbody></table></div>
+<p>In practice neither of them is clearly better than the other on every task; usually both are tried.</p>
+
+<h2 id="rnn-lstm-ve-gru-katmaninin-parametre-sayisi">Number of parameters of an RNN, LSTM and GRU layer</h2>
+<p>Every gate (and the candidate) is an ordinary layer that looks at the concatenation of the input and the previous hidden state. The concatenated vector has length d + h and the layer has h outputs. So a gate has h·(d + h) weights and h constant terms. This number is then multiplied by the number of gates.</p>
+<div class="formula" style="font-size:1.2rem">one group = h·(d + h) + h<br>RNN = 1 group   LSTM = 4 groups   GRU = 3 groups</div>
+<p class="formula-legend"><b>Here:</b> d is the size of the input vector and h the size of the hidden state. h·(d + h) is the number of weights in one group, and the final + h is the constant term of every output neuron. The 4 groups in the LSTM are the forget, input and output gates and the candidate; the 3 groups in the GRU are the reset and update gates and the candidate.</p>
+<details class="aside"><summary>Why does PyTorch give a slightly different number? (not asked in the exam)</summary><p>The nn.LSTM and nn.GRU layers of PyTorch keep two separate bias vectors for every group (one on the input side and one on the hidden-state side). That is why the number seen in code is larger by h per group: for the LSTM it is 4·(h·(d + h) + 2h). In the exam, use the formula with a single bias as given in class.</p></details>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Example: input d = 4, hidden h = 3</div><ol>
+<li><strong>One group:</strong> 3·(4 + 3) + 3 = 21 + 3 = 24.</li>
+<li><strong>Plain RNN:</strong> 1·24 = 24.</li>
+<li><strong>LSTM:</strong> 4·24 = 96.</li>
+<li><strong>GRU:</strong> 3·24 = 72.</li>
+</ol></div>
+<div data-widget="rnnparams"></div>
+
+<h2 id="dikkat-mekanizmasi-her-kelime-hangi-kelimelere-bakmali">Attention mechanism: which words should each word look at?</h2>
+<p>In RNN-based translation the encoder compressed the whole sentence into a single hidden state; for long sentences this one vector was not enough. The <strong>attention mechanism</strong> removes this bottleneck: at every step the model looks at all the words and decides by itself how important each one is at that moment. Since the information no longer has to be carried step by step to reach a distant word, the vanishing gradient problem also largely disappears.</p>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Attention: like looking up a topic in a library</div><p>You are looking for a topic in a library. The topic in your mind is the <strong>query</strong> (q). The label on the spine of each book is a <strong>key</strong> (k), and the content of the book is the <strong>value</strong> (v). You compare your query with every label and see how similar they are. Instead of choosing a single book, you take a piece from every book in proportion to its similarity and mix them. This is exactly attention: the similarities turn into weights, and the weights turn into a mixture of the values.</p></div>
+<div class="formula" style="font-size:1.25rem">Attention(Q, K, V) = softmax(Q·Kᵀ / √dₖ) · V</div>
+<p class="formula-legend"><b>Here:</b> Q is the query matrix; each row is the “what am I looking for?” vector qᵢ of a word. K is the key matrix; each row is the “how do I present myself?” vector kⱼ of a word. V is the value matrix; each row is the information vⱼ that a word carries. Kᵀ is the transpose of K; Q·Kᵀ gives all dot products qᵢ·kⱼ (the scores) in one table. dₖ is the size of the key vectors; dividing by √dₖ keeps the scores from growing with the dimension and locking the softmax onto a single word. The softmax is applied to each row separately and turns the scores into weights that sum to 1.</p>
+<p>Before moving to the computation, let us see what happens. Move the query on the plane below: the weight of the key it resembles grows, and the longer the query gets, the harder the choice becomes.</p>
+<div data-widget="attnplay"></div>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Computing attention by hand: 4 steps</div><ol>
+<li><strong>Scores:</strong> the dot product of every query with every key, sᵢⱼ = qᵢ·kⱼ.</li>
+<li><strong>Scale:</strong> divide every score by √dₖ.</li>
+<li><strong>Softmax (row by row):</strong> take eˣ of every value and divide by the row sum: aᵢⱼ = e^(sᵢⱼ/√dₖ) / Σⱼ e^(sᵢⱼ/√dₖ).</li>
+<li><strong>Weighted sum:</strong> zᵢ = Σⱼ aᵢⱼ·vⱼ. This is the new, context-dependent vector of the i-th word.</li>
+</ol></div>
+<h3 id="elle-ornek-uc-kelime-d-2">A worked example: three words, dₖ = 2</h3>
+<p>The words are t₁ = “cat”, t₂ = “mat” and t₃ = “on”. In self-attention the query and the key come from the same words; in this example Q and K are the same and V is different:</p>
+<p class="mat-eq">Q = K = <span class="mat" style="--cols:2"><span>1</span><span>0</span><span>0</span><span>1</span><span>1</span><span>1</span></span>   V = <span class="mat" style="--cols:2"><span>1</span><span>2</span><span>3</span><span>0</span><span>0</span><span>1</span></span></p>
+<p>So q₁ = k₁ = (1, 0), q₂ = k₂ = (0, 1), q₃ = k₃ = (1, 1), and the values are v₁ = (1, 2), v₂ = (3, 0), v₃ = (0, 1). The table of eˣ given in the question is: e⁰ = 1, e^0.707 ≈ 2.028, e^1.414 ≈ 4.113.</p>
+<ol class="walk">
+<li><strong>The score table.</strong> Each row is a query and each column a key. For example s₁₂ = q₁·k₂ = 1·0 + 0·1 = 0 and s₃₃ = q₃·k₃ = 1·1 + 1·1 = 2. The whole table is Q·Kᵀ = <span class="mat" style="--cols:3"><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>1</span><span>1</span><span>1</span><span>2</span></span>.</li>
+<li><strong>Scaling.</strong> Since √2 ≈ 1.414, the 1s become 0.707 and the 2 becomes 1.414: <span class="mat" style="--cols:3"><span>0.707</span><span>0</span><span>0.707</span><span>0</span><span>0.707</span><span>0.707</span><span>0.707</span><span>0.707</span><span>1.414</span></span>.</li>
+<li><strong>Softmax, row 1 (cat).</strong> The eˣ values are 2.028, 1 and 2.028, with sum 5.056. Dividing each by the sum gives the weights <strong>0.401, 0.198, 0.401</strong>.</li>
+<li><strong>Softmax, rows 2 and 3.</strong> In row 2 the eˣ values are 1, 2.028 and 2.028 (sum 5.056), so the weights are <strong>0.198, 0.401, 0.401</strong>. In row 3 they are 2.028, 2.028 and 4.113 (sum 8.169), so the weights are <strong>0.248, 0.248, 0.503</strong> (the slide writes 0.504 because of rounding).</li>
+<li><strong>Outputs.</strong> The output of every word is the weighted sum of the values. z₁ = 0.401·(1, 2) + 0.198·(3, 0) + 0.401·(0, 1) = (0.401 + 0.594, 0.802 + 0.401) = <strong>(0.99, 1.20)</strong>. In the same way z₂ = <strong>(1.40, 0.80)</strong> and z₃ = 0.248·(1, 2) + 0.248·(3, 0) + 0.503·(0, 1) = <strong>(0.99, 1.00)</strong>.</li>
+</ol>
+<p><strong>Interpretation.</strong> The word “on” looks mostly at itself (0.503) and gives equal weight to the other two words; its output is a mixture of the three values. Since the same word gets different weights in a different sentence, it turns into a different vector: the essence of attention is that it changes the representation of a word according to its context.</p>
+<details class="aside code-read"><summary>In code: the same attention computation in four lines (not asked in the exam)</summary><pre class="code">import numpy as np
+Q = K = np.array([[1., 0], [0, 1], [1, 1]])        # cat, mat, on
+V = np.array([[1., 2], [3, 0], [0, 1]])
+S = Q @ K.T / np.sqrt(2)                          # scores, scaled by √dₖ
+A = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)   # softmax row by row
+Z = A @ V                                          # weighted sum of the values
+print(A.round(3))   # [[0.401 0.198 0.401] [0.198 0.401 0.401] [0.248 0.248 0.503]]
+print(Z.round(2))   # [[0.99 1.2] [1.4 0.8] [0.99 1.]]</pre><p class="small">Each of the four steps we did by hand is one line: the scores, the scaling, the softmax and the weighted sum. The outputs are the same as in the hand computation above.</p></details>
+<div data-widget="fig" data-fig="attnflow" data-caption="The attention computation of the third word (“on”): its query is compared with the three keys, the scores are turned into weights by the softmax, and the values are summed with these weights. The thickness of the arrows shows the weight."></div>
+<div data-widget="attention"></div>
+<h3 id="maskeli-nedensel-dikkat">Masked (causal) attention</h3>
+<p>In a model that generates text (such as GPT), a word must not look at future words that have not been generated yet. For this, the scores to the right of each row (the future) in the score table are set to −∞. Since e^(−∞) = 0, these weights become zero after the softmax, and every word looks only at itself and the words before it.</p>
+<p><strong>Example.</strong> With the data above, q₂ (mat) can see only k₁ and k₂. The scaled scores are 0 and 0.707, the eˣ values are 1 and 2.028 with sum 3.028, and the weights become (0.330, 0.670, 0). The output is z₂ = 0.330·(1, 2) + 0.670·(3, 0) = <strong>(2.34, 0.66)</strong>. The first word sees only itself, so z₁ = v₁ = (1, 2). The last word could already see all of them, so its output does not change.</p>
+<h3 id="rnn-ile-dizi-siniflandirmada-dikkat">Attention in sequence classification with an RNN</h3>
+<p>An RNN that classifies a review as positive or negative normally uses only the last hidden state; in a long review the important words at the beginning reach this last state only weakly. When attention is added, a score is computed for the hidden state hₜ of every step, the scores are turned into weights by the softmax, and the classifier receives the weighted sum of all hidden states. In this way the model gives more weight to the steps with decisive words such as “wonderful” or “terrible”, and by looking at the weights one can also roughly see where the model focuses.</p>
+
+<h2 id="transformer-yalniz-dikkatten-kurulan-ag">Transformer: a network built from attention alone</h2>
+<p>The Transformer (Vaswani et al., 2017, “Attention Is All You Need”) drops recurrence completely and processes the sequence with attention layers.</p>
+<ul>
+<li><strong>Self-attention:</strong> Q, K and V are produced from the same sequence with three separate learned matrices: Q = X·W_Q, K = X·W_K, V = X·W_V. Every word looks at all the other words in a single step; the path that took n steps in an RNN is a single step here. Since all words can be processed at the same time, training on a GPU is very fast. The price is the n×n score table: as the sequence grows, the cost grows with n².</li>
+<li><strong>Multi-head attention:</strong> h separate triples (W_Q, W_K, W_V) work in parallel. Every head can learn a different relation (for example, one pairs the subject with the verb, another pairs a pronoun with the noun it refers to); the outputs of the heads are concatenated and mixed with the matrix W_O. Since the size of every head is d/h, the total capacity does not change.</li>
+<li><strong>Positional encoding:</strong> attention on its own does not know the order; swapping the words only swaps the outputs. That is why a vector is produced for every position p and added to the embedding of the word: x′ₚ = xₚ + PEₚ.</li>
+<li><strong>Residual connection and layer normalization:</strong> the input of every sublayer is added to its output (as in ResNet), and the result is normalized with LayerNorm. There is also a small feed-forward network (FFN) applied to every word separately.</li>
+</ul>
+<div class="formula">PE(p, 2i) = sin(p / 10000^(2i/d))   PE(p, 2i + 1) = cos(p / 10000^(2i/d))</div>
+<p class="formula-legend"><b>Here:</b> p is the position of the word in the sentence (0, 1, 2, …), d is the size of the embedding vector, and i is the index of the pair of dimensions: the even dimensions take the sine and the odd ones the cosine. The low dimensions oscillate quickly and the high ones slowly; like the second, minute and hour hands of a clock, all dimensions together give every position a different “fingerprint”. For example, for p = 1 and i = 0 the first two dimensions are sin(1) ≈ 0.841 and cos(1) ≈ 0.540.</p>
+<div data-widget="fig" data-fig="transformer" data-caption="The Transformer. On the left is the encoder block: self-attention and a feed-forward network, each followed by add-and-normalize. On the right is the decoder: masked self-attention, cross-attention that looks at the encoder, and a feed-forward network. The blocks are stacked N times."></div>
+<p>In the <strong>cross-attention</strong> of the decoder the queries come from the decoder and the keys and values come from the encoder: this is how every word produced during translation chooses which words of the source sentence to look at.</p>
+<h3 id="bert-ve-gpt-transformer-in-iki-ailesi">BERT and GPT: the two families of the Transformer</h3>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th></th><th>BERT (2018)</th><th>GPT (2018 and later)</th><th>T5 / BART</th></tr></thead><tbody>
+<tr><td>Architecture</td><td>Encoder only</td><td>Decoder only</td><td>Encoder and decoder</td></tr>
+<tr><td>Attention</td><td>Bidirectional: every word sees the whole sentence</td><td>Causal: every word sees only the past</td><td>Bidirectional in the encoder, causal in the decoder</td></tr>
+<tr><td>Pretraining task</td><td>Predicting the masked word</td><td>Predicting the next word (token)</td><td>Repairing corrupted text</td></tr>
+<tr><td>Where it is strong</td><td>Classification, entity recognition, extracting embeddings</td><td>Text generation, chat, few-shot learning</td><td>Translation, summarization</td></tr>
+<tr><td>How it is used</td><td>Fine-tuning</td><td>Prompting, and fine-tuning if needed</td><td>Fine-tuning</td></tr>
+</tbody></table></div>
+
+<h2 id="kelime-gommeleri-kelimeleri-anlamli-sayilara-cevirmek">Word embeddings: turning words into meaningful numbers</h2>
+<p>The simplest way to give a word to a model is <strong>one-hot</strong> encoding: if the vocabulary has 50,000 words, every word is a vector of length 50,000 that is 1 only at its own position. This has two problems. First, the vectors are very long and almost entirely zero. Second, the distance between any two words is the same: “cat” is as far from “dog” as it is from “stock market”, so the vectors carry no meaning.</p>
+<p>An <strong>embedding vector</strong> represents every word with a dense vector of 100 to 1000 dimensions. These vectors are learned so that words appearing in similar contexts fall close to each other. In this way the size shrinks, and similarity of meaning turns into geometric closeness; something the model learns for “cat” partly carries over to “dog” as well.</p>
+<h3 id="word2vec-bir-kelimeyi-komsularindan-tanimak">Word2Vec: knowing a word by its neighbours</h3>
+<p>Word2Vec is based on the idea that “you shall know a word by the company it keeps”. For every word in the text, training pairs are produced from the neighbours inside the window around it, and a shallow network is trained to predict these pairs. Nobody writes the labels; they come from the text itself, so this is <strong>self-supervised</strong> learning.</p>
+<ul>
+<li><strong>Skip-gram:</strong> the input is the centre word and the label is one neighbour in the window. Every (centre, neighbour) pair is a separate training example.</li>
+<li><strong>CBOW:</strong> the input is all the neighbours in the window and the label is the word in the middle.</li>
+</ul>
+<p>The structure of the network is very simple: the input is a one-hot word, a table W of size V×d leads to a d-dimensional hidden layer, and from there a matrix of size d×V gives a softmax over the whole vocabulary. When training is finished, every row of W is the embedding vector of a word.</p>
+<div data-widget="fig" data-fig="w2vwin" data-caption="Skip-gram pairs with window = 2. When the centre word is fixed, two neighbours are taken in each direction and four training pairs are produced."></div>
+<div data-widget="w2v"></div>
+<p><strong>Vector arithmetic.</strong> In well-learned embeddings the word closest to the vector “king − man + woman” turns out to be “queen”. This shows that meaningful <strong>directions</strong> form in the space: the difference vector going from “man” to “woman” is almost the same as the one going from “king” to “queen”. In other words, relations such as gender, plurality or capital-country are expressed approximately by fixed directions in the embedding space.</p>
+<p><strong>Sentence embeddings</strong> are obtained by averaging the word vectors or with models trained for this job, such as SentenceBERT. Embeddings are used for searching similar texts, clustering (week 11), RAG, and as features for classification. The output just before the last layer of a pretrained image or text model can likewise be taken as an embedding and used as the input of another model.</p>
+<h3 id="kosinus-benzerligi-iki-vektorun-yonu-ne-kadar-ayni">Cosine similarity: how much do two vectors point the same way?</h3>
+<div class="formula" style="font-size:1.25rem">cos(u, v) = (u·v) / (‖u‖ · ‖v‖)</div>
+<p class="formula-legend"><b>Here:</b> u and v are the two vectors being compared. u·v is the dot product, that is, the sum of the products of the corresponding components. ‖u‖ = √(u₁² + u₂² + …) is the length of the vector. The result is between −1 and 1: 1 means the same direction, 0 means perpendicular (unrelated), and −1 means the opposite direction.</p>
+<p><strong>Example.</strong> Let the 3-dimensional embeddings of three words be cat = (2, 1, 0), dog = (1, 2, 0) and stock market = (0, 1, 3).</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>What is done for every pair</div><ol>
+<li><strong>Dot product:</strong> multiply the corresponding components and add them up.</li>
+<li><strong>Lengths:</strong> for every vector, the square root of the sum of the squares of the components.</li>
+<li><strong>Divide:</strong> divide the dot product by the product of the two lengths.</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Lengths.</strong> ‖cat‖ = √(4 + 1) = √5 ≈ 2.236, ‖dog‖ = √5 ≈ 2.236, and ‖stock market‖ = √(1 + 9) = √10 ≈ 3.162.</li>
+<li><strong>Cat and dog.</strong> The dot product is 2·1 + 1·2 + 0 = 4. The cosine is 4/(2.236·2.236) = 4/5 = <strong>0.80</strong>.</li>
+<li><strong>Cat and stock market.</strong> The dot product is 0 + 1 + 0 = 1. The cosine is 1/(2.236·3.162) = 1/7.071 = <strong>0.14</strong>.</li>
+<li><strong>Dog and stock market.</strong> The dot product is 0 + 2 + 0 = 2. The cosine is 2/7.071 = <strong>0.28</strong>.</li>
+</ol>
+<p>Cat and dog are the most similar pair. The cosine measures the <strong>direction, not the length</strong> of the vectors: the cosine between (2, 1, 0) and (4, 2, 0) is 1. The vectors of frequent words and long documents are longer; the Euclidean distance counts this length difference as a penalty, while the cosine does not. This is why the cosine is preferred when comparing texts and documents.</p>
+<div data-widget="fig" data-fig="cosangle" data-caption="Cosine similarity looks at the angle between the vectors. a and 2a point in the same direction (cosine 1) but their Euclidean distance is large; b is closer to a but points in a different direction."></div>
+<div data-widget="cosine"></div>
+<h3 id="gommeler-ne-ogrenir-toplumsal-onyargi">What do embeddings learn? <span class="no-gl">Social bias</span></h3>
+<p class="no-gl">Embeddings learn meaning from usage; they also learn the social patterns in the training texts and can even sharpen them. When occupation words are projected onto the “she − he” direction, nurse and librarian come out at one end and captain and philosopher at the other (Bolukbasi, 2016). In Turkish the pronoun “<span lang="tr">o</span>” has no gender, but translation models can translate “<span lang="tr">o bir hemşire</span>” as “she is a nurse” and “<span lang="tr">o bir mühendis</span>” as “he is an engineer”. The remedies are removing the bias direction by projection (which works partly), auditing the data, and reporting it in the model card. Projects that use embeddings as features are asked for a fairness measurement.</p>
+<h3 id="on-egitilmis-modeller-ve-ince-ayar">Pretrained models and fine-tuning</h3>
+<p>A large model is pretrained once on a very large unlabelled text (with masked or next-word prediction). Then a classification layer is added on top on small labelled data, and the model is <strong>fine-tuned</strong> for 2–5 epochs with a low learning rate (1e-5 to 5e-5); if the rate is large, the knowledge from pretraining is erased. Cheaper routes are freezing the model and training logistic regression on top of the embeddings, or training only small additional matrices with LoRA (low-rank adaptation). The result is always compared with a simple baseline such as TF-IDF (a bag of words that weighs words by their frequency in the document and their rarity) with logistic regression.</p>
+
+<h2 id="buyuk-dil-modelleri-llm-ve-makine-ogrenmesi-is-akisinda-kullanimi">Large language models (LLMs) and their use in the machine learning workflow</h2>
+<p>An LLM is trained in three stages:</p>
+<ol>
+<li><strong>Pretraining:</strong> next-token prediction on trillions of tokens. The result is a “base model” that can complete text but does not follow instructions.</li>
+<li><strong>Instruction tuning (SFT):</strong> supervised fine-tuning on tens of thousands of (instruction, good answer) pairs. The model learns to answer questions.</li>
+<li><strong>Reinforcement learning from human feedback (RLHF):</strong> people choose the better of two answers, a reward model is trained with these preferences, and the language model is improved with reinforcement learning (week 12) so that it increases this reward.</li>
+</ol>
+<p>As parameters, data and compute grow together, the loss falls regularly (scaling laws). Large models can grasp a task from a few examples in the prompt without any weight changing; this is called <strong>in-context learning</strong>.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Use</th><th>How?</th><th>What to watch out for</th></tr></thead><tbody>
+<tr><td>Feature extraction</td><td>Turning the text into an embedding vector and giving it to a classical model (review, 768-dimensional vector, logistic regression).</td><td>Cheap, fast and interpretable.</td></tr>
+<tr><td>Labelling</td><td>Producing preliminary labels with a zero-shot or few-shot prompt and having a person check them.</td><td>LLM labels are noisy; the validation set must be labelled by people.</td></tr>
+<tr><td>RAG (retrieval-augmented generation)</td><td>Searching for the question with embeddings, adding the documents found to the prompt and having the answer generated.</td><td>For knowledge that is not in the model or is recent; it can cite sources.</td></tr>
+</tbody></table></div>
+<p>The rule of choice is this: if there is plenty of labelled data, train a small model; if there is little data, use embeddings and a simple model; if there are no labels at all, start with an LLM prompt. In every case, measure the LLM output on your own test set. The main risks are producing fluent but wrong content (hallucination), the test data being present in the pretraining data (contamination), sending private data to an outside service (data protection law, KVKK), cost and latency, results that cannot be reproduced as the model version changes, and performance that can be lower in languages such as Turkish.</p>
+
+<h2 id="sinav-tipi-problemler-ve-adim-adim-cozumleri">Exam-style problems with step-by-step solutions</h2>
+<h3 id="problem-1-yeni-bir-sorgunun-dikkat-agirliklari">Problem 1: The attention weights of a new query</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(week 10 in class)</span></div><p>The keys are k₁ = (1, 0), k₂ = (0, 1), k₃ = (1, 1); the values are v₁ = (1, 2), v₂ = (3, 0), v₃ = (0, 1); dₖ = 2. Find the attention weights and the output for the new query q = (2, 0). When q = (1, 0), the weights were (0.40, 0.20, 0.40); what changed? (e^1.414 ≈ 4.113)</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Formulas used</div><ol>
+<li><strong>Score:</strong> sⱼ = q·kⱼ / √dₖ</li>
+<li><strong>Weight:</strong> aⱼ = e^(sⱼ) / Σ e^(sⱼ)</li>
+<li><strong>Output:</strong> z = Σ aⱼ·vⱼ</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Dot products.</strong> q·k₁ = 2·1 + 0·0 = 2, q·k₂ = 0, and q·k₃ = 2·1 + 0·1 = 2.</li>
+<li><strong>Scaling.</strong> Dividing by √2 gives 1.414, 0 and 1.414.</li>
+<li><strong>Softmax.</strong> The eˣ values are 4.113, 1 and 4.113, with sum 9.226. The weights are 4.113/9.226 = <strong>0.446</strong>, 1/9.226 = <strong>0.108</strong>, and again <strong>0.446</strong>.</li>
+<li><strong>Output.</strong> z = 0.446·(1, 2) + 0.108·(3, 0) + 0.446·(0, 1) = (0.446 + 0.324, 0.892 + 0.446) = <strong>(0.77, 1.34)</strong>.</li>
+<li><strong>Interpretation.</strong> When the query doubled, the scores doubled too, and the weights sharpened from (0.40, 0.20, 0.40) to (0.45, 0.11, 0.45). As the scores grow, the softmax starts to lock onto a single option; dividing by √dₖ is there to balance the growth of the scores as the dimension grows.</li>
+</ol></div></details>
+<h3 id="problem-2-en-yakin-cumleyi-kosinusle-bulmak">Problem 2: Finding the closest sentence with the cosine</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(week 10 in class)</span></div><p>The bag-of-words vectors have four dimensions (price, shipping, fast, problem). The query is s₀ = “shipping fast” = (0, 1, 1, 0). The candidates are s₁ = “price shipping” = (1, 1, 0, 0), s₂ = “price fast” = (1, 0, 1, 0) and s₃ = “shipping fast problem” = (0, 1, 1, 1). Which sentence is closest to the query? Does the Euclidean distance give the same ranking?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Formulas used</div><ol>
+<li><strong>Cosine:</strong> cos(u, v) = u·v / (‖u‖·‖v‖)</li>
+<li><strong>Euclidean distance:</strong> √(Σ (uᵢ − vᵢ)²)</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Lengths.</strong> ‖s₀‖ = ‖s₁‖ = ‖s₂‖ = √2 ≈ 1.414 and ‖s₃‖ = √3 ≈ 1.732.</li>
+<li><strong>s₁.</strong> The dot product is 0·1 + 1·1 + 1·0 + 0·0 = 1, and the cosine is 1/(1.414·1.414) = 1/2 = <strong>0.50</strong>.</li>
+<li><strong>s₂.</strong> The dot product is 1, and the cosine is again <strong>0.50</strong>.</li>
+<li><strong>s₃.</strong> The dot product is 0 + 1 + 1 + 0 = 2, and the cosine is 2/(1.414·1.732) = 2/2.449 = <strong>0.82</strong>. The closest sentence is s₃.</li>
+<li><strong>Check with the Euclidean distance.</strong> s₀ − s₁ = (−1, 0, 1, 0), so the distance is √2 ≈ 1.41; it is also 1.41 for s₂; s₀ − s₃ = (0, 0, 0, −1), so the distance is 1. Here the two measures give the same ranking. In long documents, however, the Euclidean distance penalizes length while the cosine does not, so the rankings can differ.</li>
+</ol></div></details>
+<h3 id="problem-3-word2vec-egitim-ciftleri">Problem 3: Word2Vec training pairs</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(week 10 in class; also in the list of past final questions)</span></div><p>The sentence is “the student likes to study before exams” (7 words), and the window is 2. (a) Write and count the skip-gram pairs. (b) What is the CBOW example for “likes”? (c) What changes when the window is 5? (d) Who wrote the labels?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>What is done for every word</div><ol>
+<li>Choose the word as the centre; take at most 2 neighbours on its left and 2 on its right (fewer remain at the ends of the sentence).</li>
+<li><strong>Skip-gram:</strong> write a separate (centre, neighbour) pair for every neighbour.</li>
+<li><strong>CBOW:</strong> all the neighbours are the input and the centre is the label.</li>
+</ol></div>
+<ol class="walk parts">
+<li><strong>(a)</strong> the: (the, student), (the, likes). student: (student, the), (student, likes), (student, to). likes: (likes, the), (likes, student), (likes, to), (likes, study). to: (to, student), (to, likes), (to, study), (to, before). study: (study, likes), (study, to), (study, before), (study, exams). before: (before, to), (before, study), (before, exams). exams: (exams, study), (exams, before). The neighbour counts are 2 + 3 + 4 + 4 + 4 + 3 + 2 = <strong>22 pairs</strong>.</li>
+<li><strong>(b)</strong> The input is (the, student, to, study) and the label is <strong>likes</strong>.</li>
+<li><strong>(c)</strong> Every word takes more neighbours, the number of pairs grows and the context loosens; the embeddings reflect more strongly that words occur in the same topic (topical similarity). A small window, on the other hand, brings syntactic similarity to the front.</li>
+<li><strong>(d)</strong> Nobody: the labels came from the text itself. This is self-supervised learning. The next-word prediction of GPT is the same idea in a form that uses only the left context.</li>
+</ol>
+<p class="small">The phrase “2-gram neighbourhood” in the list of past final questions means 1 neighbour in each direction (window = 1). In a sentence of 7 words this gives 2·(7 − 1) = 12 skip-gram pairs.</p></div></details>
+<h3 id="problem-4-lstm-ve-gru-katmaninin-parametre-sayisi">Problem 4: The number of parameters of an LSTM and a GRU layer</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(week 10 in class)</span></div><p>For a layer with input size 128 and hidden size 256, find the number of parameters of a plain RNN, an LSTM and a GRU.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Formula used</div><ol>
+<li><strong>One group:</strong> h·(d + h) + h; the RNN has 1 group, the LSTM 4 and the GRU 3.</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Concatenated input.</strong> d + h = 128 + 256 = 384.</li>
+<li><strong>One group.</strong> 256·384 + 256 = 98,304 + 256 = 98,560.</li>
+<li><strong>Plain RNN.</strong> 1·98,560 = <strong>98,560</strong>.</li>
+<li><strong>LSTM.</strong> 4·98,560 = <strong>394,240</strong>.</li>
+<li><strong>GRU.</strong> 3·98,560 = <strong>295,680</strong>, which is 25% less than the LSTM.</li>
+</ol></div></details>
+<h3 id="problem-5-maskeli-gpt-tarzi-dikkat">Problem 5: Masked (GPT-style) attention</h3>
+<div class="problem"><div class="ptitle">Question <span class="muted small">(week 10 in class)</span></div><p>Use the data of the worked example: the queries and keys are q₁ = k₁ = (1, 0), q₂ = k₂ = (0, 1), q₃ = k₃ = (1, 1); the values are v₁ = (1, 2), v₂ = (3, 0), v₃ = (0, 1); dₖ = 2 (cat, mat, on). A GPT-style causal mask is applied, so every word can look only at itself and the words before it. Find the weights and the output of every word.</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>What is done in every row</div><ol>
+<li>Set the future scores (to the right) to −∞; their weight becomes 0.</li>
+<li>Apply the softmax to the remaining scores and take the weighted sum of the values.</li>
+</ol></div>
+<ol class="walk">
+<li><strong>Cat.</strong> It sees only itself: the weights are (1, 0, 0) and the output is z₁ = v₁ = <strong>(1, 2)</strong>.</li>
+<li><strong>Mat.</strong> It sees k₁ and k₂. The scaled scores are 0 and 0.707, the eˣ values are 1 and 2.028, and their sum is 3.028. The weights are (0.330, 0.670, 0). The output is z₂ = 0.330·(1, 2) + 0.670·(3, 0) = (0.330 + 2.010, 0.660) = <strong>(2.34, 0.66)</strong>.</li>
+<li><strong>On.</strong> Since it could already see all the words, the mask changes nothing: the weights are (0.248, 0.248, 0.503) and the output is <strong>(0.99, 1.00)</strong>.</li>
+</ol></div></details>
+<h3 id="problem-6-kavram-sorulari-gecmis-final-listesi">Problem 6: Concept questions (list of past final questions)</h3>
+<div class="problem"><div class="ptitle">Question</div><p>(a) How does the hidden state carry past information? (b) How does BPTT differ from ordinary backpropagation? (c) Write the gates of the LSTM and their roles. (d) What is one advantage and one disadvantage of the GRU compared with the LSTM? (e) Which limits of one-hot encoding do embeddings overcome?</p></div>
+<details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body">
+<ol class="walk parts">
+<li><strong>(a)</strong> At every step the new hidden state is computed from the input of that step and the previous hidden state: hₜ = tanh(W·xₜ + U·hₜ₋₁ + b). In this way hₜ carries a compressed summary of all the inputs up to that moment.</li>
+<li><strong>(b)</strong> The network is unrolled in time, and the gradient propagates backwards along the time steps. Since all steps share the same weights, the gradients of all steps are added up and the shared weight is updated once. In long sequences the gradient passes through many factors, so it can vanish or explode.</li>
+<li><strong>(c)</strong> The forget gate decides how much of the old memory stays, the input gate decides how much of the new candidate is written into the memory, and the output gate decides how much of the memory is given to the hidden state. All of them are sigmoid outputs between 0 and 1 and are multiplied element by element with the information.</li>
+<li><strong>(d)</strong> The advantage is fewer parameters (3 groups instead of 4), faster training and better generalization with little data. The disadvantage is that, since it has no separate cell state, it cannot control the memory as finely as the LSTM; it can fall slightly behind on very long dependencies.</li>
+<li><strong>(e)</strong> One-hot vectors are as long as the vocabulary and sparse, and the distance between any two words is the same. Embeddings are short and dense, and since they place words with similar meanings close to each other, similarity and relations (king − man + woman ≈ queen) are expressed geometrically.</li>
+</ol></div></details>
+
+<h3 id="sinirsiz-alistirma">Unlimited practice</h3>
+<p>The generator below produces a new question from this week's calculation patterns every time you press it. Write your answer and check it; if you get stuck, the solution opens in the same order as the steps on the page.</p>
+<div data-widget="drill" data-week="10"></div>
+<h2 id="sinavda-sik-yapilan-hatalar">Common mistakes in the exam</h2>
+<ul class="mistakes">
+<li><strong>Applying the softmax column by column.</strong> In attention the softmax is applied to each row (each query) separately; the weights of every row must sum to 1.</li>
+<li><strong>Forgetting to divide by √dₖ.</strong> If you take the softmax without scaling the scores, the weights come out wrong. dₖ is the size of the key vectors, not the number of words.</li>
+<li><strong>Summing the keys in the output.</strong> The weighted sum is taken over the value vectors (v), not the keys (k).</li>
+<li><strong>Forgetting the lengths in the cosine.</strong> The dot product alone is not a similarity; it must be divided by the product of the two lengths.</li>
+<li><strong>Forgetting the hidden state in the LSTM parameter count.</strong> The gates look not only at the input but also at the previous hidden state, so d + h is used instead of d. The number of gate groups is 4 in the LSTM (three gates and the candidate) and 3 in the GRU.</li>
+<li><strong>Counting the ends of the sentence wrongly in Word2Vec.</strong> The first and last words have no neighbours on one side; count the neighbours of every centre word separately.</li>
+<li><strong>Writing that gradient clipping solves the vanishing gradient.</strong> Clipping only prevents explosion; the remedy for vanishing is cells with additive paths such as LSTM and GRU, or attention.</li>
+</ul>
+
+<h2 id="ayarlar-degisince-ne-olur-hiperparametre-tablosu">What happens when a setting changes? (hyperparameter table)</h2>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>As it grows</th><th>Bias</th><th>Variance</th><th>Overfitting</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Hidden size / number of layers (RNN, Transformer)</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>the capacity grows; dropout is a must with little data</td></tr>
+<tr><td>Embedding size d</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>100–1000 is typical</td></tr>
+<tr><td>Context window / sequence length</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>the cost of attention grows with n²</td></tr>
+<tr><td>Number of attention heads h (d fixed)</td><td>no change</td><td>no change</td><td>no change</td><td>every head has size d/h; the capacity is the same</td></tr>
+<tr><td>Dropout rate</td><td class="up">increases</td><td class="down">decreases</td><td class="down">decreases</td><td>0.1–0.3 is typical; too large causes underfitting</td></tr>
+<tr><td>Number of fine-tuning epochs</td><td class="down">decreases</td><td class="up">increases</td><td class="up">increases</td><td>watch the validation loss with early stopping</td></tr>
+<tr><td>Fine-tuning learning rate</td><td>no change</td><td class="up">increases</td><td class="up">increases</td><td>if large, the knowledge from pretraining is erased</td></tr>
+<tr><td>Gradient clipping threshold</td><td>no change</td><td>decreases with a small threshold</td><td>no change</td><td>prevents explosion, does not solve vanishing</td></tr>
+</tbody></table></div>
+
+<h2 id="kendini-sina-kisa-sorular">Self-check: short questions</h2>
+<div class="quiz" data-answer="2"><p>Which statement is true about the weights of all time steps in a plain RNN?</p><ol>
+<li data-why="If that were so, the number of parameters would grow with the length of the sequence.">Every step has its own weights</li>
+<li data-why="">All steps share the same W, U and V</li>
+<li data-why="All steps are trained; their gradients are added up.">Only the weights of the last step are trained</li>
+<li data-why="The sharing does not depend on the length of the sequence.">The weights are shared only in short sequences</li></ol><div class="explain">An RNN reuses the same cell at every step, so the number of parameters does not depend on the length of the sequence. In BPTT the gradient of every step is computed, and the shared weight is updated with the sum of these gradients.</div></div>
+<div class="quiz" data-answer="3"><p>How does the LSTM mainly ease the vanishing gradient?</p><ol>
+<li data-why="Clipping works against explosion.">With gradient clipping</li>
+<li data-why="The sigmoid is used in the gates, but that is not the main reason.">By making all activations sigmoid</li>
+<li data-why="">Thanks to a path that updates the memory by addition (cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ gₜ)</li>
+<li data-why="The hidden size does not solve the problem.">By enlarging the hidden size</li></ol><div class="explain">Instead of being multiplied by a matrix at every step, the cell state is updated by adding new information to fₜ times the old value. When the gradient goes back along this path, it is multiplied only by fₜ; by keeping fₜ close to 1, the network can preserve the information and the gradient for a long time.</div></div>
+<div class="quiz" data-answer="1"><p>Which gate of the LSTM answers the question “how much of the old memory should stay?”</p><ol>
+<li data-why="">The forget gate fₜ</li>
+<li data-why="The input gate controls writing the new information.">The input gate iₜ</li>
+<li data-why="The output gate controls giving the memory out.">The output gate oₜ</li>
+<li data-why="The reset gate belongs to the GRU.">The reset gate rₜ</li></ol><div class="explain">The forget gate fₜ is multiplied element by element with the old memory cₜ₋₁: if it is 1 the memory stays unchanged, and if it is 0 the memory is erased.</div></div>
+<div class="quiz" data-answer="4"><p>What is the number of parameters of a GRU layer with input size 10 and hidden size 20?</p><ol>
+<li data-why="This is the number for a plain RNN.">620</li>
+<li data-why="This is the number for an LSTM.">2,480</li>
+<li data-why="You forgot the hidden state: d + h must be used.">3·(20·10 + 20) = 660</li>
+<li data-why="">3·(20·30 + 20) = 1,860</li></ol><div class="explain">One group has h·(d + h) + h = 20·30 + 20 = 620 parameters. Since the GRU has three groups (reset, update and candidate), the total is 3·620 = 1,860.</div></div>
+<div class="quiz" data-answer="2"><p>Why are the scores divided by √dₖ in attention?</p><ol>
+<li data-why="The softmax ensures that the sum is 1.">To make the weights sum to 1</li>
+<li data-why="">So that the dot products do not grow with the dimension and lock the softmax onto a single word</li>
+<li data-why="Negative scores are not a problem for the softmax.">To get rid of negative scores</li>
+<li data-why="It does not change the cost.">To reduce the computational cost</li></ol><div class="explain">The dot product of two vectors of dimension dₖ grows as the dimension increases. With large scores the softmax gives almost all the weight to the largest score, and the gradients become small. Dividing by √dₖ keeps the scores in a reasonable range.</div></div>
+<div class="quiz" data-answer="3"><p>Which statement is true for the vectors u = (1, 0) and v = (3, 0)?</p><ol>
+<li data-why="The cosine looks at the direction, not the length.">The cosine similarity is 1/3</li>
+<li data-why="The Euclidean distance is 2.">The Euclidean distance is 0</li>
+<li data-why="">The cosine similarity is 1 and the Euclidean distance is 2</li>
+<li data-why="They point in the same direction.">The cosine similarity is 0</li></ol><div class="explain">The two vectors point in the same direction: the dot product is 3, the lengths are 1 and 3, and the cosine is 3/3 = 1. The Euclidean distance, however, is √((3 − 1)² + 0²) = 2. The cosine ignores the difference in length.</div></div>
+<div class="quiz" data-answer="1"><p>What is the main difference between BERT and GPT?</p><ol>
+<li data-why="">BERT is encoder-only and looks in both directions; GPT is decoder-only and sees only the past</li>
+<li data-why="Both are Transformers.">BERT is an RNN and GPT is a Transformer</li>
+<li data-why="It is the other way round: BERT predicts the masked word and GPT the next word.">BERT predicts the next word and GPT the masked word</li>
+<li data-why="Both use attention.">Only GPT uses attention</li></ol><div class="explain">BERT learns to predict the masked words by seeing the whole sentence, so it is strong in classification and in extracting embeddings. GPT predicts the next word by seeing only the previous words at each position, so it is suited to generating text.</div></div>
+<div class="quiz" data-answer="4"><p>Why is positional encoding added to the Transformer?</p><ol>
+<li data-why="It does not reduce the parameters.">To reduce the number of parameters</li>
+<li data-why="The mask does that.">To hide the future words</li>
+<li data-why="Normalization is the job of LayerNorm.">To normalize the embeddings</li>
+<li data-why="">Because attention on its own does not know the order of the words</li></ol><div class="explain">Attention works as if it were looking at a set: swapping the words only swaps the outputs. When a vector specific to every position is added to the embedding, the model can distinguish the order.</div></div>
+<div class="quiz" data-answer="2"><p>How many skip-gram pairs does a sentence of 5 words give with window = 1?</p><ol>
+<li data-why="The end words have only one neighbour, but every word must be counted.">5</li>
+<li data-why="">8</li>
+<li data-why="This would be for window = 2 (2 + 3 + 4 + 3 + 2 = 14).">14</li>
+<li data-why="Every word takes at most 2 neighbours.">10</li></ol><div class="explain">The two words at the ends have one neighbour each and the three words in the middle have two each: 1 + 2 + 2 + 2 + 1 = 8. In general, with window 1, n words give 2·(n − 1) pairs.</div></div>
+<div class="quiz" data-answer="3"><p>Which problem does gradient clipping solve?</p><ol>
+<li data-why="Clipping does not enlarge small gradients.">The vanishing gradient</li>
+<li data-why="It is not directly related to overfitting.">Overfitting</li>
+<li data-why="">The exploding gradient</li>
+<li data-why="Order information is the job of positional encoding.">The loss of order information</li></ol><div class="explain">When the length of the gradient exceeds a threshold, the gradient is shrunk to the threshold length while its direction is kept. In this way a single large step cannot ruin the weights. Since it does not touch small gradients, it does not solve the vanishing gradient.</div></div>
+
+</div></main>
+
+</body>
+</html>
