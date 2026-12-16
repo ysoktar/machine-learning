@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice generator · Machine Learning</title>
+<meta name="description" content="Unlimited random questions of the exam computation types, with answer checking.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="drill">
+<main><div class="content">
+
+<h1>Practice generator</h1>
+<p class="lead">Unlimited random questions of the computation types in the exam. Type your answers in the boxes (3 decimals are enough, a comma also works) and press <strong>Check</strong>; if you get stuck, open the solution. Every question has a number: entering the same number brings the same question (you can share it with a friend).</p>
+
+<div data-widget="drill"></div>
+
+<h2 id="hangi-soru-turunden-kac-tane-cozmelisin">How many questions of each type to solve</h2>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Exam section</th><th>Types in the generator</th></tr></thead>
+<tbody>
+<tr><td>B: decision tree (17 p)</td><td>Information gain (ID3 root). Then try building the whole tree in the <a href="w5-trees.html">ID3 tool</a>.</td></tr>
+<tr><td>C: update step (17 p)</td><td>Perceptron, one epoch; logistic regression step; least squares; softmax</td></tr>
+<tr><td>D: kNN and metrics (17 p)</td><td>kNN by hand, confusion matrix and metrics, ROC-AUC, min-max and z-score</td></tr>
+<tr><td>E: SVM (17 p)</td><td>SVM: f(x), distance, hinge. For w and b in 2D, click your own points into the <a href="w7-svm.html#iki-boyutta-w-ve-b-yi-elle-bulmak-sinav-kalibi">hard-margin tool</a>.</td></tr>
+<tr><td>Short questions</td><td>Majority vote, an AdaBoost round; also the <a href="hyper.html">hyperparameter table</a></td></tr>
+</tbody></table></div>
+<p class="small muted">The questions are generated at random, so the numbers are sometimes a little uglier to compute by hand than in the exam; the method is the same. Your score is stored only in this browser.</p>
+
+</div></main>
+</body>
+</html>
