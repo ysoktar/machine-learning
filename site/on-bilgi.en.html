@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math background · Machine Learning</title>
+<meta name="description" content="The logarithms, vectors, derivatives and probability this course needs, with how to do each by hand.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="on-bilgi">
+<main><div class="content">
+
+<h1>Math background</h1>
+<p class="lead">The math this course needs in the exam is small but used every week: logarithms, exponentials, vectors and the dot product, distance, derivatives and the chain rule, and a little probability. Since there is no calculator, we also show <strong>how each one is done by hand</strong>. If you know the topic, skip this page; come back here if you get stuck somewhere.</p>
+
+<h2 id="formullerdeki-sembolleri-okumak">Reading the symbols in formulas</h2>
+<p>The same few symbols come up again and again in books and slides. If you can read a formula aloud, you have understood half of it.</p>
+<div class="table-wrap"><table class="simple">
+<thead><tr><th>Symbol</th><th>How to read it</th><th>Meaning and example</th></tr></thead>
+<tbody>
+<tr><td class="m">Σᵢ aᵢ</td><td>“the sum of the a's over i”</td><td>Σᵢ₌₁³ aᵢ = a₁ + a₂ + a₃. E.g. Σ(1, 4, 5) = 10.</td></tr>
+<tr><td class="m">∏ᵢ aᵢ</td><td>“product”</td><td>∏(2, 3, 4) = 24. Used when counting hypotheses.</td></tr>
+<tr><td class="m">x̄, μ</td><td>“x bar”, “mu”: the mean</td><td>x̄ = (1/n)Σxᵢ. For (2, 4, 6) it is 4.</td></tr>
+<tr><td class="m">σ, σ²</td><td>“sigma”: standard deviation, variance</td><td>the average distance of the data from the mean (see below). Note: <em>σ(z)</em> is the same letter but means the sigmoid function; the context makes it clear.</td></tr>
+<tr><td class="m">x, <strong>x</strong></td><td>vector</td><td>the features of one example: x = (age, income) = (34, 9500).</td></tr>
+<tr><td class="m">xᵢ, xⱼ, x⁽ⁱ⁾</td><td>subscript</td><td>usually xᵢ is the i-th example and xⱼ the j-th feature. It varies between slides; check the table.</td></tr>
+<tr><td class="m">ŷ</td><td>“y hat”</td><td>the model's <em>prediction</em>; y is the true value.</td></tr>
+<tr><td class="m">w, b</td><td>weight, bias</td><td>the numbers the model learns: ŷ = w·x + b.</td></tr>
+<tr><td class="m">η</td><td>“eta”: learning rate</td><td>how far to move at each step (such as 0.1).</td></tr>
+<tr><td class="m">λ, C</td><td>“lambda”, “C”</td><td>regularization strength; C = 1/λ (scikit-learn, SVM).</td></tr>
+<tr><td class="m">‖w‖</td><td>“the norm (length) of w”</td><td>√(w₁² + w₂² + …). ‖(3, 4)‖ = 5.</td></tr>
+<tr><td class="m">∂L/∂w</td><td>“the partial derivative of L with respect to w”</td><td>how much does the loss L change when w increases a little?</td></tr>
+<tr><td class="m">∇L</td><td>“nabla L”: the gradient</td><td>the vector of all partial derivatives; the direction in which the loss increases fastest.</td></tr>
+<tr><td class="m">argmin</td><td>“the value that makes it smallest”</td><td>argmin<sub>w</sub> L(w): the w that makes L smallest (not the value of L itself).</td></tr>
+<tr><td class="m">𝟙[condition]</td><td>indicator</td><td>1 if the condition is true, 0 otherwise. 𝟙[y ≠ ŷ] = is it an error?</td></tr>
+<tr><td class="m">⌊x⌋</td><td>floor</td><td>round down: ⌊3.7⌋ = 3 (CNN output size).</td></tr>
+<tr><td class="m">∧, ∨, ¬</td><td>and, or, not</td><td>Boolean expressions (week 8).</td></tr>
+<tr><td class="m">P(A | B)</td><td>“the probability of A given B”</td><td>conditional probability.</td></tr>
+</tbody></table></div>
+
+<h2 id="logaritma-ve-ustel-sayilar">Logarithms and exponentials</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>What does a logarithm mean?</div>
+<p><strong>log₂ x</strong> is the answer to the question “to which power must I raise 2 to get x?”: log₂ 8 = 3 because 2³ = 8. In information theory log₂ means “how many yes/no questions”: 3 questions are enough to find one of 8 equally likely options. That is why entropy is defined with log₂.</p></div>
+<ul>
+<li><strong>Rules</strong>: log(ab) = log a + log b; log(a/b) = log a − log b; log(aᵏ) = k·log a; log 1 = 0.</li>
+<li>The logarithm of a fraction is negative: log₂(1/4) = −2. That is why entropy has a minus sign in front: −log₂ p is a positive number.</li>
+<li><strong>By hand</strong>: a table is given in the exam (such as −log₂(1/3) = 1.585). Derive what is not in the table with the rules: log₂(3/4) = log₂3 − log₂4 = 1.585 − 2 = −0.415.</li>
+<li><strong>ln</strong> is the natural logarithm (base e ≈ 2.718). It is used in the log-loss, in AdaBoost's α and in the softmax loss. ln 2 = 0.693, ln 3 = 1.099.</li>
+<li><strong>e⁻ˣ</strong> falls quickly towards 0 as x grows (e⁻¹ = 0.368, e⁻² = 0.135). It appears in the sigmoid and the RBF kernel; a table is given in the exam.</li>
+<li><strong>0·log 0 = 0</strong> by convention (p·log p approaches zero as p gets smaller).</li>
+</ul>
+<div class="tryit"><div class="tryit-title">Try it now</div><p>The table gives −log₂(1/3) = 1.585 and −log₂(2/3) = 0.585. What is the entropy of a node with (1 Yes, 2 No)?</p>
+<details><summary>Answer</summary><p>H = (1/3)·1.585 + (2/3)·0.585 = 0.528 + 0.390 = <strong>0.918</strong>. (For each class take “share × −log₂ share”, then add them up.)</p></details></div>
+
+<h2 id="ortalama-varyans-standart-sapma">Mean, variance, standard deviation</h2>
+<p>For x = (2, 4, 4, 4, 5, 5, 7, 9):</p>
+<ol>
+<li>The mean is μ = sum/count = 40/8 = <strong>5</strong>.</li>
+<li>The difference of each value from the mean: −3, −1, −1, −1, 0, 0, 2, 4.</li>
+<li>The squares of the differences are 9, 1, 1, 1, 0, 0, 4, 16, and their sum is 32.</li>
+<li>The variance is σ² = 32/8 = <strong>4</strong> (the formula σ² = (1/n)·Σ (xᵢ − μ)² divides the sum of squares by the number of values n = 8). The standard deviation is σ = √4 = <strong>2</strong>.</li>
+</ol>
+<p>Why the square? The differences always sum to 0 (the pluses cancel the minuses); squaring makes all of them positive. The covariance in PCA is the two-variable version of the same idea: the mean of (x difference) × (y difference). It comes out positive when the two increase together.</p>
+
+<h2 id="vektorler-ic-carpim-ve-uzaklik">Vectors, dot product and distance</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>Thinking of an example as a point in the plane</div>
+<p>An example is a list of its features written in order: (age, income) = (34, 9500). Thinking of it as a <strong>point</strong> in the plane is the key to the whole course: “similar examples” are points close to each other (kNN), and classes can be separated by a line (perceptron, SVM).</p></div>
+<ul>
+<li><strong>Dot product</strong> w·x = w₁x₁ + w₂x₂ + … (multiply matching entries, add). For w = (2, −1) and x = (3, 4): 6 − 4 = <strong>2</strong>. All linear models compute this number.</li>
+<li><strong>Length (norm)</strong> ‖w‖ = √(w·w). ‖(2, −1)‖ = √5 ≈ 2.236.</li>
+<li><strong>Euclidean distance</strong> d(x, z) = √Σ(xⱼ − zⱼ)². For (1, 2) and (4, 6): √(9 + 16) = 5. The square root is not needed for ranking: d² = 25 is enough.</li>
+<li><strong>Manhattan</strong> Σ|xⱼ − zⱼ| = 3 + 4 = 7 (like walking along city blocks).</li>
+<li><strong>Equation of a line</strong> w₁x₁ + w₂x₂ + b = 0. To draw it, solve for x₂: x₂ = −(w₁x₁ + b)/w₂. For example the line x₁ − 2x₂ + 1 = 0 is written as x₂ = (x₁ + 1)/2 and passes through the points (0, 0.5) and (1, 1). The vector w is perpendicular to the line and points to the side where w·x + b is <em>positive</em>.</li>
+<li>The distance of a point to the line is |w·x + b| / ‖w‖.</li>
+</ul>
+<div class="tryit"><div class="tryit-title">Try it now</div><p>w = (1, 1), b = −2. On which side of the line is the point (3, 2), and how far is it from the line?</p>
+<details><summary>Answer</summary><p>w·x + b = 3 + 2 − 2 = 3 &gt; 0, so the point is on the positive side. The distance is 3/√2 = 3/1.414 ≈ <strong>2.12</strong>.</p></details></div>
+
+<h2 id="turev-gradyan-ve-zincir-kurali">Derivative, gradient and the chain rule</h2>
+<div class="intuition"><div class="intuition-title"><span class="ic ic-idea" aria-hidden="true"></span>A derivative is a slope</div>
+<p>A derivative is a “slope”: how much does the output change when the input increases by one notch? Training a model means making the loss (the error) smaller; the derivative tells us <em>in which direction</em> to move so that the loss decreases. It is like taking small steps in the steepest downhill direction on a foggy mountain: this is called <strong>gradient descent</strong>.</p></div>
+<div class="table-wrap"><table class="simple compact">
+<thead><tr><th>Function</th><th>Derivative</th><th>Where?</th></tr></thead>
+<tbody>
+<tr><td>c (constant)</td><td>0</td><td></td></tr>
+<tr><td>a·x</td><td>a</td><td>linear model</td></tr>
+<tr><td>x²</td><td>2x</td><td>squared error</td></tr>
+<tr><td>(wx − y)² (with respect to w)</td><td>2(wx − y)·x</td><td>gradient descent example</td></tr>
+<tr><td>ln x</td><td>1/x</td><td>log-loss</td></tr>
+<tr><td>eˣ</td><td>eˣ</td><td>softmax</td></tr>
+<tr><td>σ(z)</td><td>σ(z)(1 − σ(z))</td><td>logistic regression, neural network</td></tr>
+<tr><td>max(0, z) (ReLU)</td><td>1 (z &gt; 0), 0 (z &lt; 0)</td><td>neural network</td></tr>
+</tbody></table></div>
+<p><strong>Partial derivative</strong>: when there are several variables, it is the derivative taken by moving one of them and keeping the others fixed. The <strong>gradient</strong> is the vector of these: ∇L = (∂L/∂w₁, ∂L/∂w₂, …). The gradient points in the direction in which the loss <em>increases</em> fastest; we go the opposite way: <span class="m">w ← w − η·∇L</span>.</p>
+<p><strong>Chain rule</strong>: for nested functions the derivatives are multiplied. If L = (u − y)² and u = w·x, then ∂L/∂w = (∂L/∂u)·(∂u/∂w) = 2(u − y)·x. Backpropagation (week 8) is this rule applied layer by layer.</p>
+<div class="tryit"><div class="tryit-title">Try it now</div><p>L(w) = (w·2 − 4)². What is the derivative at w = 0, and what does w become after one step with η = 0.1?</p>
+<details><summary>Answer</summary><p>dL/dw = 2(2w − 4)·2 = 4(2w − 4). At w = 0: 4·(−4) = −16. w ← 0 − 0.1·(−16) = <strong>1.6</strong>. (It moved towards the minimum at w = 2.)</p></details></div>
+
+<h2 id="olasilik-sinavda-gerektigi-kadari">Probability: as much as the exam needs</h2>
+<ul>
+<li>A <strong>probability</strong> is a number between 0 and 1; the probabilities of all outcomes add up to 1 (this is why softmax produces numbers that sum to 1).</li>
+<li>For <strong>independent</strong> events the probabilities are multiplied: the probability that two independent classifiers are both wrong is 0.2·0.2 = 0.04.</li>
+<li><strong>Binomial</strong>: exactly k “successes” in n independent trials: C(n, k)·pᵏ(1 − p)ⁿ⁻ᵏ. C(5, 3) = 10 (choosing 3 of 5). The majority-vote error is computed with this (week 6).</li>
+<li><strong>Conditional probability</strong> P(A | B) = P(A and B)/P(B). Logistic regression estimates P(y = 1 | x), that is, “the probability of being positive given these features”.</li>
+<li><strong>Expected value</strong> E[X] = Σ x·P(x): the average in the long run. Risk = expected loss.</li>
+<li>(1 − 1/n)ⁿ → e⁻¹ ≈ 0.368: the probability that an example is never picked in a bootstrap sample.</li>
+</ul>
+
+<h2 id="hesap-makinesi-olmadan-kesir-ve-ondalik-hesaplamak">Fractions and decimals without a calculator</h2>
+<ul>
+<li>Common fractions: 1/3 = 0.333, 2/3 = 0.667, 1/7 = 0.143, 2/7 = 0.286, 3/7 = 0.429, 4/7 = 0.571, 1/6 = 0.167, 5/6 = 0.833, 3/8 = 0.375.</li>
+<li>Leave the division to the end: write F1 = 2TP/(2TP + FP + FN) as a fraction and divide only at the very end.</li>
+<li>Carry 3 decimals and write the result with 2–3 decimals; rounding intermediate results and reusing them makes the error grow.</li>
+<li>Square roots: √2 = 1.414, √3 = 1.732, √5 = 2.236, √8 = 2.828, √10 = 3.162. For ranking with Euclidean distance, do not take the root at all.</li>
+<li>Check yourself: are the probabilities between 0 and 1? Do the weights add up to 1? Is TP + FN equal to the number of positives?</li>
+</ul>
+
+</div></main>
+
+</body>
+</html>
