@@ -163,7 +163,7 @@ W.polyfit = () => {
   const tr = Array.from({ length: 10 }, (_, i) => { const x = (i + 0.5) / 10; return [x, truth(x) + noise()]; });
   const te = Array.from({ length: 100 }, () => { const x = rnd(); return [x, truth(x) + noise()]; });
   const deg = h("input", { type: "range", min: 0, max: 9, value: 3 });
-  const lam = select(L("Düzenlileştirme λ: ", "Regularisation λ: "), [["0", "0"], ["0.0001", "0.0001"], ["0.01", "0.01"], ["1", "1"]], "0");
+  const lam = select(L("Düzenlileştirme λ: ", "Regularization λ: "), [["0", "0"], ["0.0001", "0.0001"], ["0.01", "0.01"], ["1", "1"]], "0");
   const out = outBox();
   body.append(h("div", { class: "controls" }, h("label", {}, L("Derece M: ", "Degree M: "), deg, h("b", { class: "mval" }, "3")), lam.label), out);
   const rmse = (p, d) => Math.sqrt(ml.mean(d.map(([x, y]) => (y - p(x)) ** 2)));
@@ -186,7 +186,7 @@ W.polyfit = () => {
     const [, trE, teE] = errs[M];
     const verdict = M <= 1 ? L("yetersiz uyum (yüksek yanlılık): iki hata da yüksek", "underfitting (high bias): both errors are high") : teE > trE * 3 && M >= 7 ? L("aşırı uyum (yüksek varyans): eğitim hatası ≈ 0, test hatası büyük", "overfitting (high variance): training error ≈ 0, test error large") : L("makul: test hatası düşük", "reasonable: the test error is low");
     put(out, h("div", { class: "two-col" }, fit, err), h("p", {}, L(`M = ${M} iken eğitim RMSE ${f2(trE)}, test RMSE ${f2(teE)}. Tanı: `, `At M = ${M}, training RMSE ${f2(trE)}, test RMSE ${f2(teE)}. Diagnosis: `), h("strong", {}, verdict), "."),
-      h("p", { class: "small muted" }, L("Dereceyi 9'a çekin: polinom 10 noktanın hepsinden geçer, aralarda savrulur. Sonra λ'yı büyütün: aynı M = 9 sakinleşir (düzenlileştirme).", "Pull the degree up to 9: the polynomial passes through all 10 points and swings wildly between them. Then increase λ: the same M = 9 calms down (regularisation).")));
+      h("p", { class: "small muted" }, L("Dereceyi 9'a çekin: polinom 10 noktanın hepsinden geçer, aralarda savrulur. Sonra λ'yı büyütün: aynı M = 9 sakinleşir (düzenlileştirme).", "Pull the degree up to 9: the polynomial passes through all 10 points and swings wildly between them. Then increase λ: the same M = 9 calms down (regularization).")));
   });
   return el;
 };
@@ -672,7 +672,7 @@ W.gboost = () => {
       rows.push([L(`kütük x ≤ ${f(r.t)}: sol ${f(r.leftMean)}, sağ ${f(r.rightMean)}`, `stump x ≤ ${f(r.t)}: left ${f(r.leftMean)}, right ${f(r.rightMean)}`), ...a.map((xi) => f(xi <= r.t ? r.leftMean : r.rightMean)), ""]);
       rows.push({ row: [`F${sub(r.round)} = F${sub(r.round - 1)} + η·f`, ...r.F.map((v) => f(v)), f(r.mse)], cls: "hl" });
     }
-    put(out, table(["", ...a.map((v) => `x=${f(v)}`), "MSE"], rows, { cls: "compact" }), h("p", { class: "small muted" }, L("η = 1 deneyin: ilk tur hızla iner ama aynı kütük ikinci turda hiçbir şey ekleyemez. Küçük η + çok ağaç (erken durdurmayla) daha iyi genelleşir.", "Try η = 1: the first round drops fast, but the same stump can add nothing in the second round. A small η + many trees (with early stopping) generalises better.")));
+    put(out, table(["", ...a.map((v) => `x=${f(v)}`), "MSE"], rows, { cls: "compact" }), h("p", { class: "small muted" }, L("η = 1 deneyin: ilk tur hızla iner ama aynı kütük ikinci turda hiçbir şey ekleyemez. Küçük η + çok ağaç (erken durdurmayla) daha iyi genelleşir.", "Try η = 1: the first round drops fast, but the same stump can add nothing in the second round. A small η + many trees (with early stopping) generalizes better.")));
   });
   return el;
 };
@@ -915,14 +915,14 @@ const HYPER_TR = [
 const HYPER_EN = [
   { m: "General", hp: "Model flexibility (degree M, number of features…)", b: "↓", v: "↑", r: "↑", why: "A more flexible model fits the noise too." },
   { m: "General", hp: "Number of training examples n", b: "=", v: "↓", r: "↓", why: "More data steadies the model; it does not change the model's form (its bias)." },
-  { m: "General", hp: "Regularisation strength λ", b: "↑", v: "↓", r: "↓", why: "The coefficients shrink and the model gets simpler." },
+  { m: "General", hp: "Regularization strength λ", b: "↑", v: "↓", r: "↓", why: "The coefficients shrink and the model gets simpler." },
   { m: "kNN", hp: "k", b: "↑", v: "↓", r: "↓", why: "Averaging more neighbours flattens the boundary; k = n gives the majority class." },
   { m: "kNN", hp: "Number of features d (irrelevant ones included)", b: "↓", v: "↑", r: "↑", why: "The curse of dimensionality: distances lose their meaning." },
   { m: "kNN", hp: "1/d-weighted voting (when switched on)", b: "↓", v: "↑", r: "↑", why: "The nearest neighbour dominates and the model becomes more local." },
   { m: "PCA", hp: "Number of components", b: "↓", v: "↑", r: "↑", why: "More information, but more noise stays in too." },
   { m: "Linear", hp: "Degree of polynomial features", b: "↓", v: "↑", r: "↑", why: "The hypothesis space grows from lines to curves." },
-  { m: "Linear", hp: "scikit-learn C (= 1/λ)", b: "↓", v: "↑", r: "↑", why: "A large C means less regularisation." },
-  { m: "Linear / MLP", hp: "Number of gradient descent epochs (for a model that can memorise)", b: "↓", v: "↑", r: "↑", why: "The fit to the training set tightens; early stopping is a regulariser." },
+  { m: "Linear", hp: "scikit-learn C (= 1/λ)", b: "↓", v: "↑", r: "↑", why: "A large C means less regularization." },
+  { m: "Linear / MLP", hp: "Number of gradient descent epochs (for a model that can memorise)", b: "↓", v: "↑", r: "↑", why: "The fit to the training set tightens; early stopping is a regularizer." },
   { m: "Decision tree", hp: "max_depth", b: "↓", v: "↑", r: "↑", why: "The tree carves smaller regions; depth 1 = a decision stump." },
   { m: "Decision tree", hp: "min_samples_leaf / min_samples_split", b: "↑", v: "↓", r: "↓", why: "More examples per leaf: a flatter, more stable tree." },
   { m: "Decision tree", hp: "ccp_alpha (pruning)", b: "↑", v: "↓", r: "↓", why: "The number of leaves is penalised." },
@@ -940,7 +940,7 @@ const HYPER_EN = [
   { m: "MLP", hp: "Number of hidden neurons (width)", b: "↓", v: "↑", r: "↑", why: "A more flexible function (universal approximation)." },
   { m: "MLP", hp: "Number of layers (depth)", b: "↓", v: "↑", r: "↑", why: "The same flexibility with fewer neurons; harder to train." },
   { m: "MLP", hp: "Weight decay λ (L2)", b: "↑", v: "↓", r: "↓", why: "The same idea as ridge." },
-  { m: "MLP", hp: "Dropout rate", b: "↑", v: "↓", r: "↓", why: "Some neurons are switched off at each step: a kind of ensemble/regularisation." },
+  { m: "MLP", hp: "Dropout rate", b: "↑", v: "↓", r: "↓", why: "Some neurons are switched off at each step: a kind of ensemble/regularization." },
   { m: "MLP", hp: "Early stopping patience", b: "↓", v: "↑", r: "↑", why: "More patience trains longer." },
   { m: "CNN", hp: "Number of convolutional layers / filters", b: "↓", v: "↑", r: "↑", why: "The capacity grows." },
   { m: "CNN", hp: "Number of pooling layers", b: "↑", v: "↓", r: "↓", why: "Spatial detail is thrown away and the parameters shrink." },
@@ -1079,7 +1079,7 @@ const GEN = {
     const w = Array(n).fill(1 / n), y = Array(n).fill(1), hh = y.map((_, i) => (i < k ? -1 : 1));
     const r = ml.adaboostRound(w, y, hh);
     return {
-      prompt: [h("p", {}, L(`${n} örnek, eşit ağırlık 1/${n}. Seçilen kütük ${k} örnekte yanılıyor. ε, α ve normalleştirilmiş yeni ağırlıklar? (${LN_TABLE})`, `${n} examples with equal weight 1/${n}. The chosen stump is wrong on ${k} examples. What are ε, α and the normalised new weights? (${LN_TABLE})`))],
+      prompt: [h("p", {}, L(`${n} örnek, eşit ağırlık 1/${n}. Seçilen kütük ${k} örnekte yanılıyor. ε, α ve normalleştirilmiş yeni ağırlıklar? (${LN_TABLE})`, `${n} examples with equal weight 1/${n}. The chosen stump is wrong on ${k} examples. What are ε, α and the normalized new weights? (${LN_TABLE})`))],
       fields: [{ label: "ε", v: r.eps }, { label: "α", v: r.alpha }, { label: L("yanlış w", "wrong w"), v: r.next[0] }, { label: L("doğru w", "right w"), v: r.next[n - 1] }],
       solution: () => [h("p", {}, L(`ε = ${k}/${n} = ${f(r.eps)}; α = ½ ln(${f(1 - r.eps)}/${f(r.eps)}) = ${f(r.alpha)}. Kestirme: yanlışlar × 1/(2ε) = ${f(r.factorWrong)} → ${f(r.next[0])}; doğrular × 1/(2(1−ε)) = ${f(r.factorRight)} → ${f(r.next[n - 1])}. Yanlışların toplamı 0.5.`, `ε = ${k}/${n} = ${f(r.eps)}; α = ½ ln(${f(1 - r.eps)}/${f(r.eps)}) = ${f(r.alpha)}. Shortcut: wrong ones × 1/(2ε) = ${f(r.factorWrong)} → ${f(r.next[0])}; right ones × 1/(2(1−ε)) = ${f(r.factorRight)} → ${f(r.next[n - 1])}. The wrong ones add up to 0.5.`))],
     };

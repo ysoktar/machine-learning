@@ -50,7 +50,7 @@
 <tr><td>Convolution cell, output size, tensor shape</td><td>Multiply and add over a window; ⌊(n + 2p − k)/s⌋ + 1; the shape after nn.Linear</td><td><a href="w9-cnn.html">Week 9</a></td></tr>
 <tr><td>Single and complete linkage distance</td><td>The smallest and the largest distance between the members of two clusters</td><td><a href="w11-unsup.html">Week 11</a></td></tr>
 </tbody></table></div>
-<p>On top of these, the slide lists the <a href="hyper.html">hyperparameter table</a> of every week (“if X grows, what happens to bias, variance and overfitting?”) and four concepts: bias-variance, regularisation, cross-validation and data leakage.</p>
+<p>On top of these, the slide lists the <a href="hyper.html">hyperparameter table</a> of every week (“if X grows, what happens to bias, variance and overfitting?”) and four concepts: bias-variance, regularization, cross-validation and data leakage.</p>
 
 <h2 id="ornek-final">The instructor's sample final, solved step by step</h2>
 <p>To show the format of the final, the instructor shared a half-length sample final: 50 points, 80 minutes, the same five sections and the same rules. The real final will have different questions and about twice as many boxes (100 points, 160 minutes). Below I have rewritten the data of every question; solve it yourself first, then open the solution. The two parts of a question do not depend on each other: getting (a) wrong does not affect (b).</p>
@@ -248,7 +248,7 @@ print(net(x).shape)</pre></div>
     loss = loss_fn(model(xb), yb)
     loss.backward()
     opt.step()</pre><p>Which line is missing from this loop, and what does the omission cause? Which call must not be forgotten before validation?</p></div>
-<details class="solution"><summary>Open the solution</summary><div class="body"><p><code>opt.zero_grad()</code> is missing: the gradients pile up on top of the previous ones at every step, the updates are wrong and keep growing, and the loss does not go down properly. Before validation <code>model.eval()</code> must be called; otherwise dropout stays on and batch normalisation uses the mini-batch statistics.</p></div></details>
+<details class="solution"><summary>Open the solution</summary><div class="body"><p><code>opt.zero_grad()</code> is missing: the gradients pile up on top of the previous ones at every step, the updates are wrong and keep growing, and the loss does not go down properly. Before validation <code>model.eval()</code> must be called; otherwise dropout stays on and batch normalization uses the mini-batch statistics.</p></div></details>
 <div class="problem"><div class="ptitle">B4 · Reading code: data leakage</div><pre class="code">X_s = StandardScaler().fit_transform(X)
 scores = cross_val_score(SVC(), X_s, y, cv=5)</pre><p>What is wrong with this code, and how is it fixed?</p></div>
 <details class="solution"><summary>Open the solution</summary><div class="body"><p>The scaler was fitted on all the data, so the mean and standard deviation of each fold's validation part leaked into training; the scores come out optimistic. The fix: put the scaler and the model in a <code>Pipeline</code> (<code>make_pipeline(StandardScaler(), SVC())</code>) and cross-validate that pipeline, so the scaler is fitted on the training part only in every fold.</p></div></details>
@@ -259,7 +259,7 @@ scores = cross_val_score(SVC(), X_s, y, cv=5)</pre><p>What is wrong with this co
 <p>Define each term in one sentence, then compare.</p>
 <details class="solution"><summary>The terms and their short definitions</summary><div class="body"><ul>
 <li><strong>Overfitting:</strong> the model also learns the noise in the training data and does badly on new data.</li>
-<li><strong>Regularisation:</strong> adding a complexity penalty to the loss to force the model to stay simple.</li>
+<li><strong>Regularization:</strong> adding a complexity penalty to the loss to force the model to stay simple.</li>
 <li><strong>Cross-validation:</strong> splitting the data into k parts, using each part once for validation, and averaging the scores.</li>
 <li><strong>Data leakage:</strong> test or validation information mixes into training; the scores look better than they are.</li>
 <li><strong>Bias:</strong> the systematic error caused by the model's assumptions (a model that is too simple).</li>
@@ -267,16 +267,16 @@ scores = cross_val_score(SVC(), X_s, y, cv=5)</pre><p>What is wrong with this co
 <li><strong>Support vector:</strong> in an SVM, the points closest to the boundary that fix the margin.</li>
 <li><strong>Out-of-bag (OOB) error:</strong> the error measured on the examples each tree did not see in its bootstrap sample.</li>
 <li><strong>Information gain:</strong> how much a split reduces the entropy.</li>
-<li><strong>Dropout:</strong> regularisation that randomly switches off some neurons during training.</li>
+<li><strong>Dropout:</strong> regularization that randomly switches off some neurons during training.</li>
 <li><strong>Silhouette coefficient:</strong> how well a point sits in its own cluster compared with the nearest other cluster (between −1 and 1).</li>
 <li><strong>Laplace smoothing:</strong> adding 1 to the counts so that an unseen word does not get probability 0.</li>
 </ul></div></details>
 
 <h3 id="d-bolumu-siralama-ve-eslestirme">Section D: ordering and matching</h3>
-<div class="problem"><div class="ptitle">D1 · Ordering</div><p>(a) k-means: [update, initialise, repeat until it stops, assign]. (b) A PyTorch step: [opt.step(), loss_fn(...), opt.zero_grad(), model(xb), loss.backward()]. (c) PCA: [find the eigenvectors, centre, project, compute the covariance].</p></div>
-<details class="solution"><summary>Open the solution</summary><div class="body"><p>(a) initialise, assign, update, repeat until it stops. (b) model(xb), loss_fn(...), opt.zero_grad(), loss.backward(), opt.step() (it is enough for zero_grad to come before backward). (c) centre, compute the covariance, find the eigenvectors, project.</p></div></details>
-<div class="problem"><div class="ptitle">D2 · Matching: method and main hyperparameter</div><p>Methods: kNN, decision tree, random forest, SVM, k-means, naive Bayes. Hyperparameters: C and γ; Laplace α; k and the distance measure; n_estimators and max_features; max_depth; k and the initialisation.</p></div>
-<details class="solution"><summary>Open the solution</summary><div class="body"><p>kNN: k and the distance measure. Decision tree: max_depth. Random forest: n_estimators and max_features. SVM: C and γ. k-means: k and the initialisation (k-means++). Naive Bayes: Laplace α.</p></div></details>
+<div class="problem"><div class="ptitle">D1 · Ordering</div><p>(a) k-means: [update, initialize, repeat until it stops, assign]. (b) A PyTorch step: [opt.step(), loss_fn(...), opt.zero_grad(), model(xb), loss.backward()]. (c) PCA: [find the eigenvectors, centre, project, compute the covariance].</p></div>
+<details class="solution"><summary>Open the solution</summary><div class="body"><p>(a) initialize, assign, update, repeat until it stops. (b) model(xb), loss_fn(...), opt.zero_grad(), loss.backward(), opt.step() (it is enough for zero_grad to come before backward). (c) centre, compute the covariance, find the eigenvectors, project.</p></div></details>
+<div class="problem"><div class="ptitle">D2 · Matching: method and main hyperparameter</div><p>Methods: kNN, decision tree, random forest, SVM, k-means, naive Bayes. Hyperparameters: C and γ; Laplace α; k and the distance measure; n_estimators and max_features; max_depth; k and the initialization.</p></div>
+<details class="solution"><summary>Open the solution</summary><div class="body"><p>kNN: k and the distance measure. Decision tree: max_depth. Random forest: n_estimators and max_features. SVM: C and γ. k-means: k and the initialization (k-means++). Naive Bayes: Laplace α.</p></div></details>
 <div class="problem"><div class="ptitle">D3 · Matching: method and weakness</div><p>Methods: kNN, decision tree, k-means, naive Bayes, SVM. Weaknesses: the independence assumption is broken; slow prediction, sensitive to scale; unstable, overfits easily; slow when n is large, gives no probability; k must be given, sensitive to outliers.</p></div>
 <details class="solution"><summary>Open the solution</summary><div class="body"><p>kNN: slow prediction, sensitive to scale. Decision tree: unstable, overfits easily. k-means: k must be given, sensitive to outliers. Naive Bayes: the independence assumption is broken. SVM: slow when n is large, gives no probability.</p></div></details>
 

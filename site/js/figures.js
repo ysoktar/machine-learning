@@ -244,9 +244,9 @@ export const FIG = {
   transformer: () => {
     let s = DEFS;
     const bw = 190, bh = 28, row = (k) => 26 + 40 * k;
-    const dec = [[0, L("Doğrusal + softmax", "Linear + softmax"), "fig-box"], [1, L("Ekle ve normalleştir", "Add and normalise"), "fig-box2"], [2, L("İleri beslemeli ağ (FFN)", "Feed-forward network (FFN)"), "fig-box"], [3, L("Ekle ve normalleştir", "Add and normalise"), "fig-box2"], [4, L("Çapraz dikkat", "Cross-attention"), "fig-box3"], [5, L("Ekle ve normalleştir", "Add and normalise"), "fig-box2"], [6, L("Maskeli öz-dikkat", "Masked self-attention"), "fig-box3"], [7, L("Çıktı gömmesi + konum", "Output embedding + position"), "fig-box2"]];
+    const dec = [[0, L("Doğrusal + softmax", "Linear + softmax"), "fig-box"], [1, L("Ekle ve normalleştir", "Add and normalize"), "fig-box2"], [2, L("İleri beslemeli ağ (FFN)", "Feed-forward network (FFN)"), "fig-box"], [3, L("Ekle ve normalleştir", "Add and normalize"), "fig-box2"], [4, L("Çapraz dikkat", "Cross-attention"), "fig-box3"], [5, L("Ekle ve normalleştir", "Add and normalize"), "fig-box2"], [6, L("Maskeli öz-dikkat", "Masked self-attention"), "fig-box3"], [7, L("Çıktı gömmesi + konum", "Output embedding + position"), "fig-box2"]];
     const ex = 14, dx = 270;
-    const encRows = [[3, L("Ekle ve normalleştir", "Add and normalise"), "fig-box2"], [4, L("İleri beslemeli ağ (FFN)", "Feed-forward network (FFN)"), "fig-box"], [5, L("Ekle ve normalleştir", "Add and normalise"), "fig-box2"], [6, L("Çok başlı öz-dikkat", "Multi-head self-attention"), "fig-box3"], [7, L("Girdi gömmesi + konum", "Input embedding + position"), "fig-box2"]];
+    const encRows = [[3, L("Ekle ve normalleştir", "Add and normalize"), "fig-box2"], [4, L("İleri beslemeli ağ (FFN)", "Feed-forward network (FFN)"), "fig-box"], [5, L("Ekle ve normalleştir", "Add and normalize"), "fig-box2"], [6, L("Çok başlı öz-dikkat", "Multi-head self-attention"), "fig-box3"], [7, L("Girdi gömmesi + konum", "Input embedding + position"), "fig-box2"]];
     for (const [k, t, c] of encRows) s += box(ex, row(k), bw, bh, t, c);
     for (const [k, t, c] of dec) s += box(dx, row(k), bw, bh, t, c);
     for (let k = 3; k < 7; k++) s += arrow(ex + bw / 2, row(k + 1) - 1, ex + bw / 2, row(k) + bh + 1);

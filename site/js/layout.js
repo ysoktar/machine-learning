@@ -20,9 +20,9 @@ const NAV_SRC = [
     { id: "sozluk", title: "Terim ve formül sözlüğü", desc: "Bütün terimler sade Türkçeyle, formüller sembol sembol, aranabilir.", en: "Glossary of terms and formulas", enDesc: "Every term in plain words, every formula symbol by symbol, searchable." },
   ] },
   { part: "Konular", en: "Topics", short: "H1–12", items: [
-    { id: "w1-intro", week: 1, title: "Giriş ve temel kavramlar", desc: "T/E/P, öğrenme türleri, hipotez uzayı, Find-S, ezber ve genelleme.", en: "Introduction and basic concepts", enDesc: "T/E/P, types of learning, hypothesis space, Find-S, memorising versus generalising." },
+    { id: "w1-intro", week: 1, title: "Giriş ve temel kavramlar", desc: "T/E/P, öğrenme türleri, hipotez uzayı, Find-S, ezber ve genelleme.", en: "Introduction and basic concepts", enDesc: "T/E/P, types of learning, hypothesis space, Find-S, memorising versus generalizing." },
     { id: "w2-data", week: 2, title: "Veri, öznitelik, değerlendirme", desc: "Kodlama, ölçekleme, PCA, CV, karmaşıklık matrisi, ROC-AUC, regresyon ölçütleri.", en: "Data, features, evaluation", enDesc: "Encoding, scaling, PCA, CV, confusion matrix, ROC-AUC, regression metrics." },
-    { id: "w3-knn", week: 3, title: "kNN ve model seçimi", desc: "Kayıp ve risk, kNN, yanlılık-varyans, düzenlileştirme, veri sızıntısı.", en: "kNN and model selection", enDesc: "Loss and risk, kNN, bias-variance, regularisation, data leakage." },
+    { id: "w3-knn", week: 3, title: "kNN ve model seçimi", desc: "Kayıp ve risk, kNN, yanlılık-varyans, düzenlileştirme, veri sızıntısı.", en: "kNN and model selection", enDesc: "Loss and risk, kNN, bias-variance, regularization, data leakage." },
     { id: "w4-linear", week: 4, title: "Doğrusal modeller", desc: "En küçük kareler, gradyan inişi, lojistik regresyon, perceptron, softmax.", en: "Linear models", enDesc: "Least squares, gradient descent, logistic regression, perceptron, softmax." },
     { id: "w5-trees", week: 5, title: "Karar ağaçları", desc: "Entropi, bilgi kazancı (ID3), kazanç oranı, Gini, sürekli eşik, budama.", en: "Decision trees", enDesc: "Entropy, information gain (ID3), gain ratio, Gini, continuous thresholds, pruning." },
     { id: "w6-ensembles", week: 6, title: "Topluluk yöntemleri", desc: "Bagging, OOB, rastgele orman, AdaBoost, gradyan artırma, stacking.", en: "Ensemble methods", enDesc: "Bagging, OOB, random forest, AdaBoost, gradient boosting, stacking." },
@@ -272,7 +272,7 @@ function buildPageNav(content, id) {
   const info = pageInfo(id);
   const i = ALL.findIndex((p) => p.id === id);
   const prev = ALL[i - 1], next = ALL[i + 1];
-  const top = () => h("a", { href: "#", class: "toc-top", onclick: (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, L("↑ Sayfanın başı", "↑ Top of the page"));
+  const top = () => h("a", { href: "#", class: "toc-top", onclick: (e) => { e.preventDefault(); window.scrollTo({ top: 0, behaviour: "smooth" }); } }, L("↑ Sayfanın başı", "↑ Top of the page"));
   const railPager = () => h("nav", { class: "toc-pager", "aria-label": L("Önceki ve sonraki sayfa", "Previous and next page") },
     prev ? h("a", { href: href(prev.id), class: "prev" }, h("span", { class: "dir" }, L("← Önceki", "← Previous")), h("span", {}, prev.title)) : null,
     next ? h("a", { href: href(next.id), class: "next" }, h("span", { class: "dir" }, L("Sonraki →", "Next →")), h("span", {}, next.title)) : null);
