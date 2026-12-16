@@ -163,6 +163,27 @@ export const FIG = {
     return svg(460, 210, s, L("Zamanda açılmış RNN", "RNN unrolled in time"));
   },
 
+  bnfc: () => {
+    // mini-batch of 4 examples × 2 neurons; BN normalizes each column separately
+    const V = [[1, 10], [2, 12], [3, 14], [6, 16]], cw = 110, ch = 28, x0 = 96, y0 = 30;
+    let s = DEFS;
+    s += `<rect x="${x0 - 5}" y="${y0 - 5}" width="${cw + 10}" height="${4 * ch + 10}" rx="8" class="fig-ring"/>`;
+    for (let j = 0; j < 2; j++) s += T(x0 + j * cw + cw / 2, 18, L(`nöron ${j + 1}`, `neuron ${j + 1}`), { anchor: "middle", cls: "fig-sub" });
+    V.forEach((r, i) => {
+      s += T(x0 - 12, y0 + i * ch + ch / 2 + 4, L(`örnek ${i + 1}`, `example ${i + 1}`), { anchor: "end", cls: "fig-sub" });
+      r.forEach((v, j) => { s += `<rect x="${x0 + j * cw}" y="${y0 + i * ch}" width="${cw}" height="${ch}" class="${j === 0 ? "fig-hl" : "fig-box2"}"/>` + T(x0 + j * cw + cw / 2, y0 + i * ch + ch / 2 + 5, String(v), { anchor: "middle" }); });
+    });
+    const st = [["μ₁ = 3", "σ²₁ = 3.5", "γ₁, β₁"], ["μ₂ = 13", "σ²₂ = 5", "γ₂, β₂"]];
+    st.forEach((t, j) => {
+      const cx = x0 + j * cw + cw / 2;
+      s += arrow(cx, y0 + 4 * ch + 8, cx, 172);
+      s += box(x0 + j * cw + 6, 174, cw - 12, 40, t[0], j === 0 ? "fig-box3" : "fig-box", t[1]);
+      s += arrow(cx, 216, cx, 232);
+      s += box(x0 + j * cw + 6, 234, cw - 12, 30, t[2], j === 0 ? "fig-box3" : "fig-box");
+    });
+    s += T(x0 - 12, 198, L("hesaplanan", "computed"), { anchor: "end", cls: "fig-sub" }) + T(x0 - 12, 253, L("öğrenilen", "learned"), { anchor: "end", cls: "fig-sub" });
+    return svg(330, 274, s, L("Tam bağlı katmandan sonra BatchNorm: nöron başına istatistik ve nöron başına γ, β", "BatchNorm after a fully connected layer: per-neuron statistics and per-neuron γ, β"));
+  },
   bnconv: () => {
     // rows = channels, columns = samples in the mini-batch; each cell is one H×W feature map (3×3)
     const px = 13, cell = 3 * px, cx = (n) => 92 + n * 52, cy = (c) => 34 + c * 54;

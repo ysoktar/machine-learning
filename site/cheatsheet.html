@@ -103,7 +103,7 @@
 <tr><td>Havuzlama</td><td class="m">maksimum: penceredeki en büyük · ortalama: pencerenin ortalaması · parametresi yok</td></tr>
 <tr><td>Evrişim katmanının parametresi</td><td class="m">(k_h·k_w·C_giriş + 1)·C_çıkış</td></tr>
 <tr><td>Tensör boyutları (PyTorch)</td><td class="m">(yığın, kanal, yükseklik, genişlik); nn.Linear(a, b): (N, a) → (N, b)</td></tr>
-<tr><td>Yığın normalleştirme</td><td class="m">x̂ = (x − μ_B)/√(σ²_B + ε), y = γx̂ + β; kanal başına 2 parametre</td></tr>
+<tr><td>Yığın normalleştirme</td><td class="m">x̂ = (x − μ_B)/√(σ²_B + ε), y = γx̂ + β; istatistik örnekler boyunca (evrişimde konumlar da), nöron ya da kanal başına 2 öğrenilen parametre (γ, β)</td></tr>
 <tr><td>İlk değer (He · Xavier)</td><td class="m">Var(w) = 2/n_giriş (ReLU) · Var(w) = 2/(n_giriş + n_çıkış)</td></tr>
 <tr><td>Dropout</td><td class="m">eğitimde her birim p olasılıkla kapanır, kalanlar 1/(1 − p) ile çarpılır; testte kapanan yok</td></tr>
 <tr><td>Sabrı P olan erken durdurma</td><td class="m">doğrulama kaybı art arda P epoch en iyi değeri geçemezse dur; en iyi epoch'un ağırlıklarını tut</td></tr>

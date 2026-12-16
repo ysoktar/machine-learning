@@ -52,7 +52,7 @@
 <div data-widget="fig" data-fig="earlystop" data-caption="Eğitim kaybı hep düşer, doğrulama kaybı bir yerden sonra yükselir; erken durdurma doğrulama kaybının en küçük olduğu yerde durur."></div>
 <ul>
 <li><strong>İlk değer:</strong> ağırlıklar hepsi 0 başlarsa her gizli nöron aynı gradyanı alır ve kopya kalır. Küçük rastgele değerlerle başlanır; ReLU için He: Var(w) = 2/n_giriş.</li>
-<li><strong>Yığın normalleştirme:</strong> her kanalın değerlerini mini yığının ortalaması ve standart sapmasıyla ortalar ve ölçekler (x̂ = (x − μ)/σ), sonra öğrenilen γ ve β ile y = γx̂ + β yapar. Kanal başına 2 parametre ekler. Tahmin zamanında yığın yerine eğitimde biriktirilen ortalamalar kullanılır.</li>
+<li><strong>Yığın normalleştirme:</strong> her nöronun (evrişimden sonra her kanalın) değerlerini mini yığındaki ortalaması ve standart sapmasıyla ortalar ve ölçekler (x̂ = (x − μ)/σ), sonra öğrenilen γ ve β ile y = γx̂ + β yapar. Tam bağlı katmandan sonra istatistik her nöron için örnekler boyunca alınır; evrişimden sonra her kanal için örnekler ve bütün yükseklik × genişlik konumları boyunca alınır. Öğrenilen ağırlıkları yalnız γ ve β'dır, bu yüzden nöron ya da kanal başına 2 parametre ekler. Tahmin zamanında yığın yerine eğitimde biriktirilen ortalamalar kullanılır. Şekilli anlatım <a href="w9-cnn.html#toplu-normallestirme-bn-hesabi">9. haftada</a>.</li>
 <li><strong>Dropout:</strong> eğitimde her nöron p olasılıkla kapatılır, kalanlar 1/(1 − p) ile çarpılır; ağ tek bir nörona yaslanamaz. Testte kapatma yoktur. p = 0.2 ve h = (2, 4, 1, 3), ikinci nöron kapalıysa çıktı (2.5, 0, 1.25, 3.75) olur.</li>
 </ul>
 
