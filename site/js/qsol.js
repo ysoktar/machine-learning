@@ -248,3 +248,94 @@ export function solHtml(s) {
     s.note ? `<p class="qb-note">${s.note}</p>` : "",
   ].join("");
 }
+
+/** Line chart of a few series over integer x positions (validation curves and the like). */
+function chart({ xs, series, ylim, ylab, xlab, hl, label, H = 210 }) {
+  const W = 340, pl = 40, pr = 14, pt = 14, pb = 38;
+  const X = (i) => pl + (i / (xs.length - 1)) * (W - pl - pr), Y = (v) => H - pb - ((v - ylim[0]) / (ylim[1] - ylim[0])) * (H - pt - pb);
+  let s = ln(pl, Y(ylim[0]), W - pr, Y(ylim[0]), "fig-arrow") + ln(pl, Y(ylim[0]), pl, pt, "fig-arrow");
+  xs.forEach((x, i) => { s += tx(X(i), H - pb + 15, x, { a: "middle", c: "fig-sub" }); });
+  [ylim[0], (ylim[0] + ylim[1]) / 2, ylim[1]].forEach((v) => { s += ln(pl, Y(v), W - pr, Y(v), "fig-grid") + tx(pl - 6, Y(v) + 4, +v.toFixed(2), { a: "end", c: "fig-sub" }); });
+  if (hl != null) s += `<rect x="${X(hl) - 12}" y="${pt}" width="24" height="${H - pt - pb}" class="region-pos"/>`;
+  series.forEach(({ v, cls, name }, k) => {
+    s += `<path d="${v.map((y, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join("")}" class="${cls}"/>` + v.map((y, i) => dot(X(i), Y(y), cls === "curve1" ? "pt-pos" : "pt-neg", 3.5)).join("");
+    s += rect(pl + 8 + k * 130, pt + 2, 12, 4, cls === "curve1" ? "pt-pos" : "pt-neg", 1) + tx(pl + 24 + k * 130, pt + 8, name, { c: "fig-sub" });
+  });
+  s += tx((pl + W - pr) / 2, H - 6, xlab, { a: "middle", c: "fig-sub" });
+  return svg(W, H, s, label || ylab);
+}
+
+// ---------------------------------------------------------------- B: tables and code (one entry per group of READ)
+export const SOL_READ = [
+  { f: [R`\text{CV} = \frac{1}{k}\sum_{i=1}^{k} \text{skor}_i`.replace("skor", L("skor", "score"))],
+    sym: T("k kat sayısı, skorᵢ i'inci katın doğrulama skorudur. Her kat bir kez doğrulama kümesi olur. Karar tek bir kata göre değil, bütün katların ortalamasına göre verilir; tek kattaki yüksek değer şans olabilir.", "k is the number of folds and scoreᵢ the validation score of fold i. Every fold is the validation set once. The decision follows the mean over all folds, not a single fold; one high fold may be luck.") },
+  { sym: T("C, SVM'de marj ihlallerinin cezasıdır. Küçük C geniş marja ve basit sınıra, yani eksik uyuma; büyük C ihlalleri ağır cezalandırdığı için karmaşık sınıra, yani aşırı uyuma götürür. Doğrulama skoru bu yüzden ortada bir yerde en büyük olur.", "C is the SVM's penalty for margin violations. A small C gives a wide margin and a simple boundary, so underfitting; a large C punishes violations heavily and gives a complex boundary, so overfitting. That is why the validation score peaks somewhere in the middle."),
+    fig: () => chart({ xs: ["0.01", "0.1", "1", "10", "100"], series: [{ v: [0.71, 0.83, 0.86, 0.84, 0.8], cls: "curve1", name: T("doğrulama skoru", "validation score") }], ylim: [0.7, 0.9], xlab: "C", hl: 2, label: T("Izgara araması", "Grid search") }),
+    cap: T("Doğrulama skoru C = 1'de en büyük (gölgeli sütun).", "The validation score peaks at C = 1 (the shaded column).") },
+  { sym: T("Sabır P: doğrulama kaybı art arda P epoch boyunca o ana kadarki en iyi değerin altına inmezse eğitim durur. Yeni bir en iyi değer gelince bekleme sayacı sıfırlanır. Durunca en iyi epoch'un ağırlıkları geri yüklenir.", "Patience P: training stops when the validation loss fails to go below the best value so far for P epochs in a row. A new best value resets the waiting counter. On stopping, the weights of the best epoch are restored."),
+    fig: () => chart({ xs: [1, 2, 3, 4, 5, 6, 7, 8], series: [{ v: [0.9, 0.7, 0.6, 0.55, 0.57, 0.54, 0.58, 0.6], cls: "curve2", name: T("doğrulama kaybı", "validation loss") }], ylim: [0.5, 0.9], xlab: "epoch", hl: 5, label: T("Erken durdurma", "Early stopping") }),
+    cap: T("En düşük kayıp 6. epoch'ta (gölgeli). 7 ve 8 daha kötü: iki epoch bekleme dolar, eğitim durur ve 6. epoch'un ağırlıkları geri gelir.", "The lowest loss is at epoch 6 (shaded). Epochs 7 and 8 are worse: two epochs of waiting run out, training stops and the weights of epoch 6 come back.") },
+  { f: [R`w \leftarrow w - \eta\, \nabla L(w)`],
+    sym: T("η öğrenme oranıdır, yani her adımda gradyan yönünde ne kadar gidileceği. Çok küçük η ile kayıp çok yavaş düşer; çok büyük η ile her adım en düşük noktanın ötesine sıçrar, kayıp büyür ve sonunda sayı taşar (nan).", "η is the learning rate, how far each step goes along the gradient. With a very small η the loss falls very slowly; with a very large η every step jumps past the minimum, the loss grows and finally the numbers overflow (nan)."),
+    fig: () => chart({ xs: [1, 2, 3, 4], series: [{ v: [2.3, 2.29, 2.28, 2.27], cls: "curve2", name: "η = 0.001" }, { v: [2.3, 1.1, 0.6, 0.41], cls: "curve1", name: "η = 0.1" }], ylim: [0, 2.5], xlab: "epoch", label: T("Öğrenme oranı", "Learning rate") }),
+    cap: T("η = 0.1 hızla düşüyor, η = 0.001 neredeyse düz. η = 5 grafiğe sığmıyor: kayıp 41'e çıkıp nan oluyor.", "η = 0.1 falls quickly and η = 0.001 is almost flat. η = 5 does not fit on the chart: its loss climbs to 41 and becomes nan.") },
+  { sym: T("Aşırı uyum (yüksek varyans): eğitim skoru yüksek, test skoru belirgin biçimde düşük; model eğitim verisini ezberlemiştir. Eksik uyum (yüksek yanlılık): iki skor da düşük ve birbirine yakın; model veriyi temsil edecek kadar esnek değildir. İyi bir model iki skoru da yüksek ve yakın tutar.", "Overfitting (high variance): the training score is high and the test score clearly lower; the model has memorized the training data. Underfitting (high bias): both scores are low and close together; the model is not flexible enough for the data. A good model keeps both scores high and close."),
+    table: T(`<table class="simple"><thead><tr><th>Model</th><th>Eğitim − test</th><th>Tanı</th></tr></thead><tbody><tr><th>A</th><td>2</td><td>ikisi de düşük: eksik uyum</td></tr><tr><th>B</th><td>27</td><td>büyük fark: aşırı uyum</td></tr><tr><th>C</th><td>2</td><td>ikisi de yüksek: iyi</td></tr></tbody></table>`, `<table class="simple"><thead><tr><th>Model</th><th>Training − test</th><th>Diagnosis</th></tr></thead><tbody><tr><th>A</th><td>2</td><td>both low: underfitting</td></tr><tr><th>B</th><td>27</td><td>large gap: overfitting</td></tr><tr><th>C</th><td>2</td><td>both high: good</td></tr></tbody></table>`) },
+  { f: [R`P(\text{bir örnek seçilmez}) = \Big(1 - \frac{1}{n}\Big)^n \approx e^{-1} \approx 0.368`.replace("bir örnek seçilmez", L("bir örnek seçilmez", "an example is not drawn"))],
+    sym: T("Bootstrap örneklemi n örnekten yerine koyarak n çekilişle oluşur; bazı örnekler iki kez gelir, bazıları hiç gelmez. Bir ağacın örnekleminde olmayan örnekler o ağaç için torba dışıdır (out-of-bag) ve o ağacın bu örnekler üzerindeki tahmini bir doğrulama ölçüsü gibi kullanılır. Ortalama olarak örneklerin yaklaşık üçte biri torba dışında kalır.", "A bootstrap sample is made of n draws with replacement from n examples; some examples come twice and some never. The examples missing from a tree's sample are out-of-bag for that tree, and the tree's predictions on them work like a validation measure. On average about a third of the examples stay out of the bag.") },
+  { f: [R`d_{\text{tek}}(A, B) = \min_{a \in A,\, b \in B} d(a, b)`.replace("tek", L("tek", "single"))],
+    sym: T("Bir birleşmeden sonra yeni kümenin öteki kümelere uzaklığı, iki eski kümenin uzaklıklarının küçüğüdür. Tabloda B ve C birleşince {B, C}'nin A'ya uzaklığı min(4, 7) = 4, D'ye uzaklığı min(8, 6) = 6 olur.", "After a merge, the distance of the new cluster to every other cluster is the smaller of the two old distances. When B and C merge in the table, {B, C} is min(4, 7) = 4 from A and min(8, 6) = 6 from D."),
+    fig: () => {
+      const X = { A: 60, B: 140, C: 210, D: 290 }, Y = (hh) => 150 - hh * 20;
+      const link = (x1, y1, x2, y2, y) => `<path d="M${x1},${y1} V${y} H${x2} V${y2}" class="fig-arrow" fill="none"/>`;
+      let s = Object.entries(X).map(([k, x]) => dot(x, 150, "pt-pos", 5) + tx(x, 168, k, { a: "middle", c: "fig-sub" })).join("");
+      s += link(X.B, 150, X.C, 150, Y(3)) + tx(X.C - 14, Y(3) - 4, "3", { c: "fig-sub" });
+      s += link(X.A, 150, 175, Y(3), Y(4)) + tx(X.A + 6, Y(4) - 4, "4", { c: "fig-sub" });
+      s += link(117, Y(4), X.D, 150, Y(6)) + tx(X.D - 14, Y(6) - 4, "6", { c: "fig-sub" });
+      return svg(340, 176, s, T("Dendrogram", "Dendrogram"));
+    },
+    cap: T("Birleşmeler 3 (B ile C), 4 (A ile {B, C}) ve 6 (D ile geri kalanı) yüksekliğinde.", "The merges are at heights 3 (B with C), 4 (A with {B, C}) and 6 (D with the rest).") },
+  { f: [R`\text{açıklanan pay} = \frac{\lambda_1 + \dots + \lambda_m}{\lambda_1 + \dots + \lambda_d}`.replace("açıklanan pay", L("açıklanan pay", "explained share"))],
+    sym: T("λ'lar kovaryans matrisinin özdeğerleri, yani her temel bileşen yönündeki varyanstır. d boyut sayısı, m tutulan bileşen sayısıdır. Bileşenler büyükten küçüğe eklenir ve oran istenen eşiği geçtiği ilk m seçilir.", "The λ's are the eigenvalues of the covariance matrix, the variance along each principal direction. d is the number of dimensions and m the number of components kept. The components are added from the largest down, and the first m whose share passes the threshold is chosen."),
+    fig: () => chart({ xs: [1, 2, 3, 4], series: [{ v: [0.5, 0.8, 0.95, 1], cls: "curve1", name: T("toplam pay", "cumulative share") }], ylim: [0.4, 1], xlab: T("bileşen sayısı", "number of components"), hl: 2, label: "PCA" }),
+    cap: T("Birikimli pay: 0.5, 0.8, 0.95, 1. %90 çizgisini ilk geçen 3 bileşendir.", "The cumulative share is 0.5, 0.8, 0.95 and 1. The first to pass 90% is 3 components.") },
+  { sym: T("Ölçekleyici, PCA, eksik değer doldurucu gibi her “fit” adımı yalnız eğitim kümesinden öğrenmelidir. Test kümesinin ortalaması ya da standart sapması eğitime girerse test skoru gerçekte olduğundan iyi görünür; buna veri sızıntısı denir. Doğru sıra: böl, ölçekleyiciyi eğitim kümesinde fit et, iki kümeyi de transform et.", "Every fit step, such as a scaler, PCA or an imputer, must learn from the training set only. If the mean or standard deviation of the test set enters training, the test score looks better than it really is; this is data leakage. The right order: split, fit the scaler on the training set, transform both sets.") },
+  { f: [R`\text{Recall} = \frac{TP}{TP + FN}`],
+    sym: T("Duyarlılık yalnız gerçekte pozitif olan örneklere bakar: bunların kaçını model pozitif bulmuş? Gerçekte negatif olan örnekler (FP ve TN) bu oranı etkilemez.", "Recall looks only at the examples that are really positive: how many of them did the model find? The real negatives (FP and TN) do not affect it."),
+    table: T(`<table class="simple"><thead><tr><th>Sıra</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><th>y_true</th><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><th>y_pred</th><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><th>tür</th><td>TP</td><td>TN</td><td>FN</td><td>TP</td><td>FP</td><td>TP</td></tr></tbody></table>`, `<table class="simple"><thead><tr><th>Position</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><th>y_true</th><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><th>y_pred</th><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><th>type</th><td>TP</td><td>TN</td><td>FN</td><td>TP</td><td>FP</td><td>TP</td></tr></tbody></table>`),
+    note: T("TP = 3, FN = 1, yani duyarlılık 3/4 = 0.75.", "TP = 3 and FN = 1, so the recall is 3/4 = 0.75.") },
+  { sym: T("Tek öznitelikte uzaklık |x − 4|'tür. n_neighbors=3 en yakın üç eğitim noktasının çoğunluk sınıfını verir.", "With one feature the distance is |x − 4|. n_neighbors=3 gives the majority class of the three nearest training points."),
+    fig: () => numberLine({ lo: 0, hi: 9, pts: [[0, 0], [1, 0], [5, 1], [6, 1], [9, 1]].map(([v, c]) => ({ v, c: c ? "pt-pos" : "pt-neg", lab: T(`sınıf ${c}`, `class ${c}`) })), marks: [{ v: 4, lab: T("sorgu 4", "query 4") }], H: 100, label: "kNN" }),
+    cap: T("4'e en yakın üç nokta 5, 6 (sınıf 1) ve 1 (sınıf 0); çoğunluk 1. 9 ile 0 daha uzakta kalır.", "The three points nearest to 4 are 5 and 6 (class 1) and 1 (class 0); the majority is 1. 9 and 0 are farther away.") },
+  { sym: T("export_text çıktısında her girinti bir derinlik düzeyidir. Bir örneği sınıflandırmak için kökten başlanır, her düğümde koşul denetlenir ve doğru olan dal izlenir; varılan yaprağın sınıfı tahmindir.", "In the export_text printout every indent is one level of depth. To classify an example you start at the root, check the condition at each node and follow the branch that holds; the class of the leaf you reach is the prediction."),
+    fig: () => treeFig(["x2 ≤ 3.5 ?", T("evet: sol, hayır: sağ", "yes: left, no: right")], [["", "x1 ≤ 2.0 ?", T("evet A, hayır B", "yes A, no B")], ["", T("sınıf C", "class C"), "x2 > 3.5", true]], T("Karar ağacı", "Decision tree")),
+    cap: T("Kök x2'ye bakar. x2 ≤ 3.5 ise x1'e göre A ya da B, değilse doğrudan C.", "The root looks at x2. If x2 ≤ 3.5, x1 decides between A and B; otherwise the answer is C.") },
+  { f: [R`\text{çıkış boyutu} = \Big\lfloor \frac{n + 2p - k}{s} \Big\rfloor + 1`.replace("çıkış boyutu", L("çıkış boyutu", "output size"))],
+    sym: T("PyTorch sırası (örnek sayısı, kanal, yükseklik, genişlik)'tir. nn.Conv2d(3, 8, ...) girdinin 3 kanalını 8 kanala çevirir. k = 3 ve p = 1 ile çıkış boyutu girdiyle aynı kalır (“same” dolgu).", "The PyTorch order is (batch, channels, height, width). nn.Conv2d(3, 8, ...) turns the input's 3 channels into 8. With k = 3 and p = 1 the output size equals the input size (“same” padding)."),
+    fig: () => pipeline([["(16, 3, 32, 32)", T("girdi", "input")], ["(16, 8, 32, 32)", T("evrişim 3 × 3, p = 1", "conv 3 × 3, p = 1")]], T("Boyutlar", "Shapes")) },
+  { f: [R`\text{nn.Linear}(a, b) \text{: } a \cdot b + b`.replace("nn.Linear", "nn.Linear")],
+    sym: T("nn.Linear(a, b) a girdiyi b çıktıya bağlar: a · b ağırlık ve her çıktı için bir bias, yani b bias taşır. Etkinleştirme katmanlarının (ReLU gibi) parametresi yoktur.", "nn.Linear(a, b) joins a inputs to b outputs: a · b weights and one bias per output, so b biases. Activation layers such as ReLU have no parameters."),
+    fig: () => pipeline([["8 → 4", "8 · 4 + 4 = 36"], ["ReLU", "0"], ["4 → 2", "4 · 2 + 2 = 10"]], T("Parametreler", "Parameters")),
+    cap: T("Toplam 36 + 0 + 10 = 46.", "The total is 36 + 0 + 10 = 46.") },
+];
+
+// ---------------------------------------------------------------- practice final, section B (one entry per group of MOCK_B)
+export const SOL_MOCK_B = [
+  { sym: T("Derece arttıkça eğitim hatası hep düşer; doğrulama hatası önce düşer, sonra aşırı uyum başlayınca yükselir. Seçim doğrulama hatasının en küçük olduğu yerde yapılır.", "As the degree grows the training error always falls; the validation error falls at first and rises once overfitting begins. The choice is made where the validation error is smallest."),
+    fig: () => chart({ xs: [1, 2, 5, 9], series: [{ v: [4, 1.1, 0.6, 0], cls: "curve1", name: T("eğitim", "training") }, { v: [4.2, 1.3, 1.9, 7.5], cls: "curve2", name: T("doğrulama", "validation") }], ylim: [0, 8], xlab: T("derece", "degree"), hl: 1, label: T("Model seçimi", "Model selection") }),
+    cap: T("Doğrulama hatası derece 2'de en küçük (gölgeli).", "The validation error is smallest at degree 2 (shaded).") },
+  { f: [R`x' = \frac{x - \min}{\max - \min} = \frac{6 - 2}{10 - 2} = 0.5`],
+    sym: T("fit en küçük ve en büyük değeri yalnız verilen veriden öğrenir; transform bu iki sayıyı yeni değerlere uygular.", "fit learns the minimum and maximum from the given data only; transform applies those two numbers to new values.") },
+  { sym: T("train_test_split önce test kümesini ayırır; cross_val_score yalnız kalan eğitim kümesini k kata böler.", "train_test_split first takes the test set away; cross_val_score splits only the remaining training set into k folds."),
+    fig: () => pipeline([["200", T("bütün veri", "all data")], ["150 + 50", T("eğitim + test", "training + test")], ["5 × 30", T("katlar", "folds")]], T("Bölme", "Splitting")) },
+  { f: [R`H(x) = \operatorname{sign}\Big(\sum_t \alpha_t\, h_t(x)\Big) = \operatorname{sign}(0.4 - 0.7 + 0.2)`],
+    sym: T("hₜ(x) t'inci öğrenicinin tahmini (+1 ya da −1), αₜ onun oy gücüdür. Toplam pozitifse +1, negatifse −1 tahmin edilir; oy sayısı değil ağırlıklı toplam karar verir.", "hₜ(x) is learner t's prediction (+1 or −1) and αₜ its vote. A positive sum predicts +1 and a negative sum −1; the weighted sum decides, not the number of votes.") },
+  { f: [R`\Big\lfloor \frac{28 + 0 - 5}{1} \Big\rfloor + 1 = 24, \qquad \Big\lfloor \frac{24 - 2}{2} \Big\rfloor + 1 = 12`],
+    sym: T("nn.Conv2d(1, 6, kernel_size=5) 1 kanalı 6 kanala çevirir, dolgu vermediği için p = 0'dır. nn.MaxPool2d(2) 2 × 2 pencere ve adım 2 kullanır.", "nn.Conv2d(1, 6, kernel_size=5) turns 1 channel into 6 and, with no padding given, p = 0. nn.MaxPool2d(2) uses a 2 × 2 window with stride 2."),
+    fig: () => pipeline([["(8, 1, 28, 28)", T("girdi", "input")], ["(8, 6, 24, 24)", T("evrişim 5 × 5", "conv 5 × 5")], ["(8, 6, 12, 12)", T("havuzlama", "pooling")]], T("Boyutlar", "Shapes")) },
+  { sym: T("scikit-learn'de cm[i][j], gerçek sınıfı i olup j tahmin edilen örneklerin sayısıdır. İkili durumda cm[0][0] = TN, cm[0][1] = FP, cm[1][0] = FN, cm[1][1] = TP.", "In scikit-learn cm[i][j] counts the examples whose true class is i and predicted class is j. In the binary case cm[0][0] = TN, cm[0][1] = FP, cm[1][0] = FN and cm[1][1] = TP."),
+    fig: () => svg(340, 130, rect(110, 20, 100, 44, "fig-box", 0) + rect(210, 20, 100, 44, "fig-box3", 0) + rect(110, 64, 100, 44, "fig-box", 0) + rect(210, 64, 100, 44, "fig-box", 0)
+      + tx(160, 14, T("tahmin 0", "predicted 0"), { a: "middle", c: "fig-sub" }) + tx(260, 14, T("tahmin 1", "predicted 1"), { a: "middle", c: "fig-sub" }) + tx(102, 46, T("gerçek 0", "true 0"), { a: "end", c: "fig-sub" }) + tx(102, 90, T("gerçek 1", "true 1"), { a: "end", c: "fig-sub" })
+      + tx(160, 46, "TN = 1", { a: "middle" }) + tx(260, 46, "FP = 2", { a: "middle" }) + tx(160, 90, "FN = 1", { a: "middle" }) + tx(260, 90, "TP = 3", { a: "middle" }) + tx(210, 125, "cm[0][1]", { a: "middle", c: "fig-sub" }), T("Karışıklık matrisi", "Confusion matrix")),
+    cap: T("cm[0][1] birinci satır ikinci sütundur: gerçekte 0, tahmin 1, yani yanlış pozitif.", "cm[0][1] is the first row, second column: really 0, predicted 1, so a false positive.") },
+];

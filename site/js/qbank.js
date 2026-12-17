@@ -2,7 +2,7 @@
 // D ordering and matching, E word bank. A page places <div data-widget="qbank" data-set="next|read|terms|order|words">.
 import { h, L, LANG, frame, button } from "./lib/ui.js";
 import { typesetLater } from "./lib/tex.js";
-import { SOL_NEXT, SOL_MOCK_A, solHtml } from "./qsol.js";
+import { SOL_NEXT, SOL_READ, SOL_MOCK_A, SOL_MOCK_B, solHtml } from "./qsol.js";
 
 const T = (tr, en) => L(tr, en);
 const tbl = (head, rows) => `<table class="simple"><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
@@ -545,6 +545,8 @@ const MOCK_E = [
 
 NEXT.forEach((g, i) => { g.sol = SOL_NEXT[i]; });
 MOCK_A.forEach((g, i) => { g.sol = SOL_MOCK_A[i]; });
+READ.forEach((g, i) => { g.sol = SOL_READ[i]; });
+MOCK_B.forEach((g, i) => { g.sol = SOL_MOCK_B[i]; });
 export const QSETS = { next: NEXT, read: READ, terms: TERMS_Q, order: ORDER, words: WORDS, mockA: MOCK_A, mockB: MOCK_B, mockC: MOCK_C, mockD: MOCK_D, mockE: MOCK_E };
 
 // ------------------------------------------------------------------ answer checking
