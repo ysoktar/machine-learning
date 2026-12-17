@@ -111,3 +111,57 @@ export const store = {
 export const LANG = typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "tr";
 /** The Turkish or the English text, by page language. */
 export const L = (tr, en) => (LANG === "en" ? en : tr);
+
+/**
+ * Drawings are made for about 500 px. On a phone they shrink and their labels fall below 9 px. Enlarge the text of
+ * each drawing by up to 45 %, and shrink back only a long label that would then run past the edge. The drawing
+ * itself never scrolls sideways, because the draggable ones take every touch. Runs again on resize and whenever a
+ * widget draws.
+ */
+const MIN_PX = 9.5, MAX_BOOST = 1.45, BASE_PX = 11;
+function fitPlot(svg) {
+  const vb = svg.viewBox && svg.viewBox.baseVal;
+  if (!vb || !vb.width) return;
+  svg.style.removeProperty("--fk");
+  for (const x of svg.querySelectorAll("text[style*='--fk']")) x.style.removeProperty("--fk");
+  const w = svg.getBoundingClientRect().width;
+  if (!w) return;
+  const k = w / vb.width;
+  const boost = Math.min(MAX_BOOST, MIN_PX / (BASE_PX * k));
+  if (boost <= 1) return;
+  svg.style.setProperty("--fk", boost.toFixed(3));
+  // a long one-line label may now run past the edge: shrink only that label until it fits
+  const sr = svg.getBoundingClientRect();
+  for (const x of svg.querySelectorAll("text")) {
+    const r = x.getBoundingClientRect();
+    if (!r.width || (r.left >= sr.left - 1 && r.right <= sr.right + 1)) continue;
+    const a = getComputedStyle(x).textAnchor, cx = (r.left + r.right) / 2;
+    const room = a === "middle" ? 2 * Math.min(cx - sr.left, sr.right - cx) : a === "end" ? r.right - sr.left : sr.right - r.left;
+    x.style.setProperty("--fk", Math.max(0.5, (boost * room * 0.97) / r.width).toFixed(3));
+  }
+}
+/** A .table-wrap that scrolls sideways fades at the side that still has more to show. */
+function markScroller(wrap) {
+  const more = wrap.scrollWidth - wrap.clientWidth;
+  wrap.classList.toggle("can-left", more > 2 && wrap.scrollLeft > 2);
+  wrap.classList.toggle("can-right", more > 2 && wrap.scrollLeft < more - 2);
+  if (more > 2 && !wrap.dataset.watch) { wrap.dataset.watch = "1"; wrap.addEventListener("scroll", () => markScroller(wrap), { passive: true }); }
+}
+export function fitPlots(root) {
+  const all = () => { root.querySelectorAll("svg.plot").forEach(fitPlot); root.querySelectorAll(".table-wrap").forEach(markScroller); };
+  all();
+  let t = 0;
+  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(all, 120); });
+  // widgets redraw on every change; refit each touched drawing once per frame
+  const due = new Set();
+  let raf = 0;
+  new MutationObserver((recs) => {
+    for (const r of recs) for (const n of r.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      const own = n.closest?.("svg.plot");
+      if (own) due.add(own); else n.querySelectorAll?.("svg.plot").forEach((s) => due.add(s));
+      if (n.matches(".table-wrap")) due.add(n); else n.querySelectorAll?.(".table-wrap").forEach((s) => due.add(s));
+    }
+    if (due.size && !raf) raf = requestAnimationFrame(() => { raf = 0; due.forEach((x) => (x.matches("svg") ? fitPlot(x) : markScroller(x))); due.clear(); });
+  }).observe(root, { childList: true, subtree: true });
+}

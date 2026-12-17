@@ -1,6 +1,6 @@
 // Site chrome shared by every page: header, navigation, pager, footer, theme, quizzes, "studied" marks, widgets.
 // A page only contains its article; <div data-widget="name"> placeholders are filled by js/widgets.js.
-import { h, $, $$, store, L, LANG } from "./lib/ui.js";
+import { h, $, $$, store, L, LANG, fitPlots } from "./lib/ui.js";
 
 /** Midterm: 9 November 2026, 16:30 Istanbul time (UTC+3). */
 export const MIDTERM = new Date("2026-11-09T16:30:00+03:00");
@@ -532,6 +532,7 @@ async function init() {
     const { mountAll } = await import("./widgets.js");
     mountAll(content);
   }
+  fitPlots(content);
   if (info?.week) await buildWords(content, info.week);
   // English pages match the English term names and show the English definitions (glossary.js)
   if (id !== "sozluk") {

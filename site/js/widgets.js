@@ -976,9 +976,9 @@ W.hyper = (ds) => {
     const tb = h("tbody", {}, rows.flatMap((x, i) => [
       split && i === 0 ? group(L("Finalde çıkan konular (1–9. ve 11. hafta)", "Topics on the final (weeks 1–9 and 11)")) : null,
       split && offM(x.r.m) && !offM(rows[i - 1].r.m) ? group(L("Finalde çıkmayan konular (10. ve 12. hafta): sınavdan önce bunlara vakit ayırmayın", "Topics not on the final (weeks 10 and 12): do not spend time on these before the exam"), true) : null,
-      (x.tr = h("tr", { class: "hp-row" }, h("td", {}, h("span", { class: "muted small" }, x.r.m + " · "), x.r.hp, offM(x.r.m) ? [" ", h("span", { class: "fin-tag out" }, L("finalde yok", "not on final"))] : null), ...x.s.map((s) => h("td", {}, s)), x.why)),
+      (x.tr = h("tr", { class: "hp-row" }, h("td", {}, h("span", { class: "muted small" }, x.r.m + " · "), x.r.hp, offM(x.r.m) ? [" ", h("span", { class: "fin-tag out" }, L("finalde yok", "not on final"))] : null), ...x.s.map((s, i) => h("td", { "data-label": [L("Yanlılık", "Bias"), L("Varyans", "Variance"), L("Aşırı uyum riski", "Overfitting risk")][i] }, s)), x.why)),
     ].filter(Boolean)));
-    put(out, h("div", { class: "table-wrap" }, h("table", { class: "simple" }, h("thead", {}, h("tr", {}, h("th", {}, L("Arttıkça…", "As it increases…")), h("th", {}, L("Yanlılık", "Bias")), h("th", {}, L("Varyans", "Variance")), h("th", {}, L("Aşırı uyum riski", "Overfitting risk")), h("th", {}, L("Neden", "Why")))), tb)), h("p", { class: "hp-score" }));
+    put(out, h("div", { class: "table-wrap" }, h("table", { class: "simple hp-table" }, h("thead", {}, h("tr", {}, h("th", {}, L("Arttıkça…", "As it increases…")), h("th", {}, L("Yanlılık", "Bias")), h("th", {}, L("Varyans", "Variance")), h("th", {}, L("Aşırı uyum riski", "Overfitting risk")), h("th", {}, L("Neden", "Why")))), tb)), h("p", { class: "hp-score" }));
   };
   const check = (reveal = false) => {
     let ok = 0;
@@ -1824,7 +1824,7 @@ W.attnplay = () => {
     keys.forEach((kk, i) => { const y = 40 + i * 36; s += `<text x="300" y="${y + 14}" class="lab">${kk.v}</text><rect x="370" y="${y}" width="${150 * a[i]}" height="20" class="${kk.c}"/><text x="${376 + 150 * a[i]}" y="${y + 15}" class="lab">${f(a[i])}</text>`; });
     const sv = document.createElementNS(SVGNS, "svg"); sv.setAttribute("viewBox", "0 0 560 260"); sv.setAttribute("class", "plot fig-svg"); sv.style.cursor = "crosshair";
     sv.innerHTML = `<defs><marker id="ahq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fig-head"/></marker></defs>` + s;
-    sv.addEventListener("pointerdown", (ev) => {
+    sv.addEventListener("click", (ev) => {
       const r = sv.getBoundingClientRect(), px = ((ev.clientX - r.left) / r.width) * 560, py = ((ev.clientY - r.top) / r.height) * 260;
       if (px > 280) return;
       q = [Math.round(((px - o) / S - 0.5) * 10) / 10 / m, Math.round(((250 - py) / S - 0.5) * 10) / 10 / m]; draw();
@@ -1868,11 +1868,11 @@ W.qcorridor = () => {
       sv += `<rect x="${x}" y="20" width="${bw}" height="46" rx="8" class="${i === N ? "fig-box3" : i === s ? "fig-hl" : "fig-box2"}"/><text x="${cx}" y="48" text-anchor="middle" class="lab">${nm}${i === s ? (names.length > 6 ? "*" : L(" (ajan)", " (agent)")) : ""}</text>`;
       if (i < N) {
         const best = Q[i][1] > Q[i][0] ? "→" : Q[i][0] > Q[i][1] ? "←" : "·";
-        sv += `<text x="${cx}" y="84" text-anchor="middle" class="fig-sub">${L("sol", "left")} ${f(Q[i][0], 2)}</text><text x="${cx}" y="98" text-anchor="middle" class="fig-sub">${L("sağ", "right")} ${f(Q[i][1], 2)}</text><text x="${cx}" y="114" text-anchor="middle" class="lab">${best}</text>`;
+        sv += `<text x="${cx}" y="86" text-anchor="middle" class="fig-sub">${L("sol", "left")} ${f(Q[i][0], 2)}</text><text x="${cx}" y="104" text-anchor="middle" class="fig-sub">${L("sağ", "right")} ${f(Q[i][1], 2)}</text><text x="${cx}" y="126" text-anchor="middle" class="lab">${best}</text>`;
       }
     });
     sv += `<text x="10" y="12" class="fig-sub">${L("Kutunun altında Q(sol) ve Q(sağ); ok, şu anki en iyi (açgözlü) eylem.", "Under each box: Q(left) and Q(right); the arrow is the current best (greedy) action.")}</text>`;
-    const e2 = document.createElementNS(SVGNS, "svg"); e2.setAttribute("viewBox", "0 0 530 120"); e2.setAttribute("class", "plot fig-svg"); e2.innerHTML = sv;
+    const e2 = document.createElementNS(SVGNS, "svg"); e2.setAttribute("viewBox", "0 0 530 134"); e2.setAttribute("class", "plot fig-svg"); e2.innerHTML = sv;
     put(pic, e2, h("p", { class: "small" }, L(`Bölüm: ${epi} · adım: ${steps_}`, `Episode: ${epi} · steps: ${steps_}`)));
     put(info, last ? steps([
       { what: L(`${names[last.s]} durumunda ${last.act ? "sağa" : "sola"} gidildi (${last.explore ? "keşif: rastgele seçim" : "sömürü: en iyi bilinen eylem"}); ödül ${last.r}, varılan durum ${names[last.s2]}.`, `In state ${names[last.s]} the agent moved ${last.act ? "right" : "left"} (${last.explore ? "exploration: random choice" : "exploitation: best known action"}); reward ${last.r}, new state ${names[last.s2]}.`) },
@@ -2010,6 +2010,8 @@ function cnnDiagram(shapes) {
   sv += `<text x="10" y="${base + 36}" class="fig-sub">${L("blok yüksekliği: uzamsal boyut (H×W) · blok derinliği: kanal sayısı", "block height: spatial size (H×W) · block depth: number of channels")}</text><text x="10" y="${base + 52}" class="fig-sub">${L("okun altındaki sayı: o katmanın parametresi (p.) ve toplamdaki payı", "numbers under the arrow: that layer's parameters (p.) and its share of the total")}</text>`;
   const W = Math.max(x + 14, 560), e = document.createElementNS(SVGNS, "svg");
   e.setAttribute("viewBox", `0 0 ${W} ${base + 60}`); e.setAttribute("class", "plot fig-svg"); e.setAttribute("role", "img"); e.setAttribute("aria-label", L("CNN mimarisi", "CNN architecture"));
+  // on a phone the row of blocks keeps a readable width and the box scrolls sideways
+  e.style.minWidth = `${Math.round(W * 0.78)}px`; e.style.maxWidth = "none";
   e.innerHTML = `<defs><marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fig-head"/></marker></defs>` + sv;
   return h("div", { class: "scroll-x" }, e);
 }
@@ -2199,8 +2201,8 @@ function mlpSvg(net, n) {
   for (let i = 0; i < n; i++) s += `<circle cx="40" cy="${yIn(i)}" r="18" class="fig-box2"/><text x="40" y="${yIn(i) + 5}" text-anchor="middle" class="lab">x${"₁₂₃₄₅₆₇₈₉"[i] || i + 1}</text>`;
   units.forEach((u, k) => { s += `<circle cx="230" cy="${yH(k)}" r="24" class="fig-box"/><text x="230" y="${yH(k) + 5}" text-anchor="middle" class="lab">h${"₁₂₃₄₅₆₇₈₉"[k] || k + 1}</text><text x="260" y="${yH(k) - 18}" class="fig-sub">b = ${f(u.bias)}</text>`; });
   if (!single) s += `<circle cx="410" cy="${H / 2 + 10}" r="24" class="fig-box3"/><text x="410" y="${H / 2 + 15}" text-anchor="middle" class="lab">y</text><text x="410" y="${H / 2 + 50}" text-anchor="middle" class="fig-sub">b = −0.5</text>`;
-  s += `<text x="4" y="${H - 4}" class="fig-sub">${L("düz çizgi: ağırlık +1 · kesikli: −1 · bağlantı yoksa ağırlık 0 · her nöron step(w·x + b)", "solid line: weight +1 · dashed: −1 · no line means weight 0 · each unit is step(w·x + b)")}</text>`;
-  return svgWrap(W, H + 6, s, 520, L("MLP şeması", "MLP diagram"));
+  s += `<text x="4" y="${H + 2}" class="fig-sub">${L("düz çizgi: ağırlık +1 · kesikli çizgi: −1 · çizgi yok: 0", "solid line: weight +1 · dashed line: −1 · no line: 0")}</text><text x="4" y="${H + 18}" class="fig-sub">${L("her nöron step(w·x + b) hesaplar", "every unit computes step(w·x + b)")}</text>`;
+  return svgWrap(W, H + 24, s, 520, L("MLP şeması", "MLP diagram"));
 }
 
 W.knn = I.knn;

@@ -103,7 +103,7 @@ export function scatter(opts) {
   }
   if (opts.onclick) {
     svg.style.cursor = "crosshair";
-    svg.addEventListener("pointerdown", (e) => {
+    svg.addEventListener("click", (e) => {
       const r = svg.getBoundingClientRect();
       const px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H;
       const [a, b] = inv(px, py);

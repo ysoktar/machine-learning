@@ -13,7 +13,7 @@ function svg(w, hgt, inner, label) {
   el.innerHTML = inner;
   return el;
 }
-const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" ${o.anchor ? `text-anchor="${o.anchor}"` : ""} class="${o.cls || "lab"}" ${o.size ? `style="font-size:${o.size}px"` : ""}>${s}</text>`;
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" ${o.anchor ? `text-anchor="${o.anchor}"` : ""} class="${o.cls || "lab"}" ${o.size ? `style="font-size:calc(${o.size}px * var(--fk, 1))"` : ""}>${s}</text>`;
 const box = (x, y, w, hh, label, cls = "fig-box", sub = "") => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" class="${cls}"/>${T(x + w / 2, y + hh / 2 + (sub ? -2 : 4), label, { anchor: "middle" })}${sub ? T(x + w / 2, y + hh / 2 + 14, sub, { anchor: "middle", cls: "fig-sub" }) : ""}`;
 const arrow = (x1, y1, x2, y2, cls = "fig-arrow") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" marker-end="url(#ah)"/>`;
 const DEFS = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fig-head"/></marker></defs>`;
@@ -248,8 +248,8 @@ export const FIG = {
       s += box(x, 50, bw, 32, t, cls);
       if (i !== 2 && Math.abs(i - 2) <= 2) { const cx = x + bw / 2, c0 = 4 + 2 * (bw + gap) + bw / 2; s += `<path d="M${c0},48 Q${(c0 + cx) / 2},${8 + 6 * Math.abs(i - 2)} ${cx},47" class="fig-arrow" fill="none" marker-end="url(#ah)"/>`; }
     });
-    s += T(4, 106, L("merkez kelime: öncesi (mavi); pencere = 2 içindeki komşular (yeşil); gri kelimeler pencere dışında", "centre word: studying (blue); neighbours within window = 2 (green); grey words are outside the window"), { cls: "fig-sub" });
-    s += T(4, 126, L("skip-gram çiftleri: (öncesi, öğrenci), (öncesi, sınav), (öncesi, evde), (öncesi, ders)", "skip-gram pairs: (studying, students), (studying, love), (studying, at), (studying, home)"), { cls: "fig-sub" });
+    s += T(4, 106, L("mavi: merkez kelime · yeşil: pencere içi (2) · gri: pencere dışı", "blue: centre word · green: inside the window (2) · grey: outside"), { cls: "fig-sub" });
+    s += T(4, 126, L("çiftler: (öncesi, öğrenci), (öncesi, sınav), (öncesi, evde), (öncesi, ders)", "pairs: (studying, students), (studying, love), (studying, at), (studying, home)"), { cls: "fig-sub" });
     return svg(520, 136, s, L("Word2Vec penceresi", "Word2Vec window"));
   },
 
@@ -902,7 +902,7 @@ Object.assign(FIG, {
       [L("1000×1000 renkli, 3 nöron", "1000×1000 colour, 3 units"), 9e6, "9·10⁶", "fig-box"],
       [L("224×224 renkli, 4096 nöron", "224×224 colour, 4096 units"), 6.2e8, "6.2·10⁸", "fig-box"],
       [L("1000×1000 renkli, 1000 nöron", "1000×1000 colour, 1000 units"), 3e9, "3·10⁹", "fig-box"],
-      [L("evrişim: 64 filtre 3×3×3 (her boyutta)", "conv: 64 filters 3×3×3 (any size)"), 1792, "1792", "fig-box3"],
+      [L("evrişim, 64 filtre 3×3×3", "conv, 64 filters 3×3×3"), 1792, "1792", "fig-box3"],
     ];
     const x0 = 210, W = 290, X = (v) => x0 + (Math.log10(v) / 10) * W;
     let s = "";
@@ -944,9 +944,9 @@ Object.assign(FIG, {
       let s = Q.s + P.map((p, i) => Q.dot(p[0], p[1], `kc${r.a[i]}`, 3.6)).join("") + r.c.map((c, k) => Q.dot(c[0], c[1], `kring kc${k}`, 9)).join("");
       return s + T(ox + 120, 16, title, { anchor: "middle", cls: "fig-sub" });
     };
-    return svg(510, 258, draw(ring, 6, [[-2.6, 2.6], [-2.4, 2.4]], [[-1, 0], [1, 0]], L("iç içe halkalar: düz bir sınırla ikiye böler", "nested rings: split by a straight boundary"))
-      + draw(big, 264, [[-3.2, 4.2], [-2.6, 2.6]], [[-1, 0], [3, 0]], L("geniş küme ile küçük küme: geniş kümeyi böler", "a wide and a small cluster: the wide one is cut"))
-      + T(6, 246, L("renkler k-ortalamaların bulduğu kümeler, halkalar merkezler; gerçek gruplar başka", "colours: clusters found by k-means, rings: centres; the true groups differ"), { cls: "fig-sub" }), L("k-ortalamaların zayıflıkları", "Where k-means fails"));
+    return svg(510, 258, draw(ring, 6, [[-2.6, 2.6], [-2.4, 2.4]], [[-1, 0], [1, 0]], L("iç içe iki halka", "two nested rings"))
+      + draw(big, 264, [[-3.2, 4.2], [-2.6, 2.6]], [[-1, 0], [3, 0]], L("geniş bir küme ve küçük bir küme", "a wide and a small cluster"))
+      + T(6, 246, L("renk: k-ortalamaların bulduğu küme · halka: merkez", "colour: cluster found by k-means · ring: centre"), { cls: "fig-sub" }), L("k-ortalamaların zayıflıkları", "Where k-means fails"));
   },
 
   // silhouette of one point: a = mean distance to its own cluster, b = to the nearest other one
