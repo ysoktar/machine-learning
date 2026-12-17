@@ -701,3 +701,11 @@ tr.fin-off td { opacity: 0.6; }
 .countdown.big .digits b { font-size: clamp(2.8rem, 12vw, 6rem); line-height: 1; letter-spacing: -0.02em; }
 .countdown.big .digits span { font-size: clamp(0.75rem, 2.4vw, 1rem); margin-top: 0.3rem; display: block; }
 .hero.solo { grid-template-columns: 1fr; }
+
+/* worked solution under a practice group */
+.qb-sol { margin: 0.8rem 0 0.2rem; padding: 0.7rem 0.9rem 0.4rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+.qb-sol-h { font-weight: 650; margin: 0 0 0.3rem; }
+.qb-sol .formula { margin: 0.4rem 0; }
+.qb-sol .qb-fig { margin: 0.6rem 0 0.4rem; }
+.qb-sol .qb-fig .plot { max-width: 400px; }
+.qb-note { font-size: 0.92rem; }

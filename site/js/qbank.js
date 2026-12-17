@@ -1,6 +1,8 @@
 // Numbered practice for the five sections of the final: A next step, B tables and code, C term list,
 // D ordering and matching, E word bank. A page places <div data-widget="qbank" data-set="next|read|terms|order|words">.
 import { h, L, LANG, frame, button } from "./lib/ui.js";
+import { typesetLater } from "./lib/tex.js";
+import { SOL_NEXT, SOL_MOCK_A, solHtml } from "./qsol.js";
 
 const T = (tr, en) => L(tr, en);
 const tbl = (head, rows) => `<table class="simple"><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
@@ -541,6 +543,8 @@ const MOCK_E = [
   ]), pts: 1 },
 ];
 
+NEXT.forEach((g, i) => { g.sol = SOL_NEXT[i]; });
+MOCK_A.forEach((g, i) => { g.sol = SOL_MOCK_A[i]; });
 export const QSETS = { next: NEXT, read: READ, terms: TERMS_Q, order: ORDER, words: WORDS, mockA: MOCK_A, mockB: MOCK_B, mockC: MOCK_C, mockD: MOCK_D, mockE: MOCK_E };
 
 // ------------------------------------------------------------------ answer checking
@@ -641,6 +645,18 @@ export function qbank(ds) {
       return { it, inp, mark, why, li: h("li", { value: n }, h("div", { html: it.q }), h("div", { class: "qb-ans" }, h("label", {}, L("Cevap ", "Answer "), inp), mark), why) };
     });
     const score = h("p", { class: "small muted qb-score" });
+    // the worked solution under the group: formulas, symbols and a figure; built and typeset the first time it opens
+    const sol = g.sol ? h("div", { class: "qb-sol", hidden: true }) : null;
+    let solBuilt = false;
+    const openSol = () => {
+      if (!sol) return;
+      sol.hidden = false;
+      if (solBuilt) return;
+      solBuilt = true;
+      const raw = solHtml(g.sol);
+      sol.replaceChildren(h("p", { class: "small muted" }, L("Çözüm hazırlanıyor…", "Preparing the solution…")));
+      typesetLater(raw).then((html) => { sol.innerHTML = html; }).catch(() => { sol.innerHTML = raw; });
+    };
     const check = (reveal = false) => {
       let ok = 0;
       for (const r of rows) {
@@ -651,12 +667,13 @@ export function qbank(ds) {
         r.inp.classList.toggle("ok", good); r.inp.classList.toggle("no", !good);
         r.why.innerHTML = r.it.why; r.why.hidden = false;
       }
+      openSol();
       const pt = g.pts || 1;
       score.textContent = reveal ? L("Cevaplar yazıldı.", "The answers are filled in.") : g.pts ? L(`${rows.length} kutudan ${ok} doğru: ${ok * pt} / ${rows.length * pt} puan.`, `${ok} of ${rows.length} boxes right: ${ok * pt} / ${rows.length * pt} points.`) : L(`${rows.length} sorudan ${ok} doğru.`, `${ok} of ${rows.length} right.`);
       return [ok * pt, rows.length * pt];
     };
     REG.push({ check, section: SECTION[ds.set] });
-    const clear = () => { for (const r of rows) { r.inp.value = ""; r.mark.replaceChildren(); r.why.hidden = true; r.inp.classList.remove("ok", "no"); } score.textContent = ""; };
+    const clear = () => { for (const r of rows) { r.inp.value = ""; r.mark.replaceChildren(); r.why.hidden = true; r.inp.classList.remove("ok", "no"); } score.textContent = ""; if (sol) sol.hidden = true; };
     const nums = start === n ? L(`Soru ${start}`, `Question ${start}`) : L(`Sorular ${start}–${n}`, `Questions ${start}–${n}`);
     const badge = g.pts ? `${nums} · ${L(`${(n - start + 1) * g.pts} puan`, `${(n - start + 1) * g.pts} points`)}` : nums;
     const { el, body } = frame(g.title, badge);
@@ -667,7 +684,7 @@ export function qbank(ds) {
       g.list ? h("ol", { class: "term-list" + (g.words ? " words" : "") }, g.list.map(([en, tr]) => h("li", {}, en, tr && LANG !== "en" && tr !== en ? h("span", { class: "muted" }, ` (${tr})`) : null))) : null,
       h("ol", { class: "qb-list" }, rows.map((r) => r.li)),
       h("div", { class: "btn-row" }, button(L("Denetle", "Check"), () => check(), "primary"), button(L("Cevapları göster", "Show the answers"), () => check(true)), button(L("Temizle", "Clear"), clear)),
-      score].filter(Boolean));
+      score, sol].filter(Boolean));
     wrap.append(el);
   }
   seq = n;
