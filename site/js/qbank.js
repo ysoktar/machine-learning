@@ -2,7 +2,7 @@
 // D ordering and matching, E word bank. A page places <div data-widget="qbank" data-set="next|read|terms|order|words">.
 import { h, L, LANG, frame, button } from "./lib/ui.js";
 import { typesetLater } from "./lib/tex.js";
-import { SOL_NEXT, SOL_READ, SOL_MOCK_A, SOL_MOCK_B, solHtml } from "./qsol.js";
+import { SOL_NEXT, SOL_READ, SOL_MOCK_A, SOL_MOCK_B, TERM_WHY, solHtml, autoSolHtml } from "./qsol.js";
 
 const T = (tr, en) => L(tr, en);
 const tbl = (head, rows) => `<table class="simple"><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
@@ -547,6 +547,8 @@ NEXT.forEach((g, i) => { g.sol = SOL_NEXT[i]; });
 MOCK_A.forEach((g, i) => { g.sol = SOL_MOCK_A[i]; });
 READ.forEach((g, i) => { g.sol = SOL_READ[i]; });
 MOCK_B.forEach((g, i) => { g.sol = SOL_MOCK_B[i]; });
+// term questions explain the term they ask for
+for (const g of [...TERMS_Q, ...MOCK_C]) for (const it of g.items) if (!it.why) it.why = TERM_WHY[g.list[it.a.term - 1][0]];
 export const QSETS = { next: NEXT, read: READ, terms: TERMS_Q, order: ORDER, words: WORDS, mockA: MOCK_A, mockB: MOCK_B, mockC: MOCK_C, mockD: MOCK_D, mockE: MOCK_E };
 
 // ------------------------------------------------------------------ answer checking
@@ -648,14 +650,14 @@ export function qbank(ds) {
     });
     const score = h("p", { class: "small muted qb-score" });
     // the worked solution under the group: formulas, symbols and a figure; built and typeset the first time it opens
-    const sol = g.sol ? h("div", { class: "qb-sol", hidden: true }) : null;
+    const sol = h("div", { class: "qb-sol", hidden: true });
+    const termName = (k) => { const [en, tr] = g.list[k - 1]; return `${en}${tr && LANG !== "en" && tr !== en ? ` (${tr})` : ""}`; };
     let solBuilt = false;
     const openSol = () => {
-      if (!sol) return;
       sol.hidden = false;
       if (solBuilt) return;
       solBuilt = true;
-      const raw = solHtml(g.sol);
+      const raw = (g.sol ? solHtml(g.sol) : "") + autoSolHtml(g, start, termName);
       sol.replaceChildren(h("p", { class: "small muted" }, L("Çözüm hazırlanıyor…", "Preparing the solution…")));
       typesetLater(raw).then((html) => { sol.innerHTML = html; }).catch(() => { sol.innerHTML = raw; });
     };
@@ -667,7 +669,10 @@ export function qbank(ds) {
         if (good) ok++;
         r.mark.replaceChildren(good ? h("span", { class: "good" }, L("Doğru", "Correct")) : h("span", {}, h("span", { class: "bad" }, r.inp.value.trim() ? L("Yanlış. ", "Wrong. ") : L("Boş. ", "Empty. ")), L("Doğru cevap: ", "Right answer: "), shown(r.it.a, g.list)));
         r.inp.classList.toggle("ok", good); r.inp.classList.toggle("no", !good);
-        r.why.innerHTML = r.it.why; r.why.hidden = false;
+        if (r.it.why) {
+          r.why.innerHTML = r.it.why; r.why.hidden = false;
+          if (/\\[([]/.test(r.it.why)) typesetLater(r.it.why).then((html) => { r.why.innerHTML = html; }).catch(() => {});
+        }
       }
       openSol();
       const pt = g.pts || 1;
@@ -675,7 +680,7 @@ export function qbank(ds) {
       return [ok * pt, rows.length * pt];
     };
     REG.push({ check, section: SECTION[ds.set] });
-    const clear = () => { for (const r of rows) { r.inp.value = ""; r.mark.replaceChildren(); r.why.hidden = true; r.inp.classList.remove("ok", "no"); } score.textContent = ""; if (sol) sol.hidden = true; };
+    const clear = () => { for (const r of rows) { r.inp.value = ""; r.mark.replaceChildren(); r.why.hidden = true; r.inp.classList.remove("ok", "no"); } score.textContent = ""; sol.hidden = true; };
     const nums = start === n ? L(`Soru ${start}`, `Question ${start}`) : L(`Sorular ${start}–${n}`, `Questions ${start}–${n}`);
     const badge = g.pts ? `${nums} · ${L(`${(n - start + 1) * g.pts} puan`, `${(n - start + 1) * g.pts} points`)}` : nums;
     const { el, body } = frame(g.title, badge);

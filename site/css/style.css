@@ -709,3 +709,14 @@ tr.fin-off td { opacity: 0.6; }
 .qb-sol .qb-fig { margin: 0.6rem 0 0.4rem; }
 .qb-sol .qb-fig .plot { max-width: 400px; }
 .qb-note { font-size: 0.92rem; }
+/* solution boxes of orderings, matchings, word banks and term lists */
+.qb-flow { list-style: none; counter-reset: step; margin: 0.4rem 0 0.6rem; padding: 0; }
+.qb-flow li { counter-increment: step; position: relative; margin: 0 0 1.3rem; padding: 0.5rem 0.7rem 0.5rem 2.4rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-2); }
+.qb-flow li::before { content: counter(step); position: absolute; left: 0.6rem; top: 0.5rem; font-weight: 700; color: var(--accent); }
+.qb-flow li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.25rem; color: var(--text-2); font-size: 1rem; line-height: 1.2rem; }
+.qb-key { display: inline-block; min-width: 1.5em; padding: 0 0.3em; margin-right: 0.2em; border-radius: 4px; background: var(--accent-wash); color: var(--text); font-weight: 700; text-align: center; }
+.qb-pairs { margin: 0.4rem 0; padding-left: 1.6rem; }
+.qb-pairs li { margin: 0 0 0.7rem; }
+.qb-pairs .qb-arrow { color: var(--text-2); margin: 0 0.15rem; }
+.qb-r { display: block; margin-top: 0.15rem; font-size: 0.92rem; color: var(--text-2); }
+.qb-fill { padding: 0 0.25em; border-bottom: 2px solid var(--accent); }
