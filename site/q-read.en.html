@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Reading tables and code · Machine Learning</title>
+<meta name="description" content="Final section B: numbered questions where you read a table or a short script and write one answer.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="q-read">
+<main><div class="content">
+
+<h1>2. Reading tables and code</h1>
+<p class="lead">Section B of the final is worth 18 points. Each question gives a table (cross-validation results, training losses, bootstrap samples) or a few lines of Python, and you fill in one box. The arithmetic is small; the real work is reading the table or the code correctly.</p>
+
+<div class="callout"><div class="callout-title">The rules of this section in the exam</div><ul>
+<li>Each question has one box. Write in the form that is asked: a letter if a letter is asked, a number if a number is asked.</li>
+<li>Code questions give line numbers; if you are asked “which line”, write only the number.</li>
+<li>If a list is asked for “in any order”, the order does not matter, but a missing or extra element makes it wrong.</li>
+</ul></div>
+
+<p>The questions are numbered across the whole page. Write your answer in the box and press <strong>Check</strong>; the right answer and a one-sentence explanation appear under each question.</p>
+
+<div data-widget="qbank" data-set="read"></div>
+
+<h2 id="bu-bolumde-sik-yapilan-hatalar">Common mistakes in this section</h2>
+<ul>
+<li>Looking at the highest value in a single fold of cross-validation: the choice is made by the mean.</li>
+<li>Mixing up the axis order in PyTorch: an image tensor is stored as (batch, channels, height, width).</li>
+<li>Forgetting the biases when counting parameters: nn.Linear(a, b) has a · b + b parameters.</li>
+<li>Keeping the weights of the last epoch with early stopping: the weights of the epoch with the best validation loss are restored.</li>
+</ul>
+
+</div></main>
+</body>
+</html>

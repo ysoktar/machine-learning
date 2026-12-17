@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Bir sonraki adım · Yapay Öğrenme</title>
+<meta name="description" content="Final A bölümü: algoritmanın bir sonraki adımını hesaplayan numaralı sorular, cevap denetimiyle.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="q-next">
+<main><div class="content">
+
+<h1>1. Bir sonraki adım</h1>
+<p class="lead">Finalin A bölümü 48 puandır ve en büyük bölümdür. Her kutu, tamamı verilmiş bir durumdan algoritmanın tek bir adımını ister: bir ölçütün değeri, bir güncellemeden sonraki ağırlıklar, bir katmanın çıkışı ya da bir yinelemeden sonraki merkezler. Aşağıdaki sorular sınavdaki kalıpları konu konu sıralar.</p>
+
+<div class="callout"><div class="callout-title">Bu bölümün sınavdaki kuralları</div><ul>
+<li>Kutuya yalnızca istenen değeri yazın; çözümü kâğıttaki kesik çizgili alana yazın. Kutu yanlışsa o alandaki işlem kısmi puan alabilir.</li>
+<li>Kesir ile ondalık eşit kabul edilir (1/2 = 0.5). Ondalık açılım sonlanmıyorsa kesri ya da en az üç ondalık basamağı yazın. Bu sayfada ondalık ayırıcı olarak virgül de kullanabilirsiniz.</li>
+<li>Birden çok değer istenirse (örneğin (w, b)) değerleri istenen sırayla, virgülle ya da boşlukla ayırarak yazın.</li>
+<li>Bir sorunun kutuları birbirine bağlı değildir; her biri kendi verilen durumundan başlar.</li>
+</ul></div>
+
+<p>Sorular bütün sayfa boyunca numaralıdır. Cevabınızı kutuya yazıp <strong>Denetle</strong>'ye basın; her sorunun altında doğru cevap ve tek cümlelik bir açıklama çıkar.</p>
+
+<div data-widget="qbank" data-set="next"></div>
+
+<h2>Bu bölümde sık yapılan hatalar</h2><p class="h-en" lang="en">Common mistakes in this section</p>
+<ul>
+<li>Gradyan inişinde eksi işaretini unutmak: güncelleme w ← w − η · ∂L/∂w biçimindedir. Gradyan negatifse ağırlık büyür.</li>
+<li>Perceptron'da y(w·x + b) = 0 durumunu doğru saymak: kural “≤ 0 ise güncelle” der, yani sıfır da güncellemedir.</li>
+<li>Evrişimde çıkış boyutunu bulup kanal sayısını unutmak: kanal sayısı her zaman filtre sayısına eşittir.</li>
+<li>k-ortalamalarda atamayı bitirmeden merkezi taşımak: önce bütün noktalar atanır, sonra merkezler bir kez taşınır.</li>
+</ul>
+
+</div></main>
+</body>
+</html>

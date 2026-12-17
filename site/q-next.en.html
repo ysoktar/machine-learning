@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. The next step · Machine Learning</title>
+<meta name="description" content="Final section A: numbered questions that compute the next step of an algorithm, with answer checking.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="q-next">
+<main><div class="content">
+
+<h1>1. The next step</h1>
+<p class="lead">Section A of the final is worth 48 points and is the largest section. Each box asks for one step of an algorithm from a state that is fully given: the value of a metric, the weights after an update, the output of a layer or the centroids after one iteration. The questions below follow the exam's patterns topic by topic.</p>
+
+<div class="callout"><div class="callout-title">The rules of this section in the exam</div><ul>
+<li>Write only the value that is asked for in the box; write the working in the dashed area on the paper. If the box is wrong, the working in that area may earn partial credit.</li>
+<li>A fraction and a decimal are equally accepted (1/2 = 0.5). If a decimal does not terminate, write the fraction or at least three decimals.</li>
+<li>If several values are asked for (for example (w, b)), write them in the order asked, separated by commas or spaces.</li>
+<li>The boxes of a question do not depend on each other; each starts from its own given state.</li>
+</ul></div>
+
+<p>The questions are numbered across the whole page. Write your answer in the box and press <strong>Check</strong>; the right answer and a one-sentence explanation appear under each question.</p>
+
+<div data-widget="qbank" data-set="next"></div>
+
+<h2 id="bu-bolumde-sik-yapilan-hatalar">Common mistakes in this section</h2>
+<ul>
+<li>Forgetting the minus sign in gradient descent: the update is w ← w − η · ∂L/∂w. If the gradient is negative, the weight grows.</li>
+<li>Counting y(w·x + b) = 0 as correct in the perceptron: the rule says “update if ≤ 0”, so zero is an update too.</li>
+<li>Finding the output size of a convolution and forgetting the channels: the number of channels always equals the number of filters.</li>
+<li>Moving a centroid in k-means before all assignments are done: first every point is assigned, then the centroids move once.</li>
+</ul>
+
+</div></main>
+</body>
+</html>

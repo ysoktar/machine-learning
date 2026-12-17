@@ -7,6 +7,7 @@ import { figure } from "./figures.js";
 import * as I from "./interactive.js";
 import { GUIDE, GUIDE_EN } from "./guides.js";
 import { TERMS } from "./glossary-data.js";
+import { qbank } from "./qbank.js";
 
 const f = ml.fmt;
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉";
@@ -2211,6 +2212,7 @@ W.entplay = I.entplay;
 W.gdplay = I.gdplay;
 W.threshplay = I.threshplay;
 W.adaboost = I.adaboost;
+W.qbank = qbank;
 
 // Section C rehearsal: a definition from the glossary with the term masked, answered by its number in a longer term list.
 W.termquiz = (ds) => {

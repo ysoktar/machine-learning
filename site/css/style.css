@@ -611,6 +611,18 @@ h2 { letter-spacing: -0.01em; }
 /* termquiz: the numbered term list of a Section C rehearsal */
 .term-list { columns: 2 12rem; column-gap: 1.5rem; margin: 0 0 0.8rem; padding-left: 1.6rem; font-size: 0.95rem; }
 .term-list li { break-inside: avoid; }
+.qbank > .widget + .widget { margin-top: 1.2rem; }
+ol.qb-list { padding-left: 2rem; margin: 0.6rem 0; }
+ol.qb-list > li { margin: 0.7rem 0; padding-left: 0.2rem; }
+ol.qb-list > li::marker { font-weight: 700; }
+.qb-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 0.35rem; }
+.qb-in { font: inherit; width: min(14rem, 100%); padding: 0.2rem 0.45rem; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--page); color: var(--text); }
+.qb-in.ok { border-color: var(--good); }
+.qb-in.no { border-color: var(--bad); }
+.qb-why { margin: 0.35rem 0 0; color: var(--text-2); }
+.mat-pair { display: flex; flex-wrap: wrap; gap: 0.6rem 1.8rem; align-items: flex-start; }
+.mat-pair p { margin: 0 0 0.2rem; }
+table.mat td { text-align: center; min-width: 2.2rem; }
 /* checklist: remembered ticks */
 .checklist-box { margin: 0.8rem 0 1.2rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .checklist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.3rem; }

@@ -46,11 +46,18 @@ const NAV_SRC = [
     { id: "hyper", title: "Hiperparametre tablosu", desc: "Her hafta sorulan “X artarsa yanlılık / varyans / aşırı uyum?” tablosu, alıştırmalı.", en: "Hyperparameter table", enDesc: "The \"if X increases, what happens to bias / variance / overfitting?\" table asked every week, with practice." },
     { id: "cheatsheet", title: "Formül kâğıdı", desc: "Bütün formüller, log₂ ve eˣ tabloları, Türkçe–İngilizce terimler.", en: "Formula sheet", enDesc: "Every formula, log₂ and eˣ tables, Turkish–English terms." },
   ] },
+  { part: "Final soru türleri", en: "Final question types", items: [
+    { id: "q-next", title: "1. Bir sonraki adım", desc: "A bölümü (48 puan): ölçüt, güncelleme, katman çıkışı ve yineleme hesapları, numaralı ve denetimli.", en: "1. The next step", enDesc: "Section A (48 points): metrics, updates, layer outputs and iterations, numbered and checked." },
+    { id: "q-read", title: "2. Tablo ve kod okuma", desc: "B bölümü (18 puan): çapraz doğrulama tabloları, eğitim kayıpları, kısa Python kodları.", en: "2. Reading tables and code", enDesc: "Section B (18 points): cross-validation tables, training losses, short Python scripts." },
+    { id: "q-terms", title: "3. Terim listesi", desc: "C bölümü (12 puan): tarifinden terimi bulup numarasını yazma.", en: "3. Term list", enDesc: "Section C (12 points): find the term from its description and write its number." },
+    { id: "q-order", title: "4. Sıralama ve eşleştirme", desc: "D bölümü (12 puan): algoritma adımlarını sıralama ve kavram eşleştirme.", en: "4. Ordering and matching", enDesc: "Section D (12 points): put algorithm steps in order and match concepts." },
+    { id: "q-words", title: "5. Kelime havuzu", desc: "E bölümü (10 puan): kelime havuzundan boşluk doldurma.", en: "5. Word bank", enDesc: "Section E (10 points): fill in the blanks from a word bank." },
+  ] },
 ];
 export const NAV = NAV_SRC.map((p) => ({ ...p, part: L(p.part, p.en), short: p.short && L(p.short, "W1–12"),
   items: p.items.map((it) => ({ ...it, title: L(it.title, it.en), desc: L(it.desc, it.enDesc) })) }));
 /** Pages that have an English copy (<id>.en.html). The rest open in Turkish from the English site. */
-export const EN_READY = new Set(["index", "sample-final", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup", "sozluk", "drill", "hyper", "cheatsheet", "on-bilgi", "w6-ensembles", "w5-trees", "w7-svm", "w3-knn", "w1-intro", "w2-data", "w4-linear", "exam-midterm", "sample-midterm", "w12-rl", "w10-seq"]);
+export const EN_READY = new Set(["index", "q-next", "q-read", "q-terms", "q-order", "q-words", "sample-final", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup", "sozluk", "drill", "hyper", "cheatsheet", "on-bilgi", "w6-ensembles", "w5-trees", "w7-svm", "w3-knn", "w1-intro", "w2-data", "w4-linear", "exam-midterm", "sample-midterm", "w12-rl", "w10-seq"]);
 const ALL = NAV.flatMap((p) => p.items.map((it) => ({ ...it, part: p.part })));
 export const PAGES = ALL;
 export const pageInfo = (id) => ALL.find((p) => p.id === id);
