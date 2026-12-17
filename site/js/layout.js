@@ -7,6 +7,8 @@ export const MIDTERM = new Date("2026-11-09T16:30:00+03:00");
 
 /** Weeks that the final (17 December) does not cover: week 12 slide 28, "10. ve 12. haftalar sınavda yok". */
 export const OFF_FINAL = new Set([10, 12]);
+// replaced by scripts/build.mjs with the commit date of the deployed version; left as is in the unbuilt site/
+const BUILD = "__BUILD_DATE__";
 /** A small "on the final / not on the final" tag for a week. */
 export const finTag = (week) => (OFF_FINAL.has(Number(week))
   ? h("span", { class: "fin-tag out", title: L("Final sınavının kapsamında değil (12. hafta slaytı, s. 28)", "Not covered by the final exam (week 12 slides, p. 28)") }, L("finalde yok", "not on final"))
@@ -36,7 +38,8 @@ const NAV_SRC = [
   { part: "Sınavlar ve alıştırma", en: "Exams and practice", items: [
     { id: "final-hazirlik", title: "Finale hazırlık", desc: "Hafta hafta kontrol listesi, C bölümü terim provası, son iki günün sırası ve sınav günü.", en: "Final preparation", enDesc: "Week-by-week checklist, section C term drill, the order for the last two days and exam day." },
     { id: "vize-sonrasi", title: "Vize sonrası konular", desc: "8, 9 ve 11. haftalar tek sayfada: sinir ağları, evrişimli ağlar, kümeleme, PCA, Naive Bayes.", en: "Topics after the midterm", enDesc: "Weeks 8, 9 and 11 on one page: neural networks, convolutional networks, clustering, PCA, Naive Bayes." },
-    { id: "exam-final", title: "Final rehberi", desc: "17 Aralık: kapsam, beş bölümlük biçim, kutuya cevap yazma kuralları, hocanın örnek finalinin çözümü ve ikinci deneme.", en: "Final exam guide", enDesc: "17 December: scope, the five-section format, rules for writing answers in the boxes, the instructor's sample final solved and a second practice paper." },
+    { id: "exam-final", title: "Final rehberi", desc: "17 Aralık: kapsam, beş bölümlük biçim, kutuya cevap yazma kuralları ve elle çözülecek kalıplar.", en: "Final exam guide", enDesc: "17 December: scope, the five-section format, rules for writing answers in the boxes and the hand-computed patterns." },
+    { id: "sample-final", title: "Örnek final: çözüm", desc: "Hocanın örnek finali ve ikinci deneme kâğıdı, bütün kutular adım adım çözümlü.", en: "Sample final: solutions", enDesc: "The instructor's sample final and a second practice paper, every box solved step by step." },
     { id: "exam-midterm", title: "Ara sınav rehberi", desc: "1–7. haftaların soru kalıpları, sık hatalar, kısa sorular.", en: "Midterm guide", enDesc: "Question patterns from weeks 1–7, common mistakes, short questions." },
     { id: "sample-midterm", title: "Örnek ara sınav: çözüm", desc: "Örnek sınavın bütün soruları adım adım, hesaplar sitede doğrulandı.", en: "Sample midterm: solutions", enDesc: "Every question of the sample exam step by step, with the numbers checked on the site." },
     { id: "drill", title: "Alıştırma üreteci", desc: "Bütün haftaların hesap kalıplarından sınırsız rastgele soru, cevap denetimi ve adım adım çözüm.", en: "Practice generator", enDesc: "Unlimited random questions from every week's calculation patterns, with answer checking and step-by-step solutions." },
@@ -47,7 +50,7 @@ const NAV_SRC = [
 export const NAV = NAV_SRC.map((p) => ({ ...p, part: L(p.part, p.en), short: p.short && L(p.short, "W1–12"),
   items: p.items.map((it) => ({ ...it, title: L(it.title, it.en), desc: L(it.desc, it.enDesc) })) }));
 /** Pages that have an English copy (<id>.en.html). The rest open in Turkish from the English site. */
-export const EN_READY = new Set(["index", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup", "sozluk", "drill", "hyper", "cheatsheet", "on-bilgi", "w6-ensembles", "w5-trees", "w7-svm", "w3-knn", "w1-intro", "w2-data", "w4-linear", "exam-midterm", "sample-midterm", "w12-rl", "w10-seq"]);
+export const EN_READY = new Set(["index", "sample-final", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup", "sozluk", "drill", "hyper", "cheatsheet", "on-bilgi", "w6-ensembles", "w5-trees", "w7-svm", "w3-knn", "w1-intro", "w2-data", "w4-linear", "exam-midterm", "sample-midterm", "w12-rl", "w10-seq"]);
 const ALL = NAV.flatMap((p) => p.items.map((it) => ({ ...it, part: p.part })));
 export const PAGES = ALL;
 export const pageInfo = (id) => ALL.find((p) => p.id === id);
@@ -165,7 +168,10 @@ function buildFooter() {
       L("Kesin bilgi için ders platformunu ve izlenceyi esas alın.", "For authoritative information, go by the course platform and the syllabus.")),
     // the offline copy (scripts/offline.mjs) defines ML470_OFFLINE and has no zip to link to
     globalThis.ML470_OFFLINE ? null : h("p", {}, L("Siteyi telefona uygulama olarak yüklemek ya da bilgisayara indirmek için ", "To install the site on your phone as an app or download it to a computer, see "),
-      h("a", { href: `${href("index")}#indir` }, L("ana sayfadaki indirme bölümüne bakın", "the download section on the home page")), "."));
+      h("a", { href: `${href("index")}#indir` }, L("ana sayfadaki indirme bölümüne bakın", "the download section on the home page")), "."),
+    BUILD.startsWith("__") ? null : h("p", {}, L(`Bu sürüm: ${BUILD}. `, `This version: ${BUILD}. `),
+      globalThis.ML470_OFFLINE ? L("İndirilen kopya kendiliğinden güncellenmez; yeni sürüm için zip'i yeniden indirin.", "The downloaded copy does not update itself; download the zip again for a new version.")
+        : L("Telefona yüklenen uygulama, internet varken her açılışta yeni sürümü kendiliğinden alır.", "The app installed on a phone picks up the new version by itself whenever it is opened with internet.")));
 }
 
 /** "Studied" toggle under the H1 (stored per browser). */
@@ -403,7 +409,7 @@ const HOWTO_EN = {
   },
 };
 const HOWTO = LANG === "en" ? HOWTO_EN : HOWTO_TR;
-const HOWTO_KIND = { "sample-midterm": "exam", "exam-midterm": "exam", "exam-final": "exam", drill: "tool", hyper: "tool" };
+const HOWTO_KIND = { "sample-midterm": "exam", "sample-final": "exam", "exam-midterm": "exam", "exam-final": "exam", drill: "tool", hyper: "tool" };
 function buildHowto(id, info) {
   const kind = HOWTO_KIND[id] || (info?.week ? "week" : null);
   if (!kind) return null;

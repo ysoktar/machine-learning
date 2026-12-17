@@ -30,7 +30,14 @@ const tag = (url) => `${url}?v=${version}`;
   }
 })(out);
 console.log(`cache-busting version: ${version}`);
-const zipBytes = buildOffline(root, out);
+// the footer shows which version a reader has (useful for the installed app); the commit date keeps builds reproducible
+let when = new Date();
+try { when = new Date(execSync("git log -1 --format=%cI", { cwd: root }).toString().trim()); } catch { /* not a git checkout */ }
+const stamp = when.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const layoutFile = join(out, "js/layout.js");
+writeFileSync(layoutFile, readFileSync(layoutFile, "utf8").replace("__BUILD_DATE__", stamp));
+console.log(`version date: ${stamp}`);
+const zipBytes = buildOffline(root, out, stamp);
 console.log(`${ZIP_NAME}: ${(zipBytes / 1024).toFixed(0)} KB`);
 // the zip is a download for computers; the installed app does not need it offline
 console.log(`sw.js: ${writeServiceWorker(out, version, new Set([ZIP_NAME]))} files cached for offline use`);

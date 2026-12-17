@@ -69,11 +69,13 @@ function zip(entries) {
 }
 
 /** Build the offline copy from site/ and write the zip into outDir. Returns the zip size in bytes. */
-export function buildOffline(root, outDir) {
+export function buildOffline(root, outDir, stamp) {
   const stage = mkdtempSync(join(tmpdir(), "ml470-offline-"));
   try {
     cpSync(join(root, "site"), stage, { recursive: true });
-    execFileSync("npx", ["-y", ESBUILD, join(root, "site/js/layout.js"), "--bundle", "--format=iife", "--global-name=ML470",
+    const layoutFile = join(stage, "js/layout.js");
+    if (stamp) writeFileSync(layoutFile, readFileSync(layoutFile, "utf8").replace("__BUILD_DATE__", stamp));
+    execFileSync("npx", ["-y", ESBUILD, layoutFile, "--bundle", "--format=iife", "--global-name=ML470",
       "--target=es2020", "--minify", "--legal-comments=none", "--define:globalThis.ML470_OFFLINE=true", `--outfile=${join(stage, "js/app.js")}`], { stdio: ["ignore", "ignore", "inherit"] });
     // the bundle replaces every module; theme-init.js stays because it is a classic script that runs before paint
     for (const f of files(join(stage, "js"))) if (!/[\\/]js[\\/](app|theme-init)\.js$/.test(f)) rmSync(f);

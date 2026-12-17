@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Örnek final çözümü · Yapay Öğrenme</title>
+<meta name="description" content="Hocanın örnek finali ve ikinci bir deneme kâğıdı, bütün kutular adım adım çözümlü.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="sample-final">
+<main><div class="content">
+<h1>Örnek final: adım adım çözüm</h1>
+<p class="lead">Bu sayfada iki deneme kâğıdı var. İlki hocanın paylaştığı yarı uzunluktaki örnek final (50 puan, 80 dakika), ikincisi aynı biçimde hazırlanmış ikinci bir deneme. Her kâğıdı süre tutarak önce kendiniz çözün, sonra kutuları çözümlerle karşılaştırın. Sınavın kapsamı, bölümleri ve kuralları <a href="exam-final.html">Final rehberi</a> sayfasında.</p>
+
+<h2 id="ornek-final">Hocanın örnek finali: adım adım çözüm</h2><p class="h-en" lang="en">The instructor's sample final, solved step by step</p>
+<p>Hoca, finalin biçimini göstermek için yarı uzunlukta bir örnek final paylaştı: 50 puan, 80 dakika, aynı beş bölüm ve aynı kurallar. Gerçek finalde sorular farklı olacak ve kutu sayısı yaklaşık iki katı olacak (100 puan, 160 dakika). Aşağıda her sorunun verisini yeniden yazdım; önce kendiniz çözün, sonra çözümü açın. Bir sorunun iki şıkkı birbirine bağlı değildir: (a)'yı yanlış yapmanız (b)'yi etkilemez.</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kutuya cevap nasıl yazılır? (örnek finalin kuralları)</div><ol>
+<li>Her cevap sorunun yanındaki kutuya yazılır ve doğru kutu, çözüm nasıl görünürse görünsün tam puan alır.</li>
+<li>A ve B bölümlerinde her şıkkın kesikli çizgili bir çözüm alanı vardır. Kutu boş ya da yanlışsa oradaki işlem kısmi puan alabilir; bu yüzden ara adımları orada gösterin. C, D ve E bölümlerinde yalnız kutuya bakılır.</li>
+<li>Tam kesir ile tam ondalık aynı kabul edilir (1/2 = 0.5 = 2/4). Ondalık açılım bitmiyorsa kesri ya da en az üç ondalık basamağı yazın. Liste istenirse değerleri istenen sırayla yazın.</li>
+<li>C bölümünde terimi ya da numarasını, E bölümünde yalnız kelimenin <strong>numarasını</strong> yazın.</li>
+<li>Bir kutuda tek cevap olmalı: iki cevaplı ya da okunmayan kutu 0 alır. Cevabı değiştirmek için eskisinin üstünü tamamen çizip yenisini aynı kutuya yazın.</li>
+<li>Gereken her kural (formülün biçimi, eşitlik kuralı, başlangıç değerleri) soruda ya da kitapçığın sonundaki formül sayfasında yazılıdır. Ona aynen uyun: başka bir kuralla bulunan cevap yanlış sayılır.</li>
+<li>Bir şıkkın çözümü yalnız o şıkkın alanına yazılırsa okunur; sondaki boş sayfaya yazılan çözüm okunmaz. Son beş dakikayı, her cevabın kutusunda olduğunu denetlemeye ayırın.</li>
+</ol></div>
+
+<h3>A bölümü: bir sonraki adım (24 puan, her kutu 2 puan)</h3>
+<div class="problem"><div class="ptitle">A1 · Karışıklık matrisi</div><p>İkili bir sınıflandırıcı 20 test örneğinde değerlendiriliyor. Tablo örnekleri gerçek sınıfa (satır) ve tahmin edilen sınıfa (sütun) göre sayıyor.</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th></th><th>Tahmin +</th><th>Tahmin −</th></tr></thead><tbody><tr><th>Gerçek +</th><td>6</td><td>4</td></tr><tr><th>Gerçek −</th><td>2</td><td>8</td></tr></tbody></table></div>
+<p>(a) Duyarlılığı (recall, doğru pozitif oranı) yazın. (b) Yanlış pozitif oranını (FPR) yazın.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formüller</div><p class="m">duyarlılık = TP / (TP + FN) &nbsp;·&nbsp; FPR = FP / (FP + TN)</p><p class="formula-legend"><b>Burada:</b> TP gerçekte pozitif olup pozitif bulunanların, FN gerçekte pozitif olup kaçırılanların, FP gerçekte negatif olup yanlışlıkla pozitif denenlerin, TN gerçekte negatif olup doğru bilinenlerin sayısıdır.</p></div>
+<ol class="walk">
+<li><strong>Hücreleri adlandırın.</strong> Gerçek + satırı: TP = 6, FN = 4. Gerçek − satırı: FP = 2, TN = 8.</li>
+<li><strong>(a)</strong> Duyarlılık, gerçekten pozitif olan 10 örnekten kaçını bulduğumuzdur: 6 / (6 + 4) = <strong>0.6</strong>.</li>
+<li><strong>(b)</strong> FPR, gerçekten negatif olan 10 örnekten kaçına yanlışlıkla “pozitif” dediğimizdir: 2 / (2 + 8) = <strong>0.2</strong>.</li>
+</ol><p class="small muted">İki oranın paydası da bir satırın toplamıdır. Kesinlikte (precision) ise payda bir sütunun toplamıdır: 6 / (6 + 2) = 0.75.</p></div></details>
+
+<div class="problem"><div class="ptitle">A2 · Doğrusal regresyonda bir gradyan adımı</div><p>Model ŷ = wx + b, tek eğitim örneği x = 2, y = 3, kayıp L = (y − ŷ)². Mevcut değerler w = 2, b = 1. (a) Bu değerlerdeki kaybı yazın. (b) Öğrenme oranı η = 0.1 ile tek gradyan inişi adımı atılıyor; iki parametre aynı anda güncelleniyor. Adımdan sonraki (w, b)'yi yazın.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formüller (kitapçıkta basılı)</div><p class="m">θ ← θ − η·∂L/∂θ &nbsp;·&nbsp; ∂L/∂w = (2/n)Σ(ŷ − y)x &nbsp;·&nbsp; ∂L/∂b = (2/n)Σ(ŷ − y)</p><p class="formula-legend"><b>Burada:</b> θ güncellenen herhangi bir parametre (w ya da b), η öğrenme oranı, n örnek sayısıdır (burada 1). “Aynı anda” demek, iki gradyanı da eski w ve b ile hesaplayıp sonra ikisini birlikte değiştirmek demektir.</p></div>
+<ol class="walk">
+<li><strong>Tahmin.</strong> ŷ = 2·2 + 1 = 5.</li>
+<li><strong>(a) Kayıp.</strong> L = (3 − 5)² = (−2)² = <strong>4</strong>.</li>
+<li><strong>Gradyanlar.</strong> Hata ŷ − y = 5 − 3 = 2. ∂L/∂w = 2·2·2 = 8, ∂L/∂b = 2·2 = 4.</li>
+<li><strong>(b) Güncelleme.</strong> w = 2 − 0.1·8 = 1.2, b = 1 − 0.1·4 = 0.6. Cevap <strong>(1.2, 0.6)</strong>.</li>
+</ol><p class="small muted">Denetim: yeni tahmin 1.2·2 + 0.6 = 3.0 tam hedefe denk geldi. Tahmin fazla büyüktü (5 &gt; 3), bu yüzden iki parametre de küçüldü.</p></div></details>
+
+<div class="problem"><div class="ptitle">A3 · Karar ağacı: Gini ve bilgi kazancı</div><p>(a) Bir düğümde + sınıfından 3, − sınıfından 1 örnek var. Düğümün Gini değerini yazın. (b) Başka bir düğümde 8 örnek var (4 +, 4 −). Üç değerli A özelliğine göre sayılar: a1 dalı 2 + / 0 −, a2 dalı 0 + / 2 −, a3 dalı 2 + / 2 −. Bu düğümü A'ya göre bölmenin bilgi kazancını yazın.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formüller</div><p class="m">Gini = 1 − Σ p_c² &nbsp;·&nbsp; H = −Σ p_c log₂ p_c &nbsp;·&nbsp; Gain = H(S) − Σ (|S_v|/|S|)·H(S_v)</p><p class="formula-legend"><b>Burada:</b> p_c c sınıfının düğümdeki oranı, S bölünen düğüm, S_v A = v dalına giden örnekler, |S| örnek sayısıdır. Saf bir dalın (tek sınıf) entropisi 0, yarı yarıya bir dalınki 1'dir.</p></div>
+<ol class="walk">
+<li><strong>(a)</strong> Oranlar 3/4 ve 1/4. Gini = 1 − (9/16 + 1/16) = 1 − 10/16 = 6/16 = <strong>0.375</strong>.</li>
+<li><strong>(b) Bölmeden önce.</strong> 4 + / 4 − olduğu için H(S) = 1.</li>
+<li><strong>Dallar.</strong> a1 (2 +, 0 −) saf: H = 0. a2 (0 +, 2 −) saf: H = 0. a3 (2 +, 2 −) yarı yarıya: H = 1.</li>
+<li><strong>Ağırlıklı entropi.</strong> (2/8)·0 + (2/8)·0 + (4/8)·1 = 0.5.</li>
+<li><strong>Kazanç.</strong> 1 − 0.5 = <strong>0.5</strong>.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">A4 · Sinir ağı: ileri geçiş ve parametre sayısı</div><p>(a) 2-2-1 ağ: gizli birimler ReLU, çıkış doğrusal. h₁ = ReLU(2x₁ − 1x₂ − 1), h₂ = ReLU(−1x₁ + 1x₂ + 0), ŷ = 3h₁ − 1h₂ + 4. Girdi x₁ = 2, x₂ = 1 için (h₁, h₂, ŷ)'yi yazın. (b) Başka bir ağ tam bağlıdır: 4 girdi, 3 birimlik tek gizli katman ve 2 çıkış; her gizli ve çıkış biriminin bir bias değeri var. Toplam parametre sayısını yazın.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formüller</div><p class="m">ReLU(z) = max(0, z) &nbsp;·&nbsp; a girdili, b birimli tam bağlı katman: a·b ağırlık + b bias</p><p class="formula-legend"><b>Nasıl okunur?</b> ReLU pozitif sayıyı olduğu gibi geçirir, negatifi 0 yapar. Bir katmanda her birim her girdiye bir ağırlıkla bağlıdır ve kendi bias'ı vardır.</p></div>
+<ol class="walk">
+<li><strong>h₁.</strong> 2·2 − 1·1 − 1 = 2; ReLU(2) = 2.</li>
+<li><strong>h₂.</strong> −1·2 + 1·1 + 0 = −1; ReLU(−1) = 0.</li>
+<li><strong>ŷ.</strong> Çıkış doğrusal olduğu için ReLU uygulanmaz: 3·2 − 1·0 + 4 = 10. Cevap <strong>(2, 0, 10)</strong>.</li>
+<li><strong>(b) Gizli katman.</strong> 4 girdi, 3 birim: 4·3 = 12 ağırlık + 3 bias = 15.</li>
+<li><strong>Çıkış katmanı.</strong> 3 girdi (gizli birimler), 2 birim: 3·2 = 6 ağırlık + 2 bias = 8.</li>
+<li><strong>Toplam.</strong> 15 + 8 = <strong>23</strong>.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">A5 · Evrişim</div><p>(a) Girdi 4 × 4, filtre 2 × 2. Filtre adım 1 ile, dolgusuz kayar ve <strong>çevrilmez</strong>: her çıkış, eleman eleman çarpımların toplamıdır. Öznitelik haritasının sol üst hücresini yazın.</p>
+<p>Girdi <span class="mat" style="--cols:4"><span>3</span><span>1</span><span>2</span><span>0</span><span>1</span><span>5</span><span>0</span><span>2</span><span>2</span><span>1</span><span>4</span><span>1</span><span>0</span><span>3</span><span>1</span><span>2</span></span> &nbsp; filtre <span class="mat" style="--cols:2"><span>1</span><span>0</span><span>0</span><span>−1</span></span></p>
+<p>(b) Başka bir katman: 28 × 28 bir görüntü 5 × 5 filtreli bir evrişimden (adım 1, dolgusuz), sonra adımı 2 olan 2 × 2 maksimum havuzlamadan geçiyor. Her katmanın çıkış boyutu ⌊(n + 2p − k)/s⌋ + 1. Son öznitelik haritasının yüksekliğini yazın.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Kullanılan formüller</div><p class="m">çıkış hücresi = Σ (pencere × filtre) &nbsp;·&nbsp; boyut = ⌊(n + 2p − k)/s⌋ + 1</p><p class="formula-legend"><b>Burada:</b> pencere, filtrenin o anda üstüne oturduğu girdi parçasıdır. n girdinin kenarı, k filtrenin (ya da havuzlama penceresinin) kenarı, p dolgu, s adımdır; ⌊ ⌋ aşağı yuvarlamadır.</p></div>
+<ol class="walk">
+<li><strong>(a) Pencere.</strong> Sol üst 2 × 2 parça: üst satır 3, 1; alt satır 1, 5.</li>
+<li><strong>Çarpın ve toplayın.</strong> 3·1 + 1·0 + 1·0 + 5·(−1) = 3 − 5 = <strong>−2</strong>.</li>
+<li><strong>(b) Evrişim.</strong> (28 + 0 − 5)/1 + 1 = 24.</li>
+<li><strong>Havuzlama.</strong> ⌊(24 − 2)/2⌋ + 1 = 11 + 1 = <strong>12</strong>.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">A6 · Kümeleme</div><p>Bütün noktalar bir doğru üzerindedir. (a) 0, 4, 5, 9, 12 noktalarında k = 2 ile k-means; mevcut merkezler μ₁ = 4, μ₂ = 9. Bir yineleme: her noktayı en yakın merkeze ata, sonra her merkezi kendi noktalarının ortalamasına taşı. Tek yinelemeden sonraki (μ₁, μ₂)'yi yazın. (b) İki küme {1, 3} ve {8, 12}. Tek bağlantı üyeler arasındaki en küçük, tam bağlantı en büyük uzaklıktır. (tek bağlantı uzaklığı, tam bağlantı uzaklığı) çiftini yazın.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body">
+<ol class="walk">
+<li><strong>(a) Atama.</strong> 0: μ₁'e 4, μ₂'ye 9 uzak, μ₁'e gider. 4: μ₁'in üstünde. 5: μ₁'e 1, μ₂'ye 4, μ₁'e gider. 9: μ₂'nin üstünde. 12: μ₁'e 8, μ₂'ye 3, μ₂'ye gider. Kümeler {0, 4, 5} ve {9, 12}.</li>
+<li><strong>Güncelleme.</strong> μ₁ = (0 + 4 + 5)/3 = 3, μ₂ = (9 + 12)/2 = 10.5. Cevap <strong>(3, 10.5)</strong>.</li>
+<li><strong>(b) Bütün çiftler.</strong> 1–8 = 7, 1–12 = 11, 3–8 = 5, 3–12 = 9.</li>
+<li><strong>Bağlantılar.</strong> En küçüğü 5 (tek bağlantı), en büyüğü 11 (tam bağlantı). Cevap <strong>(5, 11)</strong>.</li>
+</ol></div></details>
+
+<h3>B bölümü: tablo ve kod okuma (9 puan, her soru 3 puan)</h3>
+<div class="problem"><div class="ptitle">B1 · Çapraz doğrulama</div><p>Üç model 4 katlı çapraz doğrulamayla karşılaştırılıyor; tablo her modelin her kattaki doğrulama doğruluğunu (%) veriyor. <strong>Ortalama</strong> doğruluğu en yüksek olan model seçilir. Seçilen modelin harfini yazın.</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>Model</th><th>Kat 1</th><th>Kat 2</th><th>Kat 3</th><th>Kat 4</th></tr></thead><tbody><tr><td>A</td><td>80</td><td>84</td><td>76</td><td>80</td></tr><tr><td>B</td><td>90</td><td>70</td><td>82</td><td>74</td></tr><tr><td>C</td><td>78</td><td>82</td><td>84</td><td>80</td></tr></tbody></table></div></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Toplamlar.</strong> A: 80 + 84 + 76 + 80 = 320. B: 90 + 70 + 82 + 74 = 316. C: 78 + 82 + 84 + 80 = 324.</li>
+<li><strong>Ortalamalar.</strong> 4'e bölünce A 80, B 79, C 81. Seçilen model <strong>C</strong>.</li>
+</ol><p class="small muted">Tuzak: en yüksek tek değer (90) B'de, ama B'nin katlar arası yayılımı da en büyük. Karar ortalamaya göre verilir.</p></div></details>
+
+<div class="problem"><div class="ptitle">B2 · Tensör boyutları</div><p>Aşağıdaki betik PyTorch'ta çalıştırılıyor. 3. satırın yazdırdığı iki sayıyı sırayla yazın.</p>
+<pre class="code">x = torch.zeros(32, 10)
+net = nn.Sequential(nn.Linear(10, 6), nn.ReLU(), nn.Linear(6, 4))
+print(net(x).shape)</pre></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Girdi.</strong> x'in biçimi (32, 10): 32 örneklik bir yığın, her örnekte 10 öznitelik.</li>
+<li><strong>Katmanlar.</strong> nn.Linear(a, b) son boyutu a'dan b'ye çevirir, yığın boyutuna dokunmaz. Linear(10, 6) sonrası (32, 6); ReLU biçimi değiştirmez; Linear(6, 4) sonrası (32, 4).</li>
+<li><strong>Cevap.</strong> <strong>32 4</strong>.</li>
+</ol></div></details>
+
+<div class="problem"><div class="ptitle">B3 · Bootstrap ve torba dışı örnekler</div><p>4 ağaçlı bir rastgele orman 6 örnek (1'den 6'ya numaralı) üzerinde eğitiliyor. Bir örnek, bir ağacın bootstrap örnekleminde yoksa o ağaç için <strong>torba dışıdır</strong> (out-of-bag). 2. ağaç için torba dışı olan bütün örneklerin numaralarını yazın.</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>Ağaç</th><th>Bootstrap örneklemi</th></tr></thead><tbody><tr><td>1</td><td>1, 1, 3, 4, 6, 6</td></tr><tr><td>2</td><td>2, 3, 3, 5, 5, 6</td></tr><tr><td>3</td><td>1, 2, 2, 4, 4, 5</td></tr><tr><td>4</td><td>1, 3, 4, 4, 5, 6</td></tr></tbody></table></div></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>2. ağacın gördükleri.</strong> Tekrarları atınca {2, 3, 5, 6}.</li>
+<li><strong>Görmedikleri.</strong> {1, …, 6} içinden bunları çıkarınca <strong>1 ve 4</strong> kalır.</li>
+</ol><p class="small muted">Yalnız 2. satıra bakmak yeter; öteki ağaçlar soruyla ilgisizdir.</p></div></details>
+
+<h3>C bölümü: terim listesi (6 puan)</h3>
+<div class="problem"><div class="ptitle">Terim listesi</div><p>1 batch size · 2 class imbalance · 3 cross-entropy · 4 data leakage · 5 early stopping · 6 epoch · 7 gradient descent · 8 hyperparameter · 9 learning rate · 10 mean squared error · 11 momentum · 12 overfitting · 13 regularization · 14 ReLU · 15 sigmoid · 16 softmax · 17 test set · 18 underfitting</p>
+<p><strong>C1.</strong> Bir model eğitim kümesinde %99, test kümesinde %70 doğruluğa ulaşıyor. Bu sorunun adı nedir? <strong>C2.</strong> Bir sınıflandırıcının çıkış katmanı K skoru, toplamı 1 olan K pozitif sayıya çeviriyor. Bu fonksiyonun adı nedir? <strong>C3.</strong> Gradyan inişinde gradyanla çarpılan ve böylece her adımın ne kadar büyük olacağını belirleyen η sayısının adı nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>C1: 12 overfitting</strong> (aşırı öğrenme). Eğitimde çok iyi, testte çok daha kötü: model eğitim verisini ezberlemiş. Underfitting'de iki skor da düşük olurdu.</li>
+<li><strong>C2: 16 softmax.</strong> Sigmoid tek bir skoru 0 ile 1 arasına sıkıştırır, toplamı 1 yapan K'lı dağılımı softmax verir.</li>
+<li><strong>C3: 9 learning rate</strong> (öğrenme oranı). Momentum ve batch size da eğitim ayarlarıdır ama gradyanla çarpılan sayı η'dır.</li>
+</ol></div></details>
+
+<h3>D bölümü: sıralama ve eşleştirme (6 puan)</h3>
+<div class="problem"><div class="ptitle">D1 · k-means adımlarını sırala (3 puan, ya hep ya hiç)</div><p>A: Her merkezi, kendisine atanan noktaların ortalamasına taşı. B: k başlangıç merkezi seç. C: Her noktayı en yakın merkeze ata. D: Hiçbir atama değişmediyse dur, değiştiyse atama adımına dön. Dört harfi doğru sırayla yazın.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>Önce merkezler olmalı (B), sonra noktalar atanır (C), sonra merkezler güncellenir (A), en sonda durma denetimi yapılır (D): <strong>B C A D</strong>. A ile C'nin sırasını karıştırmayın: ortalama alınabilmesi için önce hangi noktanın hangi kümede olduğu bilinmelidir.</p></div></details>
+<div class="problem"><div class="ptitle">D2 · Algoritmayı problem türüyle eşleştir (kutu başına 1 puan)</div><p>Seçenekler: A gözetimsiz kümeleme, B gözetimli sınıflandırma, C gözetimsiz anomali tespiti, D gözetimli regresyon, E gözetimsiz boyut indirgeme. (a) Lojistik regresyon. (b) PCA. (c) Birleştirici (hiyerarşik) kümeleme.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>(a) B.</strong> Adında “regresyon” geçse de lojistik regresyon bir sınıf olasılığı verir, yani sınıflandırmadır. En sık düşülen tuzak budur.</li>
+<li><strong>(b) E.</strong> PCA etiket kullanmaz ve veriyi daha az boyuta izdüşürür.</li>
+<li><strong>(c) A.</strong> Etiketsiz noktaları birleştirerek kümeler kurar. C ve D bu soruda kullanılmayan seçeneklerdir.</li>
+</ol></div></details>
+
+<h3>E bölümü: kelime havuzu (5 puan)</h3>
+<div class="problem"><div class="ptitle">Kelime havuzu (yalnız numarayı yazın; üç kelime kullanılmaz)</div><p>1 batch · 2 centroid · 3 epoch · 4 kernel · 5 padding · 6 precision · 7 recall · 8 stride</p>
+<p><strong>E1.</strong> Gerçekten pozitif olan bütün örnekler içinde sınıflandırıcının bulduğu oran ___ olarak adlandırılır. <strong>E2.</strong> Bütün eğitim kümesinin üzerinden bir kez tam geçmeye bir ___ denir. <strong>E3.</strong> Bir evrişim katmanında filtrenin her adımda kaç piksel kaydığını gösteren sayı ___ değeridir. <strong>E4.</strong> k-means'te bir kümenin noktalarının ortalaması, o kümenin ___ değeridir. <strong>E5.</strong> Bir evrişimin çıkışı girdisiyle aynı boyutta kalsın diye görüntünün çevresine sıfırlardan bir çerçeve eklemeye ___ denir.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p><strong>E1: 7</strong> (recall; precision olsaydı “pozitif dediklerimiz içinde” denirdi) · <strong>E2: 3</strong> (epoch; batch tek bir güncellemede kullanılan küçük gruptur) · <strong>E3: 8</strong> (stride) · <strong>E4: 2</strong> (centroid) · <strong>E5: 5</strong> (padding). Kullanılmayanlar 1 batch, 4 kernel ve 6 precision'dır.</p></div></details>
+<p class="small muted">Puanlama: A 24 + B 9 + C 6 + D 6 + E 5 = 50. Örnek finalin formül sayfası yalnız bu sorulara gereken satırları içeriyordu; gerçek finalinki de o sınavın sorularına göre basılacak. Daha geniş çalışma sürümü <a href="cheatsheet.html">formül kâğıdı</a> sayfasında.</p>
+
+<h2>İkinci deneme: aynı biçimde, dokuz kalıptan</h2><p class="h-en" lang="en">A second practice paper in the same format, built on the nine patterns</p>
+<p>Her bölümden birkaç soru. Önce kâğıtta çözün, cevabı bir kutuya yazar gibi tek satırda yazın, sonra açın.</p>
+
+<h3>A bölümü: algoritmanın sonraki adımı</h3>
+<div class="problem"><div class="ptitle">A1 · Karar ağacı</div><p>Sekiz günün kaydı: Hava (güneşli G, yağmurlu Y), Rüzgâr (var V, yok Y), Oyna (evet E, hayır H). Satırlar (Hava, Rüzgâr, Oyna): (G, V, H), (G, Y, E), (G, Y, E), (G, V, E), (Y, V, H), (Y, Y, E), (Y, V, H), (Y, V, H). H(D), iki özniteliğin bilgi kazancı ve kök nedir? (log₂ 0.8 = −0.322, log₂ 0.2 = −2.322, log₂ 0.75 = −0.415, log₂ 0.25 = −2)</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>H(D).</strong> 4 evet, 4 hayır: H = 1.</li>
+<li><strong>Hava.</strong> G dalı 3 E / 1 H, Y dalı 1 E / 3 H; ikisinin entropisi −(0.75·(−0.415) + 0.25·(−2)) = 0.811. Ağırlıklı 0.811, kazanç 1 − 0.811 = <strong>0.189</strong>.</li>
+<li><strong>Rüzgâr.</strong> V dalı 1 E / 4 H: −(0.2·(−2.322) + 0.8·(−0.322)) = 0.722. Y dalı 3 E / 0 H: saf, entropi 0. Ağırlıklı (5/8)·0.722 = 0.451, kazanç <strong>0.549</strong>.</li>
+<li><strong>Kök: Rüzgâr.</strong> Rüzgâr = yok dalı saf olduğu için doğrudan “evet” yaprağı olur.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A2 · kNN</div><p>Pozitifler A(1, 1), B(2, 1), E(2, 3); negatifler C(5, 4), D(6, 5), F(5, 2). Yeni nokta q = (4, 3), k = 3, Öklid uzaklığı. Tahmin nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Uzaklık kareleri.</strong> C 1² + 1² = 2, F 1² + 1² = 2, E 2² + 0² = 4, B 8, D 8, A 13. Sıralamak için kare yeter.</li>
+<li><strong>En yakın üç komşu.</strong> C (−), F (−), E (+).</li>
+<li><strong>Oy.</strong> 2 negatif, 1 pozitif: tahmin <strong>negatif</strong>.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A3 · Lojistik regresyon</div><p>w = (0.5, −0.5), b = 0, örnek x = (2, 1), y = 1, η = 0.1, σ(0.5) ≈ 0.622. Bir gradyan adımından sonra w ve b nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Skor ve olasılık.</strong> z = 0.5·2 − 0.5·1 + 0 = 0.5; p = σ(0.5) = 0.622.</li>
+<li><strong>Hata.</strong> p − y = 0.622 − 1 = −0.378.</li>
+<li><strong>Güncelleme.</strong> w ← w − η·(p − y)·x = (0.5, −0.5) − 0.1·(−0.378)·(2, 1) = <strong>(0.576, −0.462)</strong>; b ← 0 − 0.1·(−0.378) = <strong>0.038</strong>. Örnek pozitif olduğu için ağırlıklar onun yönüne kaydı.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A4 · Perceptron</div><p>w = (1, −1), b = 0, η = 1, örnek x = (1, 2), y = +1. Bir yinelemeden sonra w ve b nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Tahmin.</strong> w·x + b = 1 − 2 = −1 &lt; 0: tahmin −1, gerçek +1. Yanlış.</li>
+<li><strong>Güncelleme.</strong> w ← w + η·y·x = (1, −1) + (1, 2) = <strong>(2, 1)</strong>; b ← 0 + 1 = <strong>1</strong>. Şimdi skor 2 + 2 + 1 = 5 &gt; 0: doğru.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A5 · SVM</div><p>Pozitifler (3, 2) ve (4, 4); negatifler (1, 0) ve (0, 0). Destek vektörlerini, w, b ve marjı bulun.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Destek vektörleri.</strong> İki sınıfın birbirine en yakın noktaları x₊ = (3, 2) ve x₋ = (1, 0).</li>
+<li><strong>Kısa yol.</strong> w = 2·(x₊ − x₋)/‖x₊ − x₋‖² = 2·(2, 2)/8 = <strong>(0.5, 0.5)</strong>; b = 1 − w·x₊ = 1 − 2.5 = <strong>−1.5</strong>.</li>
+<li><strong>Marj.</strong> ‖w‖ = √0.5 ≈ 0.707; marj 1/‖w‖ ≈ <strong>1.414</strong>.</li>
+<li><strong>Denetim.</strong> (4, 4): 0.5·8 − 1.5 = 2.5 ≥ 1 ✓; (0, 0): −1.5, y·f = 1.5 ≥ 1 ✓.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A6 · 2-2-1 ağ</div><p>Gizli katman ReLU, çıktı sigmoid. W = [(1, 0), (−1, 1)], b = (0, 0), v = (1, 1), c = −1; x = (1, 2), y = 1; σ(1) ≈ 0.731. h₁, h₂, u ve log-loss için ∂L/∂v₁ nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Gizli toplamlar.</strong> z₁ = 1·1 + 0·2 = 1, z₂ = −1·1 + 1·2 = 1; ReLU ile h = (1, 1).</li>
+<li><strong>Çıktı.</strong> u = 1·1 + 1·1 − 1 = <strong>1</strong>; p = σ(1) = 0.731.</li>
+<li><strong>Gradyan.</strong> Sigmoid ve log-loss birlikteyken çıktı hatası p − y = −0.269; ∂L/∂v₁ = (p − y)·h₁ = <strong>−0.269</strong>.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A7 · k-means</div><p>Tek boyutlu noktalar 1, 2, 6, 7, 9; merkezler m₁ = 1, m₂ = 6. Bir yinelemeden sonra merkezler nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Atama.</strong> 1 ve 2, m₁'e yakın; 6, 7 ve 9, m₂'ye yakın.</li>
+<li><strong>Güncelleme.</strong> m₁ = (1 + 2)/2 = <strong>1.5</strong>; m₂ = (6 + 7 + 9)/3 = <strong>7.33</strong>.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A8 · Dendrogram</div><p>Dört gözlemin uzaklıkları: d(A, B) = 3, d(A, C) = 7, d(A, D) = 9, d(B, C) = 5, d(B, D) = 8, d(C, D) = 2. Tekil ve tam bağlantıda birleşme yükseklikleri nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>İlk iki birleşme (ikisinde de aynı).</strong> En küçük d(C, D) = 2: {C, D}. Sonra d(A, B) = 3: {A, B}.</li>
+<li><strong>Tekil bağlantı.</strong> Son birleşme en yakın çift: min(7, 9, 5, 8) = 5. Yükseklikler <strong>2, 3, 5</strong>.</li>
+<li><strong>Tam bağlantı.</strong> Son birleşme en uzak çift: max(7, 9, 5, 8) = 9. Yükseklikler <strong>2, 3, 9</strong>.</li>
+</ol></div></details>
+<div class="problem"><div class="ptitle">A9 · Naive Bayes</div><p>Spam: “kazan para”, “para hediye kazan”. Normal: “toplantı yarın”, “proje para”. Laplace düzeltmesiyle “para hediye” metninin sınıfı ve spam olasılığı nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
+<li><strong>Önsel ve sözlük.</strong> P(spam) = P(normal) = 0.5. Sözlük {kazan, para, hediye, toplantı, yarın, proje}: |V| = 6. Spamde 5 kelime, normalde 4: paydalar 11 ve 10.</li>
+<li><strong>Olasılıklar.</strong> Spam: P(para) = (2 + 1)/11 = 3/11, P(hediye) = (1 + 1)/11 = 2/11. Normal: P(para) = (1 + 1)/10 = 2/10, P(hediye) = (0 + 1)/10 = 1/10.</li>
+<li><strong>Çarpımlar.</strong> Spam 0.5·(3/11)·(2/11) = 0.0248; normal 0.5·(2/10)·(1/10) = 0.0100.</li>
+<li><strong>Karar.</strong> <strong>Spam</strong>; P(spam | metin) = 0.0248/(0.0248 + 0.0100) ≈ <strong>0.71</strong>.</li>
+</ol></div></details>
+
+<h3>B bölümü: tablo ve kod okuma</h3>
+<div class="problem"><div class="ptitle">B1 · Karmaşıklık matrisi</div><p>TP = 40, FP = 10, FN = 20, TN = 30. Accuracy, precision, recall, specificity ve F1 nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>n = 100. Accuracy (40 + 30)/100 = <strong>0.70</strong>. Precision 40/(40 + 10) = <strong>0.80</strong>. Recall 40/(40 + 20) = <strong>0.667</strong>. Specificity 30/(30 + 10) = <strong>0.75</strong>. F1 = 2·0.80·0.667/(0.80 + 0.667) = <strong>0.727</strong>.</p></div></details>
+<div class="problem"><div class="ptitle">B2 · ROC-AUC</div><p>Bir modelin skorlara göre büyükten küçüğe sıralanmış örneklerinin gerçek sınıfları: +, +, −, +, −, −. AUC nedir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>AUC, rastgele bir pozitifin rastgele bir negatiften yüksek skor alma oranıdır. 3·3 = 9 çift var. 3. sıradaki negatifin önünde 2 pozitif, 5. ve 6. sıradakilerin önünde 3'er pozitif: 2 + 3 + 3 = 8. AUC = 8/9 ≈ <strong>0.889</strong>.</p></div></details>
+<div class="problem"><div class="ptitle">B3 · Kod okuma: eğitim döngüsü</div><pre class="code">for xb, yb in loader:
+    loss = loss_fn(model(xb), yb)
+    loss.backward()
+    opt.step()</pre><p>Bu döngüde eksik olan satır nedir ve eksikliği neye yol açar? Doğrulamadan önce hangi çağrı unutulmamalıdır?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p><code>opt.zero_grad()</code> eksik: gradyanlar her adımda öncekilerin üstüne birikir, güncellemeler yanlış ve giderek büyük olur, kayıp düzgün düşmez. Doğrulamadan önce <code>model.eval()</code> çağrılmalıdır; yoksa dropout açık kalır ve toplu normalleştirme mini yığın istatistiklerini kullanır.</p></div></details>
+<div class="problem"><div class="ptitle">B4 · Kod okuma: veri sızıntısı</div><pre class="code">X_s = StandardScaler().fit_transform(X)
+scores = cross_val_score(SVC(), X_s, y, cv=5)</pre><p>Bu kodda yanlış olan nedir, nasıl düzeltilir?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>Ölçekleyici bütün veriye uydurulduğu için her katın doğrulama kısmının ortalaması ve standart sapması eğitime sızdı; skorlar iyimser çıkar. Düzeltme: ölçekleyiciyi modelle bir <code>Pipeline</code>'a koymak (<code>make_pipeline(StandardScaler(), SVC())</code>) ve çapraz doğrulamayı bu boru hattıyla yapmak; böylece ölçekleyici her katta yalnız eğitim kısmına uydurulur.</p></div></details>
+<div class="problem"><div class="ptitle">B5 · Tablo okuma: CNN katmanları</div><p>Girdi 28×28×1 (yükseklik × genişlik × kanal). Conv 6 filtre 5×5 (p = 0), MaxPool 2, Conv 16 filtre 5×5 (p = 0), MaxPool 2, Flatten, Linear 10. Her katmanın çıktı boyutu ve toplam parametre sayısı?</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>Boyutlar yükseklik × genişlik × kanal sırasıyla. Conv 1: 24×24×6, parametre (5·5·1 + 1)·6 = 156. Pool: 12×12×6. Conv 2: 8×8×16, parametre (5·5·6 + 1)·16 = 2,416. Pool: 4×4×16 = 256. Linear: 256·10 + 10 = 2,570. Toplam <strong>5,142</strong>.</p></div></details>
+
+<h3>C bölümü: terim listesi</h3>
+<p>Her terimi bir cümleyle tanımlayın, sonra karşılaştırın.</p>
+<details class="solution"><summary>Terimler ve kısa tanımları</summary><div class="body"><ul>
+<li><strong>Aşırı uyum:</strong> modelin eğitim verisindeki gürültüyü de öğrenip yeni veride kötü yapması.</li>
+<li><strong>Düzenlileştirme:</strong> kayba bir karmaşıklık cezası ekleyerek modeli basit kalmaya zorlamak.</li>
+<li><strong>Çapraz doğrulama:</strong> veriyi k parçaya bölüp her parçayı bir kez doğrulama yaparak başarıyı ortalamak.</li>
+<li><strong>Veri sızıntısı:</strong> test ya da doğrulama bilgisinin eğitime karışması; skorlar olduğundan iyi görünür.</li>
+<li><strong>Yanlılık:</strong> modelin varsayımları yüzünden yapılan sistematik hata (fazla basit model).</li>
+<li><strong>Varyans:</strong> modelin eğitim verisindeki küçük değişikliklere aşırı duyarlı olması (fazla esnek model).</li>
+<li><strong>Destek vektörü:</strong> SVM'de sınıra en yakın, marjı belirleyen noktalar.</li>
+<li><strong>Torba dışı (OOB) hata:</strong> her ağacın bootstrap örnekleminde görmediği örneklerle ölçülen hata.</li>
+<li><strong>Bilgi kazancı:</strong> bir bölmenin entropiyi ne kadar azalttığı.</li>
+<li><strong>Dropout:</strong> eğitimde nöronların bir kısmını rastgele kapatan düzenlileştirme.</li>
+<li><strong>Siluet katsayısı:</strong> bir noktanın kendi kümesine, en yakın komşu kümeye göre ne kadar iyi oturduğu (−1 ile 1 arası).</li>
+<li><strong>Laplace düzeltmesi:</strong> sayımlara 1 ekleyerek görülmemiş kelimenin olasılığının 0 çıkmasını önlemek.</li>
+</ul></div></details>
+
+<h3>D bölümü: sıralama ve eşleştirme</h3>
+<div class="problem"><div class="ptitle">D1 · Sıralama</div><p>(a) k-means: [güncelle, başlat, durana kadar tekrarla, ata]. (b) PyTorch adımı: [opt.step(), loss_fn(...), opt.zero_grad(), model(xb), loss.backward()]. (c) PCA: [özvektörleri bul, merkezle, izdüşür, kovaryansı hesapla].</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>(a) başlat, ata, güncelle, durana kadar tekrarla. (b) model(xb), loss_fn(...), opt.zero_grad(), loss.backward(), opt.step() (zero_grad'ın backward'dan önce olması yeter). (c) merkezle, kovaryansı hesapla, özvektörleri bul, izdüşür.</p></div></details>
+<div class="problem"><div class="ptitle">D2 · Eşleştirme: yöntem ve ana hiperparametre</div><p>Yöntemler: kNN, karar ağacı, rastgele orman, SVM, k-means, Naive Bayes. Hiperparametreler: C ve γ; Laplace α; k ve uzaklık ölçüsü; n_estimators ve max_features; max_depth; k ve başlatma.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>kNN: k ve uzaklık ölçüsü. Karar ağacı: max_depth. Rastgele orman: n_estimators ve max_features. SVM: C ve γ. k-means: k ve başlatma (k-means++). Naive Bayes: Laplace α.</p></div></details>
+<div class="problem"><div class="ptitle">D3 · Eşleştirme: yöntem ve zayıf yanı</div><p>Yöntemler: kNN, karar ağacı, k-means, Naive Bayes, SVM. Zayıf yanlar: bağımsızlık varsayımı çiğnenir; tahmini yavaş, ölçeğe duyarlı; kararsız, kolay aşırı uyar; n büyükken yavaş, olasılık vermez; k verilmeli, aykırı değere duyarlı.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>kNN: tahmini yavaş, ölçeğe duyarlı. Karar ağacı: kararsız, kolay aşırı uyar. k-means: k verilmeli, aykırı değere duyarlı. Naive Bayes: bağımsızlık varsayımı çiğnenir. SVM: n büyükken yavaş, olasılık vermez.</p></div></details>
+
+<h3>E bölümü: kelime bankası</h3>
+<div class="problem"><div class="ptitle">E1 · Boşluk doldurma</div><p>Kelime bankası: <em>artar, azalır, değişmez, yanlılık, varyans, doğrulama, test</em>. (1) kNN'de k arttıkça varyans ___. (2) Karar ağacında max_depth arttıkça aşırı uyum riski ___. (3) Ridge'de λ arttıkça ___ artar. (4) Rastgele ormanda ağaç sayısı arttıkça yanlılık ___. (5) Hiperparametre ___ kümesiyle seçilir. (6) ___ kümesine yalnız en sonda bir kez bakılır. (7) Yumuşak marjlı SVM'de C arttıkça marj ___. (8) Daha çok eğitim verisi ___ azaltır.</p></div>
+<details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><p>(1) azalır. (2) artar. (3) yanlılık. (4) değişmez. (5) doğrulama. (6) test. (7) azalır (dar sokak, daha az ihlal). (8) varyansı.</p></div></details>
+
+<h3>Sınırsız alıştırma (kapsamdaki haftalar)</h3>
+<p>Aşağıdaki üreteç 1–9. ve 11. haftaların hesap kalıplarından her basışta yeni soru üretir.</p>
+<div data-widget="drill" data-set="final"></div>
+</div></main>
+</body>
+</html>
