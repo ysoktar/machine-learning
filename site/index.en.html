@@ -6,6 +6,9 @@
 <title>Machine Learning · BİL/YAP 470 study site</title>
 <meta name="description" content="An interactive study site for the whole of BİL/YAP 470 – BİL 570 Machine Learning (Fall 2026–2027): the twelve weeks explained, step-by-step calculators, solved exam questions and a practice generator.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/theme-init.js"></script>
 <script type="module" src="js/layout.js"></script>
@@ -24,6 +27,7 @@
       <a class="btn" href="final-hazirlik.html">Final preparation</a>
       <a class="btn" href="exam-final.html">Final exam guide</a>
       <a class="btn" href="drill.html">Practice generator</a>
+      <!-- online-only --><a class="btn" href="#indir">Install on your phone</a><!-- /online-only -->
     </div>
   </div>
 </section>
@@ -85,9 +89,13 @@
   </div>
 </div>
 <!-- online-only -->
-<h3 id="siteyi-indirip-internetsiz-kullanmak">Downloading the site to use it without internet</h3>
-<p>You can download the whole site as a single zip file. Unzip it and double-click <code>index.html</code> in the folder; every page and tool works without an internet connection. Your marks and scores are stored separately in the downloaded copy.</p>
-<p><a class="btn primary" href="yapay-ogrenme-site.zip" download>Download the site (zip)</a></p>
+<h3 id="indir">Getting the site on your phone or computer</h3>
+<p><strong>On an Android phone (Chrome):</strong> You can install the site as an app. If the button below is visible, press it. If it is not, open Chrome's three-dot menu at the top right and tap “Install app” or “Add to Home screen”. An icon appears on your home screen, and the site opens full screen like an app.</p>
+<p><button type="button" class="btn primary" id="install-app" hidden>Install as an app</button></p>
+<p><strong>On an iPhone (Safari):</strong> Tap the share button at the bottom and choose “Add to Home Screen”.</p>
+<p>Once the installed app has been opened with internet, it opens every page and tool without internet too. When there is internet, it picks up the new version of the site by itself.</p>
+<p><strong>On a computer:</strong> You can download the whole site as a single zip file. Unzip it and double-click <code>index.html</code> in the folder; every page works without internet. On a phone, use the installation above instead of the zip.</p>
+<p><a class="btn" href="yapay-ogrenme-site.zip" download>Download the site (zip, for computers)</a></p>
 <!-- /online-only -->
 <div class="callout warn">
   <div class="callout-title">Not official</div>

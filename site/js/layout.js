@@ -164,8 +164,8 @@ function buildFooter() {
         "The course slides themselves are not here; the explanations and examples were rewritten, and every numerical solution was checked with the site's calculators (and tests). "),
       L("Kesin bilgi için ders platformunu ve izlenceyi esas alın.", "For authoritative information, go by the course platform and the syllabus.")),
     // the offline copy (scripts/offline.mjs) defines ML470_OFFLINE and has no zip to link to
-    globalThis.ML470_OFFLINE ? null : h("p", {}, h("a", { href: "yapay-ogrenme-site.zip", download: "" }, L("Siteyi indirin", "Download the site")),
-      L(" (zip): açıp index.html dosyasını çift tıklayınca internetsiz çalışır.", " (zip): unzip it and double-click index.html to use it without internet.")));
+    globalThis.ML470_OFFLINE ? null : h("p", {}, L("Siteyi telefona uygulama olarak yüklemek ya da bilgisayara indirmek için ", "To install the site on your phone as an app or download it to a computer, see "),
+      h("a", { href: `${href("index")}#indir` }, L("ana sayfadaki indirme bölümüne bakın", "the download section on the home page")), "."));
 }
 
 /** "Studied" toggle under the H1 (stored per browser). */
@@ -534,3 +534,22 @@ async function init() {
 
 // A page may load this module a second time under another URL (an inline <script> importing NAV); build the page only once.
 if (!window.__layoutDone) { window.__layoutDone = true; init(); }
+
+// Installed app (Add to Home screen): the service worker exists only in the built site (scripts/sw.mjs) and needs https
+// or localhost; the file:// offline copy skips it.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+// Chrome on Android offers installation through this event; the home page's install button uses it when it fires.
+let installEvent = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault(); installEvent = e;
+  const btn = document.getElementById("install-app");
+  if (btn) btn.hidden = false;
+});
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest("#install-app") || !installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null; e.target.closest("#install-app").hidden = true;
+});

@@ -3,6 +3,7 @@ import { cpSync, rmSync, readdirSync, statSync, readFileSync, writeFileSync } fr
 import { execSync } from "node:child_process";
 import { join } from "node:path";
 import { buildOffline, ZIP_NAME } from "./offline.mjs";
+import { writeServiceWorker } from "./sw.mjs";
 
 const root = join(import.meta.dirname, "..");
 const out = join(root, "dist");
@@ -31,6 +32,8 @@ const tag = (url) => `${url}?v=${version}`;
 console.log(`cache-busting version: ${version}`);
 const zipBytes = buildOffline(root, out);
 console.log(`${ZIP_NAME}: ${(zipBytes / 1024).toFixed(0)} KB`);
+// the zip is a download for computers; the installed app does not need it offline
+console.log(`sw.js: ${writeServiceWorker(out, version, new Set([ZIP_NAME]))} files cached for offline use`);
 let files = 0, bytes = 0;
 (function walk(d) {
   for (const f of readdirSync(d)) {

@@ -6,6 +6,9 @@
 <title>Yapay Öğrenme · BİL/YAP 470 çalışma sitesi</title>
 <meta name="description" content="BİL/YAP 470 – BİL 570 Yapay Öğrenme (2026–2027 Güz) dersinin tamamı için etkileşimli çalışma sitesi: 12 haftanın konu anlatımı, adım adım hesaplayıcılar, çözümlü sorular ve alıştırma üreteci.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/theme-init.js"></script>
 <script type="module" src="js/layout.js"></script>
@@ -24,6 +27,7 @@
       <a class="btn" href="final-hazirlik.html">Finale hazırlık</a>
       <a class="btn" href="exam-final.html">Final rehberi</a>
       <a class="btn" href="drill.html">Alıştırma üreteci</a>
+      <!-- online-only --><a class="btn" href="#indir">Telefona yükle</a><!-- /online-only -->
     </div>
   </div>
 </section>
@@ -85,9 +89,13 @@
   </div>
 </div>
 <!-- online-only -->
-<h3>Siteyi indirip internetsiz kullanmak</h3>
-<p>Sitenin tamamını tek bir zip dosyası olarak indirebilirsiniz. Zip'i açın ve klasördeki <code>index.html</code> dosyasını çift tıklayın; bütün sayfalar ve araçlar internet olmadan çalışır. İşaretleriniz ve skorlarınız indirdiğiniz kopyada ayrı saklanır.</p>
-<p><a class="btn primary" href="yapay-ogrenme-site.zip" download>Siteyi indir (zip)</a></p>
+<h3 id="indir">Siteyi telefona ya da bilgisayara indirmek</h3>
+<p><strong>Android telefonda (Chrome):</strong> Siteyi uygulama olarak yükleyebilirsiniz. Aşağıdaki düğme görünüyorsa ona basın. Görünmüyorsa Chrome'un sağ üstteki üç nokta menüsünü açıp “Uygulamayı yükle” ya da “Ana ekrana ekle” seçeneğine dokunun. Ana ekranda bir simge oluşur ve site uygulama gibi tam ekran açılır.</p>
+<p><button type="button" class="btn primary" id="install-app" hidden>Uygulama olarak yükle</button></p>
+<p><strong>iPhone'da (Safari):</strong> Alttaki paylaş düğmesine dokunup “Ana Ekrana Ekle”yi seçin.</p>
+<p>Yüklenen uygulama bir kez internetle açıldıktan sonra bütün sayfaları ve araçları internetsiz de açar. İnternet olduğunda sitenin yeni sürümünü kendiliğinden alır.</p>
+<p><strong>Bilgisayarda:</strong> Sitenin tamamını tek bir zip dosyası olarak indirebilirsiniz. Zip'i açın ve klasördeki <code>index.html</code> dosyasını çift tıklayın; bütün sayfalar internet olmadan çalışır. Telefonda zip yerine yukarıdaki yükleme yolunu kullanın.</p>
+<p><a class="btn" href="yapay-ogrenme-site.zip" download>Siteyi indir (zip, bilgisayar için)</a></p>
 <!-- /online-only -->
 <div class="callout warn">
   <div class="callout-title">Resmî değil</div>

@@ -69,5 +69,5 @@ site/
   js/lib/ml.js               hesaplar (DOM yok, test edilir)
   js/lib/plot.js, editor.js, ui.js   grafikler, nokta düzenleyici, girdi okuma yardımcıları
 test/                        node:test (ml.test.mjs: hesaplar; site.test.mjs: yapı)
-scripts/                     build, çevrimdışı zip (offline.mjs) ve yerel sunucu
+scripts/                     build, çevrimdışı zip (offline.mjs), uygulama önbelleği (sw.mjs) ve yerel sunucu
 ```

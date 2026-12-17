@@ -37,7 +37,7 @@ test("internal links and anchors resolve", () => {
       if (file.startsWith("http") || file.startsWith("mailto")) continue;
       if (file === "yapay-ogrenme-site.zip") continue; // written by scripts/offline.mjs at build time
       const target = file || p;
-      if (target.startsWith("css/") || target.startsWith("img/")) { assert.ok(existsSync(join(site, target)), `${p}: ${target}`); continue; }
+      if (target.startsWith("css/") || target.startsWith("img/") || target === "manifest.webmanifest") { assert.ok(existsSync(join(site, target)), `${p}: ${target}`); continue; }
       assert.ok(html[target], `${p}: broken link ${target}`);
       if (hash && hash.length > 1) assert.ok(anchors(html[target]).has(decodeURIComponent(hash.slice(1))), `${p}: missing anchor ${target}${hash}`);
     }
