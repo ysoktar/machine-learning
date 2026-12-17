@@ -162,7 +162,10 @@ function buildFooter() {
         "An unofficial study site made by a student for BİL/YAP 470 – BİL 570 Machine Learning (Fall 2026–2027). "),
       L("Ders slaytlarının kendisi burada yok; anlatımlar ve örnekler yeniden yazıldı, bütün sayısal çözümler sitedeki hesaplayıcılarla (ve testlerle) doğrulandı. ",
         "The course slides themselves are not here; the explanations and examples were rewritten, and every numerical solution was checked with the site's calculators (and tests). "),
-      L("Kesin bilgi için ders platformunu ve izlenceyi esas alın.", "For authoritative information, go by the course platform and the syllabus.")));
+      L("Kesin bilgi için ders platformunu ve izlenceyi esas alın.", "For authoritative information, go by the course platform and the syllabus.")),
+    // the offline copy (scripts/offline.mjs) defines ML470_OFFLINE and has no zip to link to
+    globalThis.ML470_OFFLINE ? null : h("p", {}, h("a", { href: "yapay-ogrenme-site.zip", download: "" }, L("Siteyi indirin", "Download the site")),
+      L(" (zip): açıp index.html dosyasını çift tıklayınca internetsiz çalışır.", " (zip): unzip it and double-click index.html to use it without internet.")));
 }
 
 /** "Studied" toggle under the H1 (stored per browser). */

@@ -1,7 +1,8 @@
-// Build the static site into dist/ (a plain copy of site/: no dependencies, no bundling).
+// Build the static site into dist/ (a plain copy of site/), plus the downloadable offline copy as a zip.
 import { cpSync, rmSync, readdirSync, statSync, readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { join } from "node:path";
+import { buildOffline, ZIP_NAME } from "./offline.mjs";
 
 const root = join(import.meta.dirname, "..");
 const out = join(root, "dist");
@@ -28,6 +29,8 @@ const tag = (url) => `${url}?v=${version}`;
   }
 })(out);
 console.log(`cache-busting version: ${version}`);
+const zipBytes = buildOffline(root, out);
+console.log(`${ZIP_NAME}: ${(zipBytes / 1024).toFixed(0)} KB`);
 let files = 0, bytes = 0;
 (function walk(d) {
   for (const f of readdirSync(d)) {

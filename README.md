@@ -46,7 +46,7 @@ Node 20 veya üstü gerekir.
 ```sh
 npm run dev     # site/ klasörünü http://localhost:8000 adresinde sunar
 npm test        # hesap testleri ve site yapısı (bağlantılar, çapalar, araçlar, sorular)
-npm run build   # yayımlanacak siteyi dist/ altına yazar (CSS ve betiklere sürüm etiketi ekler)
+npm run build   # yayımlanacak siteyi dist/ altına yazar (CSS ve betiklere sürüm etiketi ekler) ve indirilebilir çevrimdışı kopyayı dist/yapay-ogrenme-site.zip olarak üretir (esbuild npx ile indirilir)
 ```
 
 `main` dalına her gönderimde GitHub Actions testleri çalıştırır ve siteyi GitHub Pages'e yayımlar
@@ -69,5 +69,5 @@ site/
   js/lib/ml.js               hesaplar (DOM yok, test edilir)
   js/lib/plot.js, editor.js, ui.js   grafikler, nokta düzenleyici, girdi okuma yardımcıları
 test/                        node:test (ml.test.mjs: hesaplar; site.test.mjs: yapı)
-scripts/                     build ve yerel sunucu
+scripts/                     build, çevrimdışı zip (offline.mjs) ve yerel sunucu
 ```
