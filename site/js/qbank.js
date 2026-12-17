@@ -4,7 +4,7 @@ import { h, L, LANG, frame, button } from "./lib/ui.js";
 
 const T = (tr, en) => L(tr, en);
 const tbl = (head, rows) => `<table class="simple"><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
-const mat = (M) => `<table class="simple mat">${M.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const mat = (M) => `<span class="mat" style="--cols:${M[0].length}">${M.flat().map((c) => `<span>${c}</span>`).join("")}</span>`;
 const opts = (rows) => tbl([T("Harf", "Letter"), T("Seçenek", "Option")], rows);
 
 // ------------------------------------------------------------------ A: the next step
@@ -363,7 +363,185 @@ const WORDS = [
   ]),
 ];
 
-export const QSETS = { next: NEXT, read: READ, terms: TERMS_Q, order: ORDER, words: WORDS };
+// ------------------------------------------------------------------ full-length practice final (100 points)
+const CLASS_NEG = { t: ["-", "negatif", "negative", "eksi"], show: "−" }, CLASS_POS = { t: ["+", "pozitif", "positive", "artı"], show: "+" };
+const MOCK_A = [
+  { title: T("A1 · Karar ağacı: bilgi kazancı", "A1 · Decision tree: information gain"), pts: 2,
+    intro: T("8 örnek, hedef “Oyna” (4 Evet, 4 Hayır). log₂ 3 = 1.585 alın.", "8 examples, target “Play” (4 Yes, 4 No). Take log₂ 3 = 1.585."),
+    table: tbl(["#", T("Hava", "Weather"), T("Rüzgâr", "Wind"), T("Oyna", "Play")], [[1, T("Güneşli", "Sunny"), T("Var", "Yes"), T("Hayır", "No")], [2, T("Güneşli", "Sunny"), T("Yok", "No"), T("Hayır", "No")], [3, T("Bulutlu", "Cloudy"), T("Var", "Yes"), T("Evet", "Yes")], [4, T("Bulutlu", "Cloudy"), T("Yok", "No"), T("Evet", "Yes")], [5, T("Yağmurlu", "Rainy"), T("Var", "Yes"), T("Hayır", "No")], [6, T("Yağmurlu", "Rainy"), T("Var", "Yes"), T("Hayır", "No")], [7, T("Yağmurlu", "Rainy"), T("Yok", "No"), T("Evet", "Yes")], [8, T("Yağmurlu", "Rainy"), T("Yok", "No"), T("Evet", "Yes")]]),
+    items: [
+      { q: T("Kökü Hava özniteliğine göre bölmenin bilgi kazancını yazın.", "Write the information gain of splitting the root on Weather."), a: { n: [0.5] },
+        why: T("Kökün entropisi 1. Güneşli (0 Evet, 2 Hayır) ve Bulutlu (2, 0) saf, entropileri 0. Yağmurlu (2, 2) entropi 1, ağırlığı 4/8. Kazanç 1 − 4/8 · 1 = 0.5.", "The root's entropy is 1. Sunny (0 Yes, 2 No) and Cloudy (2, 0) are pure, with entropy 0. Rainy (2, 2) has entropy 1 and weight 4/8. The gain is 1 − 4/8 · 1 = 0.5.") },
+      { q: T("Kökü Rüzgâr özniteliğine göre bölmenin bilgi kazancını yazın.", "Write the information gain of splitting the root on Wind."), a: { n: [0.189], show: "≈ 0.189" },
+        why: T("Rüzgâr Var: 1 Evet, 3 Hayır. Rüzgâr Yok: 3 Evet, 1 Hayır. İkisinin de entropisi −(1/4) log₂(1/4) − (3/4) log₂(3/4) = 0.5 + 0.75 · (2 − 1.585) = 0.811. Kazanç 1 − 0.811 = 0.189. Hava daha çok kazandırdığı için kökte Hava seçilir.", "Wind Yes: 1 Yes, 3 No. Wind No: 3 Yes, 1 No. Both have entropy −(1/4) log₂(1/4) − (3/4) log₂(3/4) = 0.5 + 0.75 · (2 − 1.585) = 0.811. The gain is 1 − 0.811 = 0.189. Weather gains more, so the root splits on Weather.") },
+    ] },
+  { title: T("A2 · kNN", "A2 · kNN"), pts: 2,
+    intro: T("Sorgu noktası (3, 2). Uzaklık Manhattan uzaklığıdır: |Δx₁| + |Δx₂|. Cevap olarak sınıfı (+ ya da −) yazın.", "The query point is (3, 2). The distance is the Manhattan distance |Δx₁| + |Δx₂|. Write the class (+ or −) as the answer."),
+    table: tbl([T("Nokta", "Point"), "x₁", "x₂", T("Sınıf", "Class")], [["A", 1, 1, "+"], ["B", 2, 3, "+"], ["C", 4, 2, "−"], ["D", 5, 5, "−"], ["E", 3, 4, "+"]]),
+    items: [
+      { q: T("k = 1 için tahmin edilen sınıfı yazın.", "Write the predicted class for k = 1."), a: CLASS_NEG,
+        why: T("Uzaklıklar: A = 3, B = 2, C = 1, D = 5, E = 2. En yakın nokta C (−).", "Distances: A = 3, B = 2, C = 1, D = 5, E = 2. The nearest point is C (−).") },
+      { q: T("k = 3 için tahmin edilen sınıfı yazın.", "Write the predicted class for k = 3."), a: CLASS_POS,
+        why: T("En yakın üç nokta C (−), B (+) ve E (+); çoğunluk +.", "The three nearest are C (−), B (+) and E (+); the majority is +.") },
+    ] },
+  { title: T("A3 · Lojistik regresyon", "A3 · Logistic regression"), pts: 2,
+    intro: T("p = σ(w·x + b), w = (1, 2), b = −1. Örnek x = (1, −1), y = 1. σ(−2) ≈ 0.12 alın. Çapraz entropi kaybının w'ye göre gradyanı (p − y)x'tir.", "p = σ(w·x + b) with w = (1, 2) and b = −1. The example is x = (1, −1), y = 1. Take σ(−2) ≈ 0.12. The gradient of the cross-entropy loss with respect to w is (p − y)x."),
+    items: [
+      { q: T("z = w·x + b değerini yazın.", "Write z = w·x + b."), a: { n: [-2] },
+        why: T("z = 1 · 1 + 2 · (−1) − 1 = −2.", "z = 1 · 1 + 2 · (−1) − 1 = −2.") },
+      { q: T("η = 0.5 ile tek adımdan sonraki w vektörünü yazın.", "Write the vector w after one step with η = 0.5."), a: { n: [1.44, 1.56], show: "(1.44, 1.56)" },
+        why: T("p = 0.12. Gradyan (0.12 − 1)(1, −1) = (−0.88, 0.88). w − 0.5 · (−0.88, 0.88) = (1 + 0.44, 2 − 0.44) = (1.44, 1.56).", "p = 0.12. The gradient is (0.12 − 1)(1, −1) = (−0.88, 0.88). w − 0.5 · (−0.88, 0.88) = (1 + 0.44, 2 − 0.44) = (1.44, 1.56).") },
+    ] },
+  { title: T("A4 · Perceptron: bir epoch", "A4 · Perceptron: one epoch"), pts: 2,
+    intro: T("Başlangıç w = (0, 0), b = 0. Kural: y(w·x + b) ≤ 0 ise w ← w + yx, b ← b + y. Örnekler sırayla: x⁽¹⁾ = (1, 1), y = +1; x⁽²⁾ = (2, 0), y = −1; x⁽³⁾ = (0, 2), y = +1.", "Start with w = (0, 0), b = 0. Rule: if y(w·x + b) ≤ 0 then w ← w + yx, b ← b + y. The examples in order: x⁽¹⁾ = (1, 1), y = +1; x⁽²⁾ = (2, 0), y = −1; x⁽³⁾ = (0, 2), y = +1."),
+    items: [
+      { q: T("İlk iki örnekten sonraki (w₁, w₂, b) değerini yazın.", "Write (w₁, w₂, b) after the first two examples."), a: { n: [-1, 1, 0], show: "(−1, 1, 0)" },
+        why: T("1. örnek: w·x + b = 0, y · 0 = 0 ≤ 0, güncelleme: w = (1, 1), b = 1. 2. örnek: w·x + b = 2 + 0 + 1 = 3, y · 3 = −3 ≤ 0, güncelleme: w = (1 − 2, 1 − 0) = (−1, 1), b = 0.", "Example 1: w·x + b = 0 and y · 0 = 0 ≤ 0, so update: w = (1, 1), b = 1. Example 2: w·x + b = 2 + 0 + 1 = 3 and y · 3 = −3 ≤ 0, so update: w = (1 − 2, 1 − 0) = (−1, 1), b = 0.") },
+      { q: T("Bu epoch'ta toplam kaç güncelleme yapılır?", "How many updates are made in this epoch?"), a: { n: [2] },
+        why: T("3. örnekte w·x + b = 0 + 2 + 0 = 2 ve y · 2 = 2 > 0; güncelleme yok. Toplam 2.", "For example 3, w·x + b = 0 + 2 + 0 = 2 and y · 2 = 2 > 0; no update. The total is 2.") },
+    ] },
+  { title: T("A5 · SVM: destek vektörleri, w ve b", "A5 · SVM: support vectors, w and b"), pts: 2,
+    intro: T("Sert marjlı doğrusal SVM. Pozitif noktalar (3, 1) ve (4, 2); negatif noktalar (1, 1) ve (0, 0). Destek vektörlerinde w·x + b = +1 ya da −1 olur.", "A hard-margin linear SVM. The positive points are (3, 1) and (4, 2); the negative points are (1, 1) and (0, 0). At the support vectors w·x + b = +1 or −1."),
+    items: [
+      { q: T("(w₁, w₂, b) değerini yazın.", "Write (w₁, w₂, b)."), a: { n: [1, 0, -2], show: "(1, 0, −2)" },
+        why: T("İki sınıfın en yakın noktaları (3, 1) ve (1, 1); aralarındaki doğru yataydır, yani w = (w₁, 0). 3w₁ + b = 1 ve w₁ + b = −1 denklemlerinden w₁ = 1, b = −2. Sınır x₁ = 2 doğrusudur; öteki noktalar marjın dışında kalır.", "The closest points of the two classes are (3, 1) and (1, 1); the line between them is horizontal, so w = (w₁, 0). From 3w₁ + b = 1 and w₁ + b = −1 we get w₁ = 1, b = −2. The boundary is the line x₁ = 2; the other points stay outside the margin.") },
+      { q: T("Marjın genişliğini (2 / ‖w‖) yazın.", "Write the width of the margin (2 / ‖w‖)."), a: { n: [2] },
+        why: T("‖w‖ = 1, genişlik 2 / 1 = 2. Bu, iki destek vektörü arasındaki uzaklıktır.", "‖w‖ = 1, so the width is 2 / 1 = 2. This is the distance between the two support vectors.") },
+    ] },
+  { title: T("A6 · 2-2-1 ağı: ileri yayılım", "A6 · 2-2-1 network: forward pass"), pts: 2,
+    intro: T("h₁ = ReLU(x₁ − x₂ + 1), h₂ = ReLU(2x₁ + x₂ − 4), ŷ = v₁h₁ + v₂h₂ + c; v₁ = 1, v₂ = 2, c = −1. Kayıp L = ½(ŷ − y)². Girdi x = (1, 3), hedef y = 3.", "h₁ = ReLU(x₁ − x₂ + 1), h₂ = ReLU(2x₁ + x₂ − 4), ŷ = v₁h₁ + v₂h₂ + c with v₁ = 1, v₂ = 2, c = −1. The loss is L = ½(ŷ − y)². The input is x = (1, 3) and the target is y = 3."),
+    items: [
+      { q: T("(h₁, h₂, ŷ) değerini yazın.", "Write (h₁, h₂, ŷ)."), a: { n: [0, 1, 1], show: "(0, 1, 1)" },
+        why: T("h₁ = ReLU(1 − 3 + 1) = ReLU(−1) = 0, h₂ = ReLU(2 + 3 − 4) = 1, ŷ = 0 + 2 − 1 = 1.", "h₁ = ReLU(1 − 3 + 1) = ReLU(−1) = 0, h₂ = ReLU(2 + 3 − 4) = 1, ŷ = 0 + 2 − 1 = 1.") },
+      { q: T("∂L/∂v₂ değerini yazın.", "Write ∂L/∂v₂."), a: { n: [-2] },
+        why: T("∂L/∂v₂ = (ŷ − y) · h₂ = (1 − 3) · 1 = −2.", "∂L/∂v₂ = (ŷ − y) · h₂ = (1 − 3) · 1 = −2.") },
+    ] },
+  { title: T("A7 · 2-2-1 ağı: gizli katmanın gradyanı", "A7 · 2-2-1 network: a hidden-layer gradient"), pts: 2,
+    intro: T("A6'daki ağ, girdi ve hedef. h₂'nin içindeki x₁ ağırlığına w₂₁ (değeri 2), h₁'in içindeki x₁ ağırlığına w₁₁ (değeri 1) diyelim.", "The network, input and target of A6. Call the weight of x₁ inside h₂ w₂₁ (its value is 2) and the weight of x₁ inside h₁ w₁₁ (its value is 1)."),
+    items: [
+      { q: T("∂L/∂w₂₁ değerini yazın.", "Write ∂L/∂w₂₁."), a: { n: [-4] },
+        why: T("Zincir kuralı: (ŷ − y) · v₂ · ReLU′(z₂) · x₁ = (−2) · 2 · 1 · 1 = −4. z₂ = 1 > 0 olduğu için ReLU′ = 1.", "Chain rule: (ŷ − y) · v₂ · ReLU′(z₂) · x₁ = (−2) · 2 · 1 · 1 = −4. Since z₂ = 1 > 0, ReLU′ = 1.") },
+      { q: T("∂L/∂w₁₁ değerini yazın.", "Write ∂L/∂w₁₁."), a: { n: [0] },
+        why: T("z₁ = −1 < 0 olduğu için ReLU′(z₁) = 0; h₁'e giden bütün ağırlıkların gradyanı bu örnekte 0'dır.", "Since z₁ = −1 < 0, ReLU′(z₁) = 0, so every weight into h₁ has gradient 0 for this example.") },
+    ] },
+  { title: T("A8 · k-ortalamalar: bir yineleme", "A8 · k-means: one iteration"), pts: 2,
+    intro: T("Noktalar (0, 0), (2, 0), (1, 3), (3, 3), (5, 4), (6, 5), (4, 6). Uzaklık Öklid uzaklığıdır. Mevcut merkezler μ₁ = (0, 0), μ₂ = (5, 5). Bir yineleme: önce her nokta en yakın merkeze atanır, sonra her merkez kendi noktalarının ortalamasına taşınır.", "The points are (0, 0), (2, 0), (1, 3), (3, 3), (5, 4), (6, 5), (4, 6). The distance is Euclidean. The current centroids are μ₁ = (0, 0) and μ₂ = (5, 5). One iteration: first assign every point to its nearest centroid, then move each centroid to the mean of its points."),
+    items: [
+      { q: T("Yinelemeden sonraki μ₁ değerini yazın.", "Write μ₁ after the iteration."), a: { n: [1, 1], show: "(1, 1)" },
+        why: T("(1, 3): μ₁'e √10 ≈ 3.16, μ₂'ye √20 ≈ 4.47, yani μ₁. (3, 3): μ₁'e √18 ≈ 4.24, μ₂'ye √8 ≈ 2.83, yani μ₂. μ₁'in noktaları (0, 0), (2, 0), (1, 3); ortalama (1, 1).", "(1, 3): √10 ≈ 3.16 to μ₁ and √20 ≈ 4.47 to μ₂, so μ₁. (3, 3): √18 ≈ 4.24 to μ₁ and √8 ≈ 2.83 to μ₂, so μ₂. μ₁'s points are (0, 0), (2, 0), (1, 3); their mean is (1, 1).") },
+      { q: T("Yinelemeden sonraki μ₂ değerini yazın.", "Write μ₂ after the iteration."), a: { n: [4.5, 4.5], show: "(4.5, 4.5)" },
+        why: T("μ₂'nin noktaları (3, 3), (5, 4), (6, 5), (4, 6); toplam (18, 18), ortalama (4.5, 4.5).", "μ₂'s points are (3, 3), (5, 4), (6, 5), (4, 6); their sum is (18, 18) and their mean (4.5, 4.5).") },
+    ] },
+  { title: T("A9 · Dendrogram", "A9 · Dendrogram"), pts: 2,
+    intro: T("Bir doğru üzerindeki beş nokta: 0, 1, 4, 9, 11. Birleştirici kümeleme her adımda en yakın iki kümeyi birleştirir.", "Five points on a line: 0, 1, 4, 9, 11. Agglomerative clustering merges the two closest clusters at every step."),
+    items: [
+      { q: T("Tek bağlantıyla (en küçük üye uzaklığı) son birleşmenin yüksekliğini yazın.", "With single linkage (the smallest member distance), write the height of the last merge."), a: { n: [5] },
+        why: T("Birleşmeler: {0, 1} 1'de, {9, 11} 2'de, {0, 1, 4} 3'te (4 − 1), son olarak iki küme 5'te (9 − 4).", "Merges: {0, 1} at 1, {9, 11} at 2, {0, 1, 4} at 3 (4 − 1), and finally the two clusters at 5 (9 − 4).") },
+      { q: T("Tam bağlantıyla (en büyük üye uzaklığı) üçüncü birleşmenin yüksekliğini yazın.", "With complete linkage (the largest member distance), write the height of the third merge."), a: { n: [4] },
+        why: T("{0, 1} 1'de, {9, 11} 2'de. Sonra 4'ün {0, 1}'e uzaklığı max(4, 3) = 4, {9, 11}'e uzaklığı max(5, 7) = 7. Üçüncü birleşme {0, 1, 4}, 4 yüksekliğinde.", "{0, 1} at 1, {9, 11} at 2. Then 4 is max(4, 3) = 4 from {0, 1} and max(5, 7) = 7 from {9, 11}. The third merge is {0, 1, 4} at height 4.") },
+    ] },
+  { title: T("A10 · Naive Bayes", "A10 · Naive Bayes"), pts: 2,
+    intro: T("8 e-posta: 4 spam, 4 normal. Spam e-postaların 3'ünde bağlantı, 2'sinde büyük harfli başlık var. Normal e-postaların 1'inde bağlantı, 2'sinde büyük harfli başlık var. Düzeltme yapılmıyor. Yeni e-postada bağlantı var, büyük harfli başlık yok.", "8 emails: 4 spam and 4 normal. Of the spam emails, 3 contain a link and 2 have a capitalised subject. Of the normal emails, 1 contains a link and 2 have a capitalised subject. No smoothing is used. The new email contains a link and has no capitalised subject."),
+    items: [
+      { q: T("Spam sınıfının skorunu P(spam) · P(bağlantı | spam) · P(büyük yok | spam) yazın.", "Write the spam score P(spam) · P(link | spam) · P(no capitals | spam)."), a: { n: [3 / 16], show: "3/16 = 0.1875" },
+        why: T("1/2 · 3/4 · 2/4 = 3/16.", "1/2 · 3/4 · 2/4 = 3/16.") },
+      { q: T("Bu e-postanın spam olma olasılığını yazın.", "Write the probability that this email is spam."), a: { n: [0.75], show: "3/4 = 0.75" },
+        why: T("Normal skoru 1/2 · 1/4 · 2/4 = 1/16. Normalize edince (3/16) / (3/16 + 1/16) = 3/4.", "The normal score is 1/2 · 1/4 · 2/4 = 1/16. Normalizing gives (3/16) / (3/16 + 1/16) = 3/4.") },
+    ] },
+  { title: T("A11 · ROC-AUC ve doğruluk", "A11 · ROC-AUC and accuracy"), pts: 2,
+    intro: T("Beş test örneğinin skorları. Pozitifler: 0.9, 0.6, 0.4. Negatifler: 0.7, 0.3.", "The scores of five test examples. Positives: 0.9, 0.6, 0.4. Negatives: 0.7, 0.3."),
+    items: [
+      { q: T("AUC değerini yazın (pozitif-negatif çiftlerinde pozitifin skoru daha büyük olanların oranı).", "Write the AUC (the share of positive-negative pairs in which the positive has the higher score)."), a: { n: [2 / 3], show: "4/6 = 2/3 ≈ 0.667" },
+        why: T("6 çift var. 0.9 iki negatiften de büyük (2), 0.6 yalnızca 0.3'ten (1), 0.4 yalnızca 0.3'ten (1). 4/6 = 2/3.", "There are 6 pairs. 0.9 beats both negatives (2), 0.6 beats only 0.3 (1) and 0.4 beats only 0.3 (1). 4/6 = 2/3.") },
+      { q: T("Eşik 0.5 (skor ≥ 0.5 ise pozitif) iken doğruluğu yazın.", "Write the accuracy with threshold 0.5 (positive if the score ≥ 0.5)."), a: { n: [0.6], show: "3/5 = 0.6" },
+        why: T("Pozitif denenler 0.9, 0.7, 0.6: TP = 2, FP = 1. Negatif denenler 0.4, 0.3: FN = 1, TN = 1. Doğruluk (2 + 1) / 5 = 0.6.", "Predicted positive: 0.9, 0.7, 0.6, so TP = 2 and FP = 1. Predicted negative: 0.4, 0.3, so FN = 1 and TN = 1. Accuracy is (2 + 1) / 5 = 0.6.") },
+    ] },
+  { title: T("A12 · Evrişimli ağ", "A12 · Convolutional network"), pts: 2,
+    intro: T("Çıkış boyutu: ⌊(n + 2p − k) / s⌋ + 1.", "Output size: ⌊(n + 2p − k) / s⌋ + 1."),
+    items: [
+      { q: T("28 × 28 × 1 (yükseklik × genişlik × kanal) bir görüntü, 6 tane 3 × 3 filtreli bir evrişimden (adım 1, dolgusuz), ardından adımı 2 olan 2 × 2 maksimum havuzlamadan geçiyor. Çıkışı (yükseklik, genişlik, kanal) olarak yazın.", "A 28 × 28 × 1 (height × width × channels) image goes through a convolution with 6 filters of size 3 × 3 (stride 1, no padding) and then 2 × 2 max pooling with stride 2. Write the output as (height, width, channels)."), a: { n: [13, 13, 6], show: "(13, 13, 6)" },
+        why: T("Evrişim: 28 − 3 + 1 = 26, yani 26 × 26 × 6. Havuzlama: ⌊(26 − 2) / 2⌋ + 1 = 13, yani 13 × 13 × 6.", "Convolution: 28 − 3 + 1 = 26, so 26 × 26 × 6. Pooling: ⌊(26 − 2) / 2⌋ + 1 = 13, so 13 × 13 × 6.") },
+      { q: T("6 kanallı bir girdiye 16 tane 3 × 3 filtre uygulayan evrişim katmanının parametre sayısını yazın (her filtrenin bir bias değeri var).", "Write the number of parameters of a convolutional layer that applies 16 filters of size 3 × 3 to a 6-channel input (each filter has one bias)."), a: { n: [880] },
+        why: T("Bir filtre 3 · 3 · 6 = 54 ağırlık ve 1 bias, yani 55. 16 filtre: 55 · 16 = 880.", "One filter has 3 · 3 · 6 = 54 weights and 1 bias, so 55. 16 filters: 55 · 16 = 880.") },
+    ] },
+];
+const MOCK_B = [
+  { title: T("B1 · Model seçimi", "B1 · Model selection"), pts: 3,
+    intro: T("Polinom regresyonunda dört derece deneniyor. Tablo eğitim ve doğrulama hatalarını (MSE) veriyor.", "Four degrees are tried in polynomial regression. The table gives the training and validation errors (MSE)."),
+    table: tbl([T("Derece", "Degree"), T("Eğitim hatası", "Training error"), T("Doğrulama hatası", "Validation error")], [[1, "4.0", "4.2"], [2, "1.1", "1.3"], [5, "0.6", "1.9"], [9, "0.0", "7.5"]]),
+    items: [{ q: T("Seçilmesi gereken dereceyi yazın.", "Write the degree that should be chosen."), a: { n: [2] },
+      why: T("Seçim doğrulama hatasına göre yapılır; en küçüğü 1.3, derece 2'de. Derece 9 eğitimde 0 hata verse de doğrulamada 7.5'e çıkıyor: aşırı uyum.", "The choice is made on the validation error; the smallest, 1.3, is at degree 2. Degree 9 has zero training error but 7.5 on validation: overfitting.") }] },
+  { title: T("B2 · Min-max ölçekleme kodu", "B2 · Min-max scaling code"), pts: 3, intro: T("Aşağıdaki betik çalıştırılıyor.", "The script below is run."),
+    code: "1  sc = MinMaxScaler().fit([[2], [4], [10]])\n2  print(sc.transform([[6]]))",
+    items: [{ q: T("2. satırın yazdırdığı sayıyı yazın.", "Write the number that line 2 prints."), a: { n: [0.5] },
+      why: T("Ölçekleyici en küçük 2 ve en büyük 10 değerini öğrenir. (6 − 2) / (10 − 2) = 0.5.", "The scaler learns the minimum 2 and the maximum 10. (6 − 2) / (10 − 2) = 0.5.") }] },
+  { title: T("B3 · Çapraz doğrulama kodu", "B3 · Cross-validation code"), pts: 3, intro: T("X'te 200 örnek var.", "X has 200 examples."),
+    code: "1  X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25)\n2  scores = cross_val_score(model, X_tr, y_tr, cv=5)",
+    items: [{ q: T("2. satırda her doğrulama katında kaç örnek vardır?", "How many examples does each validation fold of line 2 hold?"), a: { n: [30] },
+      why: T("Test kümesi 200 · 0.25 = 50 örnek alır, eğitim kümesinde 150 kalır. Beş kat: 150 / 5 = 30.", "The test set takes 200 · 0.25 = 50 examples and 150 stay in training. Five folds: 150 / 5 = 30.") }] },
+  { title: T("B4 · AdaBoost oylaması", "B4 · AdaBoost vote"), pts: 3,
+    intro: T("Eğitilmiş üç zayıf öğrenicinin ağırlıkları ve bir örnek için tahminleri tabloda. Son karar sign(Σ αₜhₜ(x)) ile verilir.", "The table gives the weights of three trained weak learners and their predictions for one example. The final decision is sign(Σ αₜhₜ(x))."),
+    table: tbl([T("Öğrenici", "Learner"), "α", T("Tahmin", "Prediction")], [[1, "0.4", "+1"], [2, "0.7", "−1"], [3, "0.2", "+1"]]),
+    items: [{ q: T("Topluluğun tahminini (+1 ya da −1) yazın.", "Write the ensemble's prediction (+1 or −1)."), a: { n: [-1], show: "−1" },
+      why: T("0.4 − 0.7 + 0.2 = −0.1 < 0, yani −1. Çoğunluk +1 dese de ağırlığı en büyük öğrenici kararı belirliyor.", "0.4 − 0.7 + 0.2 = −0.1 < 0, so −1. The majority says +1, but the learner with the largest weight decides.") }] },
+  { title: T("B5 · Tensör boyutları", "B5 · Tensor shapes"), pts: 3, intro: T("PyTorch, görüntüleri (örnek sayısı, kanal, yükseklik, genişlik) sırasıyla tutar.", "PyTorch stores images in the order (batch, channels, height, width)."),
+    code: "1  x = torch.zeros(8, 1, 28, 28)\n2  conv = nn.Conv2d(1, 6, kernel_size=5)\n3  pool = nn.MaxPool2d(2)\n4  print(pool(conv(x)).shape)",
+    items: [{ q: T("4. satırın yazdırdığı dört sayıyı sırayla yazın.", "Write the four numbers that line 4 prints, in order."), a: { n: [8, 6, 12, 12], show: "8, 6, 12, 12" },
+      why: T("Evrişim (dolgusuz, adım 1): 28 − 5 + 1 = 24 ve 6 kanal. Havuzlama yarıya indirir: 12. Sonuç (8, 6, 12, 12).", "Convolution (no padding, stride 1): 28 − 5 + 1 = 24 with 6 channels. Pooling halves it: 12. The result is (8, 6, 12, 12).") }] },
+  { title: T("B6 · Karışıklık matrisi kodu", "B6 · Confusion matrix code"), pts: 3, intro: T("scikit-learn'de confusion_matrix'in satırları gerçek sınıf, sütunları tahmin edilen sınıftır.", "In scikit-learn the rows of confusion_matrix are the true class and the columns the predicted class."),
+    code: "1  y_true = [0, 0, 1, 1, 1, 0, 1]\n2  y_pred = [0, 1, 1, 0, 1, 1, 1]\n3  cm = confusion_matrix(y_true, y_pred)\n4  print(cm[0][1])",
+    items: [{ q: T("4. satırın yazdırdığı sayıyı yazın.", "Write the number that line 4 prints."), a: { n: [2] },
+      why: T("cm[0][1], gerçekte 0 olup 1 tahmin edilen örneklerin sayısıdır (yanlış pozitif): 2. ve 6. sıradakiler, yani 2.", "cm[0][1] counts the examples that are really 0 but predicted 1 (false positives): positions 2 and 6, so 2.") }] },
+];
+const MOCK_TERMS = [["bagging", "torbalama"], ["bias", "yanlılık"], ["bootstrap", "bootstrap"], ["cross-entropy", "çapraz entropi"], ["dropout", "seyreltme"], ["entropy", "entropi"], ["feature map", "öznitelik haritası"], ["hinge loss", "menteşe kaybı"], ["k-fold cross-validation", "k katlı çapraz doğrulama"], ["kernel", "çekirdek"], ["L1 regularization (lasso)", "L1 düzenlileştirme"], ["L2 regularization (ridge)", "L2 düzenlileştirme"], ["margin", "marj"], ["momentum", "momentum"], ["pruning", "budama"], ["silhouette coefficient", "siluet katsayısı"], ["stratified sampling", "tabakalı örnekleme"], ["weight sharing", "ağırlık paylaşımı"]];
+const MOCK_C = [
+  { title: T("Bölüm C · Terim listesi", "Section C · Term list"), pts: 2, list: MOCK_TERMS,
+    intro: T("Her soru listedeki bir terimi tarif ediyor. Kutuya terimin numarasını ya da adını yazın. Bir terim en çok bir kez kullanılır.", "Each question describes one term of the list. Write the term's number or name in the box. A term is used at most once."),
+    items: [
+      termQ(11, "Bazı katsayıları tam olarak sıfıra iterek öznitelik seçimi de yapan ceza terimi. Adı nedir?", "The penalty that pushes some coefficients exactly to zero and so also selects features. What is it called?"),
+      termQ(18, "Bir CNN'de aynı filtre ağırlıklarının görüntünün her konumunda kullanılması; parametre sayısını küçük tutar. Buna ne denir?", "In a CNN, the same filter weights are used at every position of the image, which keeps the number of parameters small. What is this called?"),
+      termQ(17, "Veriyi her parçada bütün verideki sınıf oranları korunacak biçimde bölmek. Buna ne denir?", "Splitting the data so that every part keeps the class proportions of the whole data. What is this called?"),
+      termQ(14, "Gradyan inişinde bir önceki güncellemenin bir kısmını şimdikine ekleyerek adımları hızlandırıp yumuşatmak. Buna ne denir?", "In gradient descent, adding a fraction of the previous update to the current one to speed up and smooth the steps. What is this called?"),
+      termQ(16, "Bir nokta için (b − a) / max(a, b); a kendi kümesine, b en yakın öteki kümeye ortalama uzaklık. Adı nedir?", "For one point, (b − a) / max(a, b), where a is the mean distance to its own cluster and b to the nearest other cluster. What is it called?"),
+      termQ(7, "Evrişim katmanında tek bir filtrenin bütün girdi üzerindeki çıktısı. Adı nedir?", "In a convolutional layer, the output of one filter over the whole input. What is it called?"),
+    ] },
+];
+const MOCK_D = [
+  { title: T("D1 · Sıralama: hiperparametre seçimi", "D1 · Ordering: choosing a hyperparameter"), pts: 3, intro: T("Adımlar karışık sırada verilmiştir. Bütün harfleri doğru sırayla tek kutuya yazın (ya hep ya hiç).", "The steps are listed in a mixed order. Write all letters in the correct order in one box (all or nothing)."),
+    table: opts([["A", T("Test skorunu bir kez raporla.", "Report the test score once.")], ["B", T("Bir test kümesini ayır.", "Split off a test set.")], ["C", T("Her aday değer için k katlı ortalama doğrulama skorunu hesapla.", "For each candidate value compute the mean validation score over k folds.")], ["D", T("Ortalaması en iyi olan değeri seç.", "Choose the value with the best mean.")], ["E", T("Seçilen değerle modeli bütün eğitim kümesinde yeniden eğit.", "Retrain the model on the whole training set with the chosen value.")]]),
+    items: [{ q: T("Beş harfi doğru sırayla yazın.", "Write the five letters in the correct order."), a: { t: ["BCDEA"] }, why: T("Test kümesi en başta ayrılır (B), çapraz doğrulama yalnızca eğitim kümesinde yapılır (C), en iyi değer seçilir (D), model yeniden eğitilir (E) ve test bir kez, en sonda kullanılır (A).", "The test set is split off first (B), cross-validation runs on the training set only (C), the best value is chosen (D), the model is retrained (E) and the test set is used once, at the end (A).") }] },
+  { title: T("D2 · Sıralama: SVM'yi elle çözmek", "D2 · Ordering: solving an SVM by hand"), pts: 3, intro: T("Adımlar karışık sırada verilmiştir.", "The steps are listed in a mixed order."),
+    table: opts([["A", T("Denklemleri w ve b için çöz.", "Solve the equations for w and b.")], ["B", T("Destek vektörlerini (iki sınıfın en yakın noktalarını) bul.", "Find the support vectors (the closest points of the two classes).")], ["C", T("Marjı 2 / ‖w‖ ile hesapla.", "Compute the margin as 2 / ‖w‖.")], ["D", T("Destek vektörleri için w·x + b = +1 ve −1 denklemlerini yaz.", "Write w·x + b = +1 and −1 for the support vectors.")]]),
+    items: [{ q: T("Dört harfi doğru sırayla yazın.", "Write the four letters in the correct order."), a: { t: ["BDAC"] }, why: T("Önce destek vektörleri bulunur (B), onlar için denklemler yazılır (D), w ve b çözülür (A) ve marj hesaplanır (C).", "First the support vectors are found (B), their equations are written (D), w and b are solved (A) and the margin is computed (C).") }] },
+  { title: T("D3 · Eşleştirme: duruma uygun yöntem", "D3 · Matching: the method that fits"), pts: 1, intro: T("Her durumu en uygun yöntemle eşleştirin. Her kutuya tek harf yazın; bir seçenek en çok bir kez kullanılır ve bir seçenek kullanılmaz.", "Match each situation with the method that fits best. Write one letter per box; an option is used at most once and one option is not used."),
+    table: opts([["A", "kNN"], ["B", T("Karar ağacı", "Decision tree")], ["C", T("RBF çekirdekli SVM", "SVM with an RBF kernel")], ["D", "Naive Bayes"], ["E", T("k-ortalamalar", "k-means")], ["F", "PCA"], ["G", T("Lojistik regresyon", "Logistic regression")]]),
+    items: [
+      { q: T("Kararları “eğer … ise …” kuralları olarak okunabilen bir model isteniyor.", "A model whose decisions can be read as “if … then …” rules is needed."), a: { t: ["B"] }, why: T("Kökten yaprağa her yol bir kuraldır.", "Every path from the root to a leaf is a rule.") },
+      { q: T("Kelime sayılarıyla metin sınıflandırma; eğitim çok hızlı olmalı ve öznitelikler sınıf verildiğinde bağımsız kabul ediliyor.", "Text classification with word counts; training must be very fast and the features are assumed independent given the class."), a: { t: ["D"] }, why: T("Bu, Naive Bayes'in “naive” varsayımıdır; eğitim yalnızca saymaktır.", "That is the “naive” assumption of Naive Bayes; training is just counting.") },
+      { q: T("Etiket yok; müşteriler k gruba ayrılacak.", "There are no labels; customers are to be split into k groups."), a: { t: ["E"] }, why: T("Gözetimsiz kümeleme, k önceden verilir.", "Unsupervised clustering with k given in advance.") },
+      { q: T("Birbiriyle ilişkili 100 öznitelik ilişkisiz 10 özniteliğe indirilecek.", "100 correlated features are to be reduced to 10 uncorrelated ones."), a: { t: ["F"] }, why: T("Temel bileşenler birbirine diktir ve varyansın çoğunu az bileşende toplar.", "Principal components are orthogonal and gather most of the variance in a few components.") },
+      { q: T("Eğitim aşaması yok; tahmin, saklanan örneklere bakılarak yapılıyor.", "There is no training phase; a prediction is made by looking at the stored examples."), a: { t: ["A"] }, why: T("kNN tembel bir öğrenicidir: bütün iş tahmin anında yapılır.", "kNN is a lazy learner: all the work happens at prediction time.") },
+      { q: T("Doğrusal bir sınırla ikili bir sonucun olasılığı isteniyor.", "The probability of a binary outcome is needed, with a linear boundary."), a: { t: ["G"] }, why: T("σ(w·x + b) bir olasılık verir ve sınırı w·x + b = 0 doğrusudur.", "σ(w·x + b) gives a probability and its boundary is the line w·x + b = 0.") },
+    ] },
+];
+const MOCK_E = [
+  { ...bank(T("Bölüm E · Kelime havuzu 1", "Section E · Word bank 1"), ["accuracy", "recall", "precision", "threshold", "fold", "stratified", "leakage", "ROC"], [
+    [4, "Karar ______ değerini düşürmek, sınıflandırıcının daha sık pozitif demesine yol açar.", "Lowering the decision ______ makes the classifier say positive more often.", "Eşik düşünce daha çok örnek pozitif tarafa geçer.", "With a lower threshold more examples cross to the positive side."],
+    [5, "5 katlı çapraz doğrulamada her ______ bir kez doğrulama kümesi olur.", "In 5-fold cross-validation each ______ serves once as the validation set.", "Veri beş kata bölünür.", "The data is split into five folds."],
+    [8, "Bütün eşikler için TPR'nin FPR'ye karşı çizildiği eğriye ______ eğrisi denir.", "The curve of TPR against FPR over all thresholds is the ______ curve.", "Altındaki alan AUC'dur.", "The area under it is the AUC."],
+    [2, "Hasta birini kaçırmanın pahalı olduğu bir testte en önemli ölçüt ______ değeridir.", "For a test where missing a sick patient is costly, the most important metric is ______.", "Duyarlılık, gerçek pozitiflerin ne kadarının bulunduğunu ölçer.", "Recall measures how many of the real positives are found."],
+    [1, "%99'u negatif olan bir veride işe yaramaz bir modelin bile ______ değeri yüksek olabilir.", "On data that is 99% negative, even a useless model can have high ______.", "Her zaman negatif diyen model %99 doğruluk alır.", "A model that always says negative gets 99% accuracy."],
+  ]), pts: 1 },
+  { ...bank(T("Bölüm E · Kelime havuzu 2", "Section E · Word bank 2"), ["gradient", "activation", "convolution", "pooling", "learning rate", "epoch", "neuron", "bias"], [
+    [2, "Doğrusal olmayan bir ______ fonksiyonu yoksa derin bir ağ hâlâ doğrusal bir modeldir.", "Without a nonlinear ______ function, a deep network is still a linear model.", "Doğrusal katmanların bileşimi yine doğrusaldır.", "A composition of linear layers is still linear."],
+    [1, "Kaybın kısmi türevlerinden oluşan vektör yokuş yukarıyı gösterir; gradyan inişi ______ yönünün tersine adım atar.", "The vector of partial derivatives of the loss points uphill; gradient descent steps against the ______.", "w ← w − η∇L.", "w ← w − η∇L."],
+    [5, "______ çok büyükse kayıp zıplar ve ıraksayabilir.", "If the ______ is too large, the loss jumps around and may diverge.", "Büyük adımlar vadinin dibini aşar.", "Large steps overshoot the bottom of the valley."],
+    [4, "Bir ______ katmanının parametresi yoktur ve yüksekliği ile genişliği küçültür.", "A ______ layer has no parameters and shrinks the height and width.", "Havuzlama yalnızca en büyüğü ya da ortalamayı alır.", "Pooling only takes the maximum or the mean."],
+    [3, "Bir ______ katmanı girdi üzerinde küçük bir filtre kaydırır ve ağırlıklarını bütün konumlarda paylaşır.", "A ______ layer slides a small filter over the input and shares its weights across positions.", "Evrişim, ağırlık paylaşımıyla parametre sayısını küçük tutar.", "Convolution keeps the number of parameters small through weight sharing."],
+  ]), pts: 1 },
+];
+
+export const QSETS = { next: NEXT, read: READ, terms: TERMS_Q, order: ORDER, words: WORDS, mockA: MOCK_A, mockB: MOCK_B, mockC: MOCK_C, mockD: MOCK_D, mockE: MOCK_E };
 
 // ------------------------------------------------------------------ answer checking
 const lc = (s) => String(s).toLocaleLowerCase(LANG === "en" ? "en" : "tr").replace(/[−–]/g, "-");
@@ -402,10 +580,56 @@ function shown(a, list) {
 }
 const fill = (a) => (a.term != null ? String(a.term) : a.t ? a.t[0] : (a.n || a.set).map(fmt).join(", "));
 
+// every qbank widget on a page continues the same numbering and reports to the page's total
+let seq = 0;
+const REG = [];
+const SECTION = { mockA: "A", mockB: "B", mockC: "C", mockD: "D", mockE: "E" };
+
+function timerWidget() {
+  const KEY = "mock-final-end", MIN = 160;
+  const { el, body } = frame(L("Süre: 160 dakika", "Time: 160 minutes"), L("Sayaç", "Timer"));
+  const clock = h("p", { class: "qb-clock" });
+  const btn = button("", () => toggle(), "primary");
+  let end = 0, tick = 0;
+  try { end = Number(localStorage.getItem(KEY)) || 0; } catch { end = 0; }
+  const save = () => { try { if (end) localStorage.setItem(KEY, String(end)); else localStorage.removeItem(KEY); } catch { /* private mode: the timer still runs on this page */ } };
+  const show = () => {
+    const left = end ? Math.max(0, end - Date.now()) : MIN * 60000;
+    const m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+    clock.textContent = end && !left ? L("Süre doldu. Kalemi bırakın ve cevaplarınızı denetleyin.", "Time is up. Put the pen down and check your answers.") : L(`Kalan süre ${m}:${String(sec).padStart(2, "0")}`, `Time left ${m}:${String(sec).padStart(2, "0")}`);
+    btn.textContent = end ? L("Sayacı sıfırla", "Reset the timer") : L("Sınavı başlat", "Start the exam");
+    if (end && !left) clearInterval(tick);
+  };
+  const run = () => { clearInterval(tick); tick = setInterval(show, 1000); show(); };
+  const toggle = () => { if (end) { end = 0; clearInterval(tick); } else { end = Date.now() + MIN * 60000; run(); } save(); show(); };
+  body.append(h("p", {}, L("Sayaç sayfayı kapatsanız da bu tarayıcıda kaldığı yerden devam eder. Gerçek sınavdaki gibi kapalı kitap, hesap makinesiz çalışın ve formül kâğıdına yalnızca sınavda verilen kadar bakın.", "The timer carries on in this browser even if you close the page. Work as in the real exam: closed book, no calculator, and look at the formula sheet only as much as the exam allows.")), clock, h("div", { class: "btn-row" }, btn));
+  if (end) run(); else show();
+  return el;
+}
+
+function totalWidget() {
+  const { el, body } = frame(L("Kâğıdın tamamı: puanınız", "The whole paper: your score"), L("100 puan", "100 points"));
+  const out = h("div", { class: "qb-total" });
+  const run = (reveal) => {
+    const by = {};
+    for (const r of REG) { const x = r.check(reveal); const k = r.section || "?"; by[k] = by[k] || [0, 0]; by[k][0] += x[0]; by[k][1] += x[1]; }
+    const sum = Object.values(by).reduce((a, [p, m]) => [a[0] + p, a[1] + m], [0, 0]);
+    out.replaceChildren(
+      h("div", { class: "table-wrap" }, h("table", { class: "simple" }, h("thead", {}, h("tr", {}, h("th", {}, L("Bölüm", "Section")), h("th", {}, L("Puan", "Points")))),
+        h("tbody", {}, Object.entries(by).map(([k, [p, m]]) => h("tr", {}, h("td", {}, k), h("td", {}, `${p} / ${m}`))), h("tr", {}, h("th", {}, L("Toplam", "Total")), h("th", {}, `${sum[0]} / ${sum[1]}`))))),
+      ...(reveal ? [h("p", { class: "small muted" }, L("Cevaplar yazıldı; bu puan sizin değil.", "The answers are filled in; this score is not yours."))] : []));
+  };
+  body.append(h("p", {}, L("Bütün kutuları doldurduktan sonra kâğıdı tek seferde denetleyin. Her kutunun altında doğru cevap ve kısa açıklama çıkar; A ve B bölümlerinde gerçek sınavda işleminiz kısmi puan da alabilir, burada yalnızca kutu sayılır.", "When every box is filled, check the whole paper at once. The right answer and a short explanation appear under each box. In sections A and B the real exam may also give partial credit for your working; here only the box counts.")),
+    h("div", { class: "btn-row" }, button(L("Bütün kâğıdı denetle", "Check the whole paper"), () => run(false), "primary"), button(L("Bütün cevapları göster", "Show all the answers"), () => run(true))), out);
+  return el;
+}
+
 export function qbank(ds) {
+  if (ds.set === "timer") return timerWidget();
+  if (ds.set === "total") return totalWidget();
   const groups = QSETS[ds.set] || [];
   const wrap = h("div", { class: "qbank" });
-  let n = 0;
+  let n = seq;
   for (const g of groups) {
     const start = n + 1;
     const rows = g.items.map((it) => {
@@ -427,10 +651,14 @@ export function qbank(ds) {
         r.inp.classList.toggle("ok", good); r.inp.classList.toggle("no", !good);
         r.why.innerHTML = r.it.why; r.why.hidden = false;
       }
-      score.textContent = reveal ? L("Cevaplar yazıldı.", "The answers are filled in.") : L(`${rows.length} sorudan ${ok} doğru.`, `${ok} of ${rows.length} right.`);
+      const pt = g.pts || 1;
+      score.textContent = reveal ? L("Cevaplar yazıldı.", "The answers are filled in.") : g.pts ? L(`${rows.length} kutudan ${ok} doğru: ${ok * pt} / ${rows.length * pt} puan.`, `${ok} of ${rows.length} boxes right: ${ok * pt} / ${rows.length * pt} points.`) : L(`${rows.length} sorudan ${ok} doğru.`, `${ok} of ${rows.length} right.`);
+      return [ok * pt, rows.length * pt];
     };
+    REG.push({ check, section: SECTION[ds.set] });
     const clear = () => { for (const r of rows) { r.inp.value = ""; r.mark.replaceChildren(); r.why.hidden = true; r.inp.classList.remove("ok", "no"); } score.textContent = ""; };
-    const badge = start === n ? L(`Soru ${start}`, `Question ${start}`) : L(`Sorular ${start}–${n}`, `Questions ${start}–${n}`);
+    const nums = start === n ? L(`Soru ${start}`, `Question ${start}`) : L(`Sorular ${start}–${n}`, `Questions ${start}–${n}`);
+    const badge = g.pts ? `${nums} · ${L(`${(n - start + 1) * g.pts} puan`, `${(n - start + 1) * g.pts} points`)}` : nums;
     const { el, body } = frame(g.title, badge);
     body.append(...[
       g.intro ? h("p", { html: g.intro }) : null,
@@ -442,5 +670,6 @@ export function qbank(ds) {
       score].filter(Boolean));
     wrap.append(el);
   }
+  seq = n;
   return wrap;
 }

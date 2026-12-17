@@ -40,6 +40,7 @@ const NAV_SRC = [
     { id: "vize-sonrasi", title: "Vize sonrası konular", desc: "8, 9 ve 11. haftalar tek sayfada: sinir ağları, evrişimli ağlar, kümeleme, PCA, Naive Bayes.", en: "Topics after the midterm", enDesc: "Weeks 8, 9 and 11 on one page: neural networks, convolutional networks, clustering, PCA, Naive Bayes." },
     { id: "exam-final", title: "Final rehberi", desc: "17 Aralık: kapsam, beş bölümlük biçim, kutuya cevap yazma kuralları ve elle çözülecek kalıplar.", en: "Final exam guide", enDesc: "17 December: scope, the five-section format, rules for writing answers in the boxes and the hand-computed patterns." },
     { id: "sample-final", title: "Örnek final: çözüm", desc: "Hocanın örnek finali ve ikinci deneme kâğıdı, bütün kutular adım adım çözümlü.", en: "Sample final: solutions", enDesc: "The instructor's sample final and a second practice paper, every box solved step by step." },
+    { id: "deneme-final", title: "Deneme finali (tam uzunluk)", desc: "Finalin biçiminde 100 puanlık, 160 dakikalık deneme: beş bölüm, 54 kutu, sayaç ve puanlama.", en: "Practice final (full length)", enDesc: "A 100-point, 160-minute practice paper in the final's format: five sections, 54 boxes, a timer and scoring." },
     { id: "exam-midterm", title: "Ara sınav rehberi", desc: "1–7. haftaların soru kalıpları, sık hatalar, kısa sorular.", en: "Midterm guide", enDesc: "Question patterns from weeks 1–7, common mistakes, short questions." },
     { id: "sample-midterm", title: "Örnek ara sınav: çözüm", desc: "Örnek sınavın bütün soruları adım adım, hesaplar sitede doğrulandı.", en: "Sample midterm: solutions", enDesc: "Every question of the sample exam step by step, with the numbers checked on the site." },
     { id: "drill", title: "Alıştırma üreteci", desc: "Bütün haftaların hesap kalıplarından sınırsız rastgele soru, cevap denetimi ve adım adım çözüm.", en: "Practice generator", enDesc: "Unlimited random questions from every week's calculation patterns, with answer checking and step-by-step solutions." },
@@ -57,7 +58,7 @@ const NAV_SRC = [
 export const NAV = NAV_SRC.map((p) => ({ ...p, part: L(p.part, p.en), short: p.short && L(p.short, "W1–12"),
   items: p.items.map((it) => ({ ...it, title: L(it.title, it.en), desc: L(it.desc, it.enDesc) })) }));
 /** Pages that have an English copy (<id>.en.html). The rest open in Turkish from the English site. */
-export const EN_READY = new Set(["index", "q-next", "q-read", "q-terms", "q-order", "q-words", "sample-final", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup", "sozluk", "drill", "hyper", "cheatsheet", "on-bilgi", "w6-ensembles", "w5-trees", "w7-svm", "w3-knn", "w1-intro", "w2-data", "w4-linear", "exam-midterm", "sample-midterm", "w12-rl", "w10-seq"]);
+export const EN_READY = new Set(["index", "deneme-final", "q-next", "q-read", "q-terms", "q-order", "q-words", "sample-final", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup", "sozluk", "drill", "hyper", "cheatsheet", "on-bilgi", "w6-ensembles", "w5-trees", "w7-svm", "w3-knn", "w1-intro", "w2-data", "w4-linear", "exam-midterm", "sample-midterm", "w12-rl", "w10-seq"]);
 const ALL = NAV.flatMap((p) => p.items.map((it) => ({ ...it, part: p.part })));
 export const PAGES = ALL;
 export const pageInfo = (id) => ALL.find((p) => p.id === id);

@@ -646,10 +646,10 @@ ol.qb-list > li::marker { font-weight: 700; }
 .qb-in { font: inherit; width: min(14rem, 100%); padding: 0.2rem 0.45rem; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--page); color: var(--text); }
 .qb-in.ok { border-color: var(--good); }
 .qb-in.no { border-color: var(--bad); }
+.qb-clock { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0.4rem 0 0.6rem; }
 .qb-why { margin: 0.35rem 0 0; color: var(--text-2); }
 .mat-pair { display: flex; flex-wrap: wrap; gap: 0.6rem 1.8rem; align-items: flex-start; }
 .mat-pair p { margin: 0 0 0.2rem; }
-table.mat td { text-align: center; min-width: 2.2rem; }
 /* checklist: remembered ticks */
 .checklist-box { margin: 0.8rem 0 1.2rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .checklist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.3rem; }
