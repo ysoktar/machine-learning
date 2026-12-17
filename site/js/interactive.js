@@ -146,6 +146,157 @@ export function hardsvm(ds) {
   return el;
 }
 
+// ======================================================================= hard-margin SVM by hand, one step at a time
+// Only the points are given: find the closest opposite pair, solve with it, check every point, add the point that
+// breaks the condition, solve again. Each step draws what it computes.
+const SVM_PRESETS = [
+  [tl("Tek çift yeter", "One pair is enough"), "0 0 - A\n1 1 - B\n3 3 + C\n5 2 + D"],
+  [tl("Bir nokta eklenir", "One point is added"), "0 0 - A\n1 0 - B\n2 2 + C\n3 1 + D"],
+  [tl("Paralel kenarlar", "Parallel edges"), "0 0 - A\n1 0 - B\n0 1 - C\n2 2 + D\n3 1 + E\n3 3 + F"],
+];
+function svmSolveSet(S) {
+  const pos = S.filter((p) => p.y > 0), neg = S.filter((p) => p.y < 0);
+  if (pos.length === 1 && neg.length === 1) {
+    const [a, c] = [pos[0], neg[0]];
+    const d = [a.x[0] - c.x[0], a.x[1] - c.x[1]], dd = ml.dot(d, d);
+    if (!dd) return null;
+    const k = 2 / dd, w = d.map((v) => k * v);
+    return { kind: "pair", a, c, d, dd, k, w, b: 1 - ml.dot(w, a.x) };
+  }
+  const A = pos.length >= 2 ? pos : neg, c = (A === pos ? neg : pos)[0];
+  if (!c || A.length < 2) return null;
+  const [a, a2] = A;
+  const e = [a2.x[0] - a.x[0], a2.x[1] - a.x[1]];
+  const n = [-e[1], e[0]];
+  // w = k·n; the two equations k·(n·a) + b = y_a and k·(n·c) + b = y_c
+  const na = ml.dot(n, a.x), nc = ml.dot(n, c.x);
+  if (Math.abs(na - nc) < 1e-12) return null;
+  const k = (a.y - c.y) / (na - nc), w = n.map((v) => k * v);
+  return { kind: "triple", a, a2, c, e, n, na, nc, k, w, b: a.y - k * na };
+}
+function svmPlan(pts) {
+  const pos = pts.filter((p) => p.y > 0), neg = pts.filter((p) => p.y < 0);
+  const pairs = [];
+  for (const a of pos) for (const c of neg) pairs.push({ a, c, d2: (a.x[0] - c.x[0]) ** 2 + (a.x[1] - c.x[1]) ** 2 });
+  pairs.sort((u, v) => u.d2 - v.d2);
+  const steps = [{ kind: "points" }, { kind: "dist", pairs }];
+  const S = [pairs[0].a, pairs[0].c];
+  for (let round = 0; round < 5; round++) {
+    const sol = svmSolveSet(S);
+    if (!sol) { steps.push({ kind: "fail" }); break; }
+    steps.push({ kind: "solve", S: [...S], sol, round });
+    const rows = pts.map((p) => { const fx = ml.dot(sol.w, p.x) + sol.b; return { p, fx, yf: p.y * fx }; });
+    const viol = rows.filter((r) => r.yf < 1 - 1e-9).sort((u, v) => u.yf - v.yf);
+    steps.push({ kind: "check", S: [...S], sol, rows, viol, add: viol[0] ? viol[0].p : null, round });
+    if (!viol.length) break;
+    S.push(viol[0].p);
+  }
+  return steps;
+}
+export function svmsteps(ds) {
+  const { el, body } = frame(tl("SVM'yi yalnız noktalardan elle çözmek: adım adım", "Solving an SVM by hand from the points alone: step by step"));
+  let start;
+  try { start = parsePts(ds.pts || SVM_PRESETS[1][1]); } catch (e) { return errorBox(e.message); }
+  const mode = seg([["+", tl("● + ekle", "● add +")], ["-", tl("■ − ekle", "■ add −")]], "+");
+  const narr = h("div", { class: "narrate", "aria-live": "polite" });
+  const out = h("div", { class: "out" });
+  const count = h("span", { class: "count" });
+  let steps = [], t = 0, ed = null;
+  const cur = () => steps[t] || { kind: "points" };
+  const street = (api, sol) => api.halves(sol.w, sol.b) + api.line(sol.w, sol.b - 1, "line dash") + api.line(sol.w, sol.b + 1, "line dash") + api.line(sol.w, sol.b);
+  const make = (pts) => pointEditor({ ...box(pts, 0.35), points: pts, getMode: mode.get, onChange: () => { data.set(pointsToText(ed.points)); t = Math.min(t, 1); recompute(); },
+    layers: (api) => {
+      const s = cur();
+      if (s.kind === "dist") return api.seg(s.pairs[0].a.x, s.pairs[0].c.x, "line accent");
+      if (s.kind === "solve" || s.kind === "check") return street(api, s.sol);
+      return "";
+    },
+    decorate: () => {
+      const s = cur(), d = {};
+      if (s.kind === "dist") { d[s.pairs[0].a.name] = { ring: "cur" }; d[s.pairs[0].c.name] = { ring: "cur" }; }
+      if (s.S) for (const p of s.S) d[p.name] = { ring: "sv", note: tl("DV", "SV") };
+      if (s.kind === "check") for (const r of s.viol) d[r.p.name] = { ...d[r.p.name], cross: true };
+      return d;
+    } });
+  const holder = h("div");
+  const data = dataBox(pointsToText(start), (v) => { try { ed.set(parsePts(v)); t = Math.min(t, 1); recompute(); } catch { /* keep typing */ } });
+  const P = (p) => `${p.name}(${f(p.x[0])}, ${f(p.x[1])})`;
+  function recompute() {
+    const pts = ed.points;
+    if (!pts.some((p) => p.y > 0) || !pts.some((p) => p.y < 0)) { steps = [{ kind: "points" }]; t = 0; show(); return; }
+    steps = svmPlan(pts);
+    t = Math.min(t, steps.length - 1);
+    show();
+  }
+  function show() {
+    const s = cur(), pts = ed.points;
+    count.textContent = tl(`adım ${t + 1} / ${steps.length}`, `step ${t + 1} / ${steps.length}`);
+    ed.redraw();
+    if (s.kind === "points") {
+      put(narr, h("b", {}, tl("1. Noktalar. ", "1. The points. ")), tl("Daireler +1, kareler −1 sınıfıdır. Elimizde yalnızca noktalar var; hangilerinin destek vektörü olduğunu hesapla bulacağız. Noktaları sürükleyebilir, boş yere tıklayarak yenisini ekleyebilirsiniz.", "Circles are class +1 and squares are class −1. We have only the points; we will find out by computation which of them are the support vectors. You can drag the points or click an empty spot to add one."));
+      put(out, !pts.some((p) => p.y > 0) || !pts.some((p) => p.y < 0) ? h("p", {}, tl("İki sınıftan da en az bir nokta ekleyin.", "Add at least one point from each of the two classes.")) : h("p", { class: "small" }, tl("“İleri” ile ilk hesaba geçin.", "Press “Next” for the first computation.")));
+      return;
+    }
+    if (s.kind === "dist") {
+      const best = s.pairs[0];
+      put(narr, h("b", {}, tl("2. En yakın zıt çift. ", "2. The closest opposite pair. ")), tl("Sokağın genişliğini yalnızca iki sınıfın birbirine en yakın noktaları sınırlar; geride kalan noktalar sokağa değmez. Bu yüzden farklı sınıftan her çiftin uzaklığının karesini hesaplıyoruz (karekök gerekmez). En küçüğü ", "Only the points of the two classes that are closest to each other limit the width of the street; the points further back never touch it. So we compute the squared distance of every pair from different classes (no square root is needed). The smallest is "), h("b", {}, `${P(best.c)} – ${P(best.a)}`), tl(`: uzaklık² = ${f(best.d2)}. Bu iki nokta ilk destek vektörü adaylarıdır.`, `: distance² = ${f(best.d2)}. These two points are the first support vector candidates.`));
+      put(out, table(tl(["− noktası", "+ noktası", "uzaklık²"], ["− point", "+ point", "distance²"]), s.pairs.map((q) => ({ row: [P(q.c), P(q.a), `${f((q.a.x[0] - q.c.x[0]) ** 2)} + ${f((q.a.x[1] - q.c.x[1]) ** 2)} = ${f(q.d2)}`], cls: Math.abs(q.d2 - best.d2) < 1e-9 ? "hl" : "" })), { cls: "compact" }),
+        s.pairs.filter((q) => Math.abs(q.d2 - best.d2) < 1e-9).length > 1 ? h("p", { class: "small" }, tl("Birden çok çift aynı en küçük değeri veriyor. İlkiyle başlamak yeter; öbür noktalar gerekirse 4. adımdaki kontrolde kendiliğinden eklenir.", "Several pairs give the same smallest value. Starting with the first is enough; the other points are added by themselves in the check of step 4 if they are needed.")) : null);
+      return;
+    }
+    if (s.kind === "fail") { put(narr, h("b", { class: "bad" }, tl("Çözülemedi. ", "No solution. ")), tl("Bu noktalar tek bir doğruyla ayrılamıyor ya da destek vektörleri aynı doğru üzerinde. Bir noktayı sürükleyin.", "These points cannot be separated by a single line, or the support vectors lie on one line. Drag a point.")); put(out); return; }
+    const sol = s.sol, no = 3 + 2 * s.round;
+    if (s.kind === "solve" && sol.kind === "pair") {
+      put(narr, h("b", {}, tl(`${no}. Yalnız ${sol.c.name} ve ${sol.a.name} ile çözmek. `, `${no}. Solving with ${sol.c.name} and ${sol.a.name} alone. `)), tl("Tek bir zıt çift varken sınır, iki noktayı birleştiren parçayı tam ortasından dik keser. w sınıra dik olduğu için iki noktanın farkıyla aynı yöndedir; bilinmeyen yalnızca bir çarpan (a) ve b kalır. Destek vektörlerinde skor tam ±1 olmalıdır.", "With a single opposite pair, the boundary cuts the segment joining the two points at right angles through its midpoint. Since w is perpendicular to the boundary, it points the same way as the difference of the two points; the only unknowns left are a factor (a) and b. At the support vectors the score must be exactly ±1."));
+      put(out, h("ol", { class: "steps" },
+        h("li", {}, tl("Fark: ", "Difference: "), `${sol.a.name} − ${sol.c.name} = ${vec(sol.d)}`, tl(", yani w = a·", ", so w = a·"), vec(sol.d)),
+        h("li", {}, `${sol.a.name}: a·(${f(sol.d[0])}·${f(sol.a.x[0])} + ${f(sol.d[1])}·${f(sol.a.x[1])}) + b = +1  →  ${f(ml.dot(sol.d, sol.a.x))}a + b = +1`),
+        h("li", {}, `${sol.c.name}: a·(${f(sol.d[0])}·${f(sol.c.x[0])} + ${f(sol.d[1])}·${f(sol.c.x[1])}) + b = −1  →  ${f(ml.dot(sol.d, sol.c.x))}a + b = −1`),
+        h("li", {}, tl("Çıkarınca: ", "Subtracting: "), `${f(sol.dd)}a = 2  →  a = ${f(sol.k)}, b = ${f(sol.b)}`),
+        h("li", {}, h("b", {}, `w = ${vec(sol.w)}, b = ${f(sol.b)}`), tl(`. Sınır: ${lin(sol.w, sol.b)} = 0.`, `. Boundary: ${lin(sol.w, sol.b)} = 0.`))));
+      return;
+    }
+    if (s.kind === "solve") {
+      const same = sol.a.y > 0 ? "+1" : "−1";
+      put(narr, h("b", {}, tl(`${no}. ${sol.a.name}, ${sol.a2.name} ve ${sol.c.name} ile yeniden çözmek. `, `${no}. Solving again with ${sol.a.name}, ${sol.a2.name} and ${sol.c.name}. `)), tl(`${sol.a.name} ile ${sol.a2.name} aynı sınıftaki destek vektörleridir, ikisinde de skor ${same} olmalıdır. İki denklem çıkarılınca w·(${sol.a2.name} − ${sol.a.name}) = 0 kalır: w, bu iki noktayı birleştiren doğruya diktir. Sınır da bu doğruya paralel olur. Yön böylece bulunur; geriye yine bir çarpan ve b kalır.`, `${sol.a.name} and ${sol.a2.name} are support vectors of the same class, so the score must be ${same} at both. Subtracting the two equations leaves w·(${sol.a2.name} − ${sol.a.name}) = 0: w is perpendicular to the line joining these two points, and the boundary is parallel to that line. This gives the direction; again only a factor and b remain.`));
+      put(out, h("ol", { class: "steps" },
+        h("li", {}, `${sol.a2.name} − ${sol.a.name} = ${vec(sol.e)}`, tl("; buna dik yön ", "; the direction perpendicular to it is "), vec(sol.n), tl(", yani w = a·", ", so w = a·"), vec(sol.n)),
+        h("li", {}, `${sol.a.name}: ${f(sol.na)}a + b = ${sgn(sol.a.y)}`),
+        h("li", {}, `${sol.c.name}: ${f(sol.nc)}a + b = ${sgn(sol.c.y)}`),
+        h("li", {}, tl("Çıkarınca: ", "Subtracting: "), `${f(sol.na - sol.nc)}a = ${f(sol.a.y - sol.c.y)}  →  a = ${f(sol.k)}, b = ${f(sol.b)}`),
+        h("li", {}, h("b", {}, `w = ${vec(sol.w)}, b = ${f(sol.b)}`), tl(`. Sınır: ${lin(sol.w, sol.b)} = 0.`, `. Boundary: ${lin(sol.w, sol.b)} = 0.`))));
+      return;
+    }
+    // check
+    const nw = Math.hypot(...sol.w);
+    const tbl = table(tl(["nokta", "y", "f = w·x + b", "y·f", "durum"], ["point", "y", "f = w·x + b", "y·f", "status"]), s.rows.map((r) => ({ row: [P(r.p), sgn(r.p.y), f(r.fx), f(r.yf), r.yf < 1 - 1e-9 ? tl("bozuyor (< 1)", "breaks it (< 1)") : Math.abs(r.yf - 1) < 1e-9 ? tl("kenarda (= 1)", "on the edge (= 1)") : tl("dışarıda (> 1)", "outside (> 1)")], cls: r.yf < 1 - 1e-9 ? "hl" : "" })), { cls: "compact" });
+    if (s.viol.length) {
+      put(narr, h("b", {}, tl(`${no + 1}. Kontrol: koşul bozuluyor. `, `${no + 1}. Check: the condition breaks. `)), tl("Her nokta için y·f ≥ 1 olmalıdır. Çarpı işaretli noktalar sokağın içine ya da yanlış tarafa düşüyor, yani bu sokak geçersiz. Koşulu en çok bozan ", "Every point must have y·f ≥ 1. The points marked with a cross fall inside the street or on the wrong side, so this street is not valid. The point that breaks the condition most, "), h("b", {}, P(s.add)), tl(", gözden kaçan bir destek vektörüdür. Onu da ekleyip yeniden çözüyoruz.", ", is a support vector that was missed. We add it and solve again."));
+      put(out, tbl);
+      return;
+    }
+    const sv = s.rows.filter((r) => Math.abs(r.yf - 1) < 1e-9).map((r) => r.p.name);
+    const ref = ml.hardMarginSVM(pts);
+    const same = ref && Math.abs(ref.norm - nw) < 1e-6;
+    put(narr, h("b", { class: "good" }, tl(`${no + 1}. Kontrol: bütün noktalar y·f ≥ 1. `, `${no + 1}. Check: every point has y·f ≥ 1. `)), tl("Koşulu bozan nokta yok, çözüm bu. ", "No point breaks the condition, so this is the solution. "), h("b", {}, `w = ${vec(sol.w)}, b = ${f(sol.b)}`), tl(`. Sınır ${lin(sol.w, sol.b)} = 0. Destek vektörleri (skoru tam ±1 olanlar): ${sv.join(", ")}. ‖w‖ = ${f(nw)}; sınırdan en yakın noktaya uzaklık 1/‖w‖ = ${f(1 / nw)}, sokağın toplam genişliği 2/‖w‖ = ${f(2 / nw)}.`, `. Boundary ${lin(sol.w, sol.b)} = 0. Support vectors (score exactly ±1): ${sv.join(", ")}. ‖w‖ = ${f(nw)}; the distance from the boundary to the nearest point is 1/‖w‖ = ${f(1 / nw)}, and the full width of the street is 2/‖w‖ = ${f(2 / nw)}.`),
+      same ? null : h("span", {}, " ", h("b", { class: "bad" }, tl("Not: ", "Note: ")), tl(`bu veride daha geniş bir sokak var (w = ${ref ? vec(ref.w) : "?"}). Bu, elle yöntemin nadir bir istisnasıdır; sınav sorularında karşınıza çıkmaz.`, `these data have a wider street (w = ${ref ? vec(ref.w) : "?"}). This is a rare exception to the method by hand; it does not come up in exam questions.`)));
+    put(out, tbl);
+  }
+  const go = (d) => { t = Math.max(0, Math.min(steps.length - 1, t + d)); show(); };
+  const presets = h("div", { class: "controls" }, h("span", { class: "small muted" }, tl("Örnek veri: ", "Example data: ")),
+    SVM_PRESETS.map(([name, txt]) => h("button", { type: "button", class: "btn small", onclick: () => { const p = parsePts(txt); ed.set(p); data.set(txt); t = 0; recompute(); } }, name)), mode.el);
+  const bar = h("div", { class: "stepbar" },
+    h("button", { type: "button", class: "btn small", onclick: () => { t = 0; show(); } }, tl("Baştan", "Restart")),
+    h("button", { type: "button", class: "btn small", onclick: () => go(-1) }, tl("Geri", "Back")),
+    h("button", { type: "button", class: "btn small primary", onclick: () => go(1) }, tl("İleri", "Next")),
+    h("button", { type: "button", class: "btn small", onclick: () => { t = steps.length - 1; show(); } }, tl("Sona git", "Go to the end")), count);
+  ed = make(start);
+  holder.append(ed.el);
+  body.append(presets, bar, narr, h("div", { class: "two-col" }, holder, out), data.el);
+  recompute();
+  return el;
+}
+
 // ======================================================================= perceptron stepper
 export function perceptron(ds) {
   const { el, body } = frame(tl("Perceptron adım adım: her örnekte ne oluyor, doğru neden dönüyor?", "The perceptron step by step: what happens at every example, and why does the line turn?"));

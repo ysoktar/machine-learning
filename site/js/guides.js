@@ -231,6 +231,11 @@ export const GUIDE = {
     tryit: ["Bir noktayı sınıra yaklaştırın: y·f 1'in altına inince menteşe kaybı başlıyor."],
     see: "y·f ≥ 1: sokağın dışında, kayıp 0. 0 < y·f < 1: sokağın içinde. y·f < 0: yanlış tarafta.",
   },
+  svmsteps: {
+    what: "Yalnızca noktalar verildiğinde SVM'yi elle çözme yöntemini adım adım uygular: en yakın zıt çift, o çiftle çözüm, kontrol, koşulu bozan noktayı ekleme ve yeniden çözme. Her adım şekle çizilir.",
+    tryit: ["“Tek çift yeter” örneğinde kontrol adımında hiçbir nokta koşulu bozmuyor mu?", "Bir noktayı sınıra doğru sürükleyin: ne zaman eklenmesi gerekiyor?"],
+    see: "Destek vektörlerini tahmin etmek gerekmez: en yakın çiftten başlayıp koşulu bozan noktaları eklemek doğru çözüme götürür.",
+  },
   hardsvm: {
     what: "Noktalar için en geniş sokağı (sert marjlı SVM) hesaplar. Düz çizgi karar sınırı, kesikli çizgiler sokağın kenarları, halkalı (DV) noktalar destek vektörleri.",
     tryit: ["Destek vektörü olmayan bir noktayı sürükleyin: sokak değişmiyor.", "Bir destek vektörünü sürükleyin: sokak hemen değişiyor.", "Bir noktayı karşı sınıfın içine götürün: çözüm kayboluyor."],
@@ -489,6 +494,11 @@ export const GUIDE_EN = {
     what: "For a given w and b, this tool computes the margin and the position of every point relative to the boundary (y·f and the hinge loss).",
     tryit: ["Move a point closer to the boundary: when y·f drops below 1, the hinge loss starts."],
     see: "y·f ≥ 1: outside the street, with loss 0. 0 < y·f < 1: inside the street. y·f < 0: on the wrong side.",
+  },
+  svmsteps: {
+    what: "This tool applies the method for solving an SVM by hand from the points alone, step by step: the closest opposite pair, the solution with that pair, the check, adding the point that breaks the condition, and solving again. Every step is drawn.",
+    tryit: ["In the “One pair is enough” example, does any point break the condition at the check step?", "Drag a point towards the boundary: when does it have to be added?"],
+    see: "You do not have to guess the support vectors: starting from the closest pair and adding the points that break the condition leads to the right solution.",
   },
   hardsvm: {
     what: "This tool computes the widest street for the points (the hard-margin SVM). The solid line is the decision boundary, the dashed lines are the edges of the street, and the ringed points (SV) are the support vectors.",

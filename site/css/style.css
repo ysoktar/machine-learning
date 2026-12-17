@@ -383,6 +383,11 @@ ul.mistakes li::before { content: ""; position: absolute; left: 0.7rem; top: 0.6
 
 /* figures */
 figure.fig { margin: 1.2rem auto; max-width: 560px; }
+.fig-trio { max-width: none !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+.fig-trio figcaption { grid-column: 1 / -1; }
+.fig-trio svg { width: 100%; height: auto; }
+.fig-trio p { margin: 0.2rem 0 0; }
+@media (max-width: 640px) { .fig-trio { grid-template-columns: 1fr; } .fig-trio svg { max-width: 320px; display: block; margin: 0 auto; } }
 figure.fig figcaption { font-size: 0.86rem; color: var(--text-2); text-align: center; margin-top: 0.3rem; }
 .fig-svg { max-width: 560px; }
 .plot .fig-box { fill: var(--surface-2); stroke: var(--border-strong); }

@@ -2207,6 +2207,7 @@ function mlpSvg(net, n) {
 
 W.knn = I.knn;
 W.hardsvm = I.hardsvm;
+W.svmsteps = I.svmsteps;
 W.perceptron = I.perceptron;
 W.lineplay = I.lineplay;
 W.sigplay = I.sigplay;
