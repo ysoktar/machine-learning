@@ -318,6 +318,8 @@ textarea.data { width: 100%; min-height: 7rem; font: 0.88rem/1.45 var(--mono); p
 .hp-row select { font: inherit; font-size: 0.88rem; padding: 0.15rem 0.3rem; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--page); color: var(--text); }
 .hp-row.ok td { background: var(--good-wash); }
 .hp-row.no td { background: var(--bad-wash); }
+.hp-group th { text-align: left; font-size: 0.95rem; padding-top: 0.9rem; border-bottom: 2px solid var(--good); color: var(--good); }
+.hp-group.out th { border-bottom-color: var(--bad); color: var(--bad); padding-top: 1.6rem; }
 .hp-row select.no { border-color: var(--bad); }
 
 /* drill */

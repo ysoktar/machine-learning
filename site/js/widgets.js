@@ -960,16 +960,23 @@ W.hyper = (ds) => {
   const { el, body } = frame(L("“X artarsa?” alıştırması", "“What if X increases?” practice"), L("Alıştırma", "Practice"));
   const models = ml.uniq(HYPER.map((r) => r.m));
   const offM = (m) => /^(RNN|Pekiştirmeli|Reinforcement)/.test(m);
-  const filt = select("model ", [["final", L("finaldeki konuların hepsi", "all final topics")], ["", L("hepsi (finalde olmayanlar dahil)", "all (including topics not on the final)")], ...models.map((m) => [m, offM(m) ? `${m}${L(" (finalde yok)", " (not on final)")}` : m])], ds.model || "final");
+  const filt = select("model ", [["", L("hepsi (önce finaldekiler)", "all (final topics first)")], ["final", L("yalnızca finaldekiler", "only final topics")], ...models.map((m) => [m, offM(m) ? `${m}${L(" (finalde yok)", " (not on final)")}` : m])], ds.model || "");
   const out = outBox();
   const opts = [["", "?"], ["↑", L("artar ↑", "increases ↑")], ["↓", L("azalır ↓", "decreases ↓")], ["=", L("değişmez =", "unchanged =")]];
   body.append(h("p", { class: "field-hint" }, L("Her satırda yanlılık, varyans ve aşırı uyum riskini seçin, sonra denetleyin. Kural: model esnekleşiyorsa yanlılık düşer, varyans ve risk yükselir; katılaşıyorsa tersi.", "In each row choose bias, variance and overfitting risk, then check. The rule: if the model gets more flexible, bias falls and variance and risk rise; if it gets stiffer, the opposite.")),
     h("div", { class: "controls" }, filt.label, button(L("Denetle", "Check"), () => check(), "primary"), button(L("Cevapları göster", "Show the answers"), () => check(true)), button(L("Sıfırla", "Reset"), () => draw())), out);
   let rows = [];
   const draw = () => {
-    const sel = HYPER.filter((r) => (filt.get() === "final" ? !offM(r.m) : !filt.get() || r.m === filt.get()));
+    const sel = HYPER.filter((r) => (filt.get() === "final" ? !offM(r.m) : !filt.get() || r.m === filt.get()))
+      .sort((a, b) => offM(a.m) - offM(b.m));
     rows = sel.map((r) => ({ r, s: [0, 1, 2].map(() => h("select", {}, opts.map(([v, t]) => h("option", { value: v }, t)))), why: h("td", { class: "small muted" }), tr: null }));
-    const tb = h("tbody", {}, rows.map((x) => (x.tr = h("tr", { class: "hp-row" }, h("td", {}, h("span", { class: "muted small" }, x.r.m + " · "), x.r.hp, offM(x.r.m) ? [" ", h("span", { class: "fin-tag out" }, L("finalde yok", "not on final"))] : null), ...x.s.map((s) => h("td", {}, s)), x.why))));
+    const group = (t, out) => h("tr", { class: "hp-group" + (out ? " out" : "") }, h("th", { colspan: 5 }, t));
+    const split = rows.some((x) => offM(x.r.m)) && rows.some((x) => !offM(x.r.m));
+    const tb = h("tbody", {}, rows.flatMap((x, i) => [
+      split && i === 0 ? group(L("Finalde çıkan konular (1–9. ve 11. hafta)", "Topics on the final (weeks 1–9 and 11)")) : null,
+      split && offM(x.r.m) && !offM(rows[i - 1].r.m) ? group(L("Finalde çıkmayan konular (10. ve 12. hafta): sınavdan önce bunlara vakit ayırmayın", "Topics not on the final (weeks 10 and 12): do not spend time on these before the exam"), true) : null,
+      (x.tr = h("tr", { class: "hp-row" }, h("td", {}, h("span", { class: "muted small" }, x.r.m + " · "), x.r.hp, offM(x.r.m) ? [" ", h("span", { class: "fin-tag out" }, L("finalde yok", "not on final"))] : null), ...x.s.map((s) => h("td", {}, s)), x.why)),
+    ].filter(Boolean)));
     put(out, h("div", { class: "table-wrap" }, h("table", { class: "simple" }, h("thead", {}, h("tr", {}, h("th", {}, L("Arttıkça…", "As it increases…")), h("th", {}, L("Yanlılık", "Bias")), h("th", {}, L("Varyans", "Variance")), h("th", {}, L("Aşırı uyum riski", "Overfitting risk")), h("th", {}, L("Neden", "Why")))), tb)), h("p", { class: "hp-score" }));
   };
   const check = (reveal = false) => {
