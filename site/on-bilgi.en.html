@@ -24,24 +24,24 @@
 <div class="table-wrap"><table class="simple">
 <thead><tr><th>Symbol</th><th>How to read it</th><th>Meaning and example</th></tr></thead>
 <tbody>
-<tr><td class="m">Σᵢ aᵢ</td><td>“the sum of the a's over i”</td><td>Σᵢ₌₁³ aᵢ = a₁ + a₂ + a₃. E.g. Σ(1, 4, 5) = 10.</td></tr>
-<tr><td class="m">∏ᵢ aᵢ</td><td>“product”</td><td>∏(2, 3, 4) = 24. Used when counting hypotheses.</td></tr>
-<tr><td class="m">x̄, μ</td><td>“x bar”, “mu”: the mean</td><td>x̄ = (1/n)Σxᵢ. For (2, 4, 6) it is 4.</td></tr>
-<tr><td class="m">σ, σ²</td><td>“sigma”: standard deviation, variance</td><td>the average distance of the data from the mean (see below). Note: <em>σ(z)</em> is the same letter but means the sigmoid function; the context makes it clear.</td></tr>
-<tr><td class="m">x, <strong>x</strong></td><td>vector</td><td>the features of one example: x = (age, income) = (34, 9500).</td></tr>
-<tr><td class="m">xᵢ, xⱼ, x⁽ⁱ⁾</td><td>subscript</td><td>usually xᵢ is the i-th example and xⱼ the j-th feature. It varies between slides; check the table.</td></tr>
-<tr><td class="m">ŷ</td><td>“y hat”</td><td>the model's <em>prediction</em>; y is the true value.</td></tr>
-<tr><td class="m">w, b</td><td>weight, bias</td><td>the numbers the model learns: ŷ = w·x + b.</td></tr>
-<tr><td class="m">η</td><td>“eta”: learning rate</td><td>how far to move at each step (such as 0.1).</td></tr>
-<tr><td class="m">λ, C</td><td>“lambda”, “C”</td><td>regularization strength; C = 1/λ (scikit-learn, SVM).</td></tr>
-<tr><td class="m">‖w‖</td><td>“the norm (length) of w”</td><td>√(w₁² + w₂² + …). ‖(3, 4)‖ = 5.</td></tr>
-<tr><td class="m">∂L/∂w</td><td>“the partial derivative of L with respect to w”</td><td>how much does the loss L change when w increases a little?</td></tr>
-<tr><td class="m">∇L</td><td>“nabla L”: the gradient</td><td>the vector of all partial derivatives; the direction in which the loss increases fastest.</td></tr>
-<tr><td class="m">argmin</td><td>“the value that makes it smallest”</td><td>argmin<sub>w</sub> L(w): the w that makes L smallest (not the value of L itself).</td></tr>
-<tr><td class="m">𝟙[condition]</td><td>indicator</td><td>1 if the condition is true, 0 otherwise. 𝟙[y ≠ ŷ] = is it an error?</td></tr>
-<tr><td class="m">⌊x⌋</td><td>floor</td><td>round down: ⌊3.7⌋ = 3 (CNN output size).</td></tr>
-<tr><td class="m">∧, ∨, ¬</td><td>and, or, not</td><td>Boolean expressions (week 8).</td></tr>
-<tr><td class="m">P(A | B)</td><td>“the probability of A given B”</td><td>conditional probability.</td></tr>
+<tr><td class="m">\(\sum_i a_i\)</td><td>“the sum of the a's over i”</td><td>Σᵢ₌₁³ aᵢ = a₁ + a₂ + a₃. E.g. Σ(1, 4, 5) = 10.</td></tr>
+<tr><td class="m">\(\prod_i a_i\)</td><td>“product”</td><td>∏(2, 3, 4) = 24. Used when counting hypotheses.</td></tr>
+<tr><td class="m">\(\bar x,\ \mu\)</td><td>“x bar”, “mu”: the mean</td><td>x̄ = (1/n)Σxᵢ. For (2, 4, 6) it is 4.</td></tr>
+<tr><td class="m">\(\sigma,\ \sigma^2\)</td><td>“sigma”: standard deviation, variance</td><td>the average distance of the data from the mean (see below). Note: <em>σ(z)</em> is the same letter but means the sigmoid function; the context makes it clear.</td></tr>
+<tr><td class="m">\(x,\ \mathbf{x}\)</td><td>vector</td><td>the features of one example: x = (age, income) = (34, 9500).</td></tr>
+<tr><td class="m">\(x_i,\ x_j,\ x^{(i)}\)</td><td>subscript</td><td>usually xᵢ is the i-th example and xⱼ the j-th feature. It varies between slides; check the table.</td></tr>
+<tr><td class="m">\(\hat y\)</td><td>“y hat”</td><td>the model's <em>prediction</em>; y is the true value.</td></tr>
+<tr><td class="m">\(w,\ b\)</td><td>weight, bias</td><td>the numbers the model learns: ŷ = w·x + b.</td></tr>
+<tr><td class="m">\(\eta\)</td><td>“eta”: learning rate</td><td>how far to move at each step (such as 0.1).</td></tr>
+<tr><td class="m">\(\lambda,\ C\)</td><td>“lambda”, “C”</td><td>regularization strength; C = 1/λ (scikit-learn, SVM).</td></tr>
+<tr><td class="m">\(\lVert w \rVert\)</td><td>“the norm (length) of w”</td><td>√(w₁² + w₂² + …). ‖(3, 4)‖ = 5.</td></tr>
+<tr><td class="m">\(\dfrac{\partial L}{\partial w}\)</td><td>“the partial derivative of L with respect to w”</td><td>how much does the loss L change when w increases a little?</td></tr>
+<tr><td class="m">\(\nabla L\)</td><td>“nabla L”: the gradient</td><td>the vector of all partial derivatives; the direction in which the loss increases fastest.</td></tr>
+<tr><td class="m">\(\arg\min\)</td><td>“the value that makes it smallest”</td><td>argmin<sub>w</sub> L(w): the w that makes L smallest (not the value of L itself).</td></tr>
+<tr><td class="m">\(\mathbf{1}[\text{condition}]\)</td><td>indicator</td><td>1 if the condition is true, 0 otherwise. 𝟙[y ≠ ŷ] = is it an error?</td></tr>
+<tr><td class="m">\(\lfloor x \rfloor\)</td><td>floor</td><td>round down: ⌊3.7⌋ = 3 (CNN output size).</td></tr>
+<tr><td class="m">\(\land,\ \lor,\ \lnot\)</td><td>and, or, not</td><td>Boolean expressions (week 8).</td></tr>
+<tr><td class="m">\(P(A \mid B)\)</td><td>“the probability of A given B”</td><td>conditional probability.</td></tr>
 </tbody></table></div>
 
 <h2 id="logaritma-ve-ustel-sayilar">Logarithms and exponentials</h2>

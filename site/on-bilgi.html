@@ -24,24 +24,24 @@
 <div class="table-wrap"><table class="simple">
 <thead><tr><th>Sembol</th><th>Okunuşu</th><th>Anlamı ve örnek</th></tr></thead>
 <tbody>
-<tr><td class="m">Σᵢ aᵢ</td><td>“i üzerinden a'ların toplamı”</td><td>Σᵢ₌₁³ aᵢ = a₁ + a₂ + a₃. Örn. Σ(1, 4, 5) = 10.</td></tr>
-<tr><td class="m">∏ᵢ aᵢ</td><td>“çarpım”</td><td>∏(2, 3, 4) = 24. Hipotez saymada kullanılır.</td></tr>
-<tr><td class="m">x̄, μ</td><td>“x bar”, “mü”: ortalama</td><td>x̄ = (1/n)Σxᵢ. (2, 4, 6) için 4.</td></tr>
-<tr><td class="m">σ, σ²</td><td>“sigma”: standart sapma, varyans</td><td>verinin ortalamadan ortalama uzaklığı (bkz. aşağı). Not: <em>σ(z)</em> aynı harf ama sigmoid fonksiyonudur; bağlamdan anlaşılır.</td></tr>
-<tr><td class="m">x, <strong>x</strong></td><td>vektör</td><td>bir örneğin öznitelikleri: x = (yaş, gelir) = (34, 9500).</td></tr>
-<tr><td class="m">xᵢ, xⱼ, x⁽ⁱ⁾</td><td>alt indis</td><td>genelde xᵢ i. örnek, xⱼ j. öznitelik. Slayta göre değişir; tabloya bakın.</td></tr>
-<tr><td class="m">ŷ</td><td>“y şapka”</td><td>modelin <em>tahmini</em>; y gerçek değerdir.</td></tr>
-<tr><td class="m">w, b</td><td>ağırlık, yanlılık (bias)</td><td>modelin öğrendiği sayılar: ŷ = w·x + b.</td></tr>
-<tr><td class="m">η</td><td>“eta”: öğrenme oranı</td><td>her adımda ne kadar ilerleneceği (0.1 gibi).</td></tr>
-<tr><td class="m">λ, C</td><td>“lambda”, “C”</td><td>düzenlileştirme gücü; C = 1/λ (scikit-learn, SVM).</td></tr>
-<tr><td class="m">‖w‖</td><td>“w'nin normu (uzunluğu)”</td><td>√(w₁² + w₂² + …). ‖(3, 4)‖ = 5.</td></tr>
-<tr><td class="m">∂L/∂w</td><td>“L'nin w'ye göre kısmi türevi”</td><td>w biraz artınca kayıp L ne kadar değişir?</td></tr>
-<tr><td class="m">∇L</td><td>“nabla L”: gradyan</td><td>bütün kısmi türevlerin vektörü; kaybın en hızlı arttığı yön.</td></tr>
-<tr><td class="m">argmin</td><td>“en küçük yapan değer”</td><td>argmin<sub>w</sub> L(w): L'yi en küçük yapan w (değerin kendisi değil).</td></tr>
-<tr><td class="m">𝟙[koşul]</td><td>gösterge</td><td>koşul doğruysa 1, değilse 0. 𝟙[y ≠ ŷ] = hata mı?</td></tr>
-<tr><td class="m">⌊x⌋</td><td>taban</td><td>aşağı yuvarla: ⌊3.7⌋ = 3 (CNN çıktı boyutu).</td></tr>
-<tr><td class="m">∧, ∨, ¬</td><td>ve, veya, değil</td><td>Boole ifadeleri (8. hafta).</td></tr>
-<tr><td class="m">P(A | B)</td><td>“B verildiğinde A'nın olasılığı”</td><td>koşullu olasılık.</td></tr>
+<tr><td class="m">\(\sum_i a_i\)</td><td>“i üzerinden a'ların toplamı”</td><td>Σᵢ₌₁³ aᵢ = a₁ + a₂ + a₃. Örn. Σ(1, 4, 5) = 10.</td></tr>
+<tr><td class="m">\(\prod_i a_i\)</td><td>“çarpım”</td><td>∏(2, 3, 4) = 24. Hipotez saymada kullanılır.</td></tr>
+<tr><td class="m">\(\bar x,\ \mu\)</td><td>“x bar”, “mü”: ortalama</td><td>x̄ = (1/n)Σxᵢ. (2, 4, 6) için 4.</td></tr>
+<tr><td class="m">\(\sigma,\ \sigma^2\)</td><td>“sigma”: standart sapma, varyans</td><td>verinin ortalamadan ortalama uzaklığı (bkz. aşağı). Not: <em>σ(z)</em> aynı harf ama sigmoid fonksiyonudur; bağlamdan anlaşılır.</td></tr>
+<tr><td class="m">\(x,\ \mathbf{x}\)</td><td>vektör</td><td>bir örneğin öznitelikleri: x = (yaş, gelir) = (34, 9500).</td></tr>
+<tr><td class="m">\(x_i,\ x_j,\ x^{(i)}\)</td><td>alt indis</td><td>genelde xᵢ i. örnek, xⱼ j. öznitelik. Slayta göre değişir; tabloya bakın.</td></tr>
+<tr><td class="m">\(\hat y\)</td><td>“y şapka”</td><td>modelin <em>tahmini</em>; y gerçek değerdir.</td></tr>
+<tr><td class="m">\(w,\ b\)</td><td>ağırlık, yanlılık (bias)</td><td>modelin öğrendiği sayılar: ŷ = w·x + b.</td></tr>
+<tr><td class="m">\(\eta\)</td><td>“eta”: öğrenme oranı</td><td>her adımda ne kadar ilerleneceği (0.1 gibi).</td></tr>
+<tr><td class="m">\(\lambda,\ C\)</td><td>“lambda”, “C”</td><td>düzenlileştirme gücü; C = 1/λ (scikit-learn, SVM).</td></tr>
+<tr><td class="m">\(\lVert w \rVert\)</td><td>“w'nin normu (uzunluğu)”</td><td>√(w₁² + w₂² + …). ‖(3, 4)‖ = 5.</td></tr>
+<tr><td class="m">\(\dfrac{\partial L}{\partial w}\)</td><td>“L'nin w'ye göre kısmi türevi”</td><td>w biraz artınca kayıp L ne kadar değişir?</td></tr>
+<tr><td class="m">\(\nabla L\)</td><td>“nabla L”: gradyan</td><td>bütün kısmi türevlerin vektörü; kaybın en hızlı arttığı yön.</td></tr>
+<tr><td class="m">\(\arg\min\)</td><td>“en küçük yapan değer”</td><td>argmin<sub>w</sub> L(w): L'yi en küçük yapan w (değerin kendisi değil).</td></tr>
+<tr><td class="m">\(\mathbf{1}[\text{koşul}]\)</td><td>gösterge</td><td>koşul doğruysa 1, değilse 0. 𝟙[y ≠ ŷ] = hata mı?</td></tr>
+<tr><td class="m">\(\lfloor x \rfloor\)</td><td>taban</td><td>aşağı yuvarla: ⌊3.7⌋ = 3 (CNN çıktı boyutu).</td></tr>
+<tr><td class="m">\(\land,\ \lor,\ \lnot\)</td><td>ve, veya, değil</td><td>Boole ifadeleri (8. hafta).</td></tr>
+<tr><td class="m">\(P(A \mid B)\)</td><td>“B verildiğinde A'nın olasılığı”</td><td>koşullu olasılık.</td></tr>
 </tbody></table></div>
 
 <h2>Logaritma ve üstel sayılar</h2><p class="h-en" lang="en">Logarithms and exponentials</p>

@@ -126,6 +126,16 @@ h4 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
 .small { font-size: 0.88rem; }
 .formula { display: block; text-align: center; font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1.12rem; margin: 0.8rem 0; padding: 0.55rem 0.8rem; background: var(--surface-2); border-radius: 8px; overflow-x: auto; }
 .formula.left { text-align: left; }
+/* typeset formulas (KaTeX, rendered at build time) */
+.katex { font-size: 1.08em; position: relative; }
+.kd { display: block; margin: 0.3em 0; }
+.kd .katex .base { margin: 0.2em 0; }
+.formula { overflow-y: hidden; }
+.formula .katex { font-size: 1.02em; }
+td.m { white-space: normal; }
+td.m .katex { display: inline-block; margin: 0.25em 0; }
+td.m .katex { font-size: 1.04em; max-width: 100%; }
+.formula-legend .katex, p .katex, li .katex { font-size: 1.04em; }
 .m { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1.04em; white-space: nowrap; }
 .page-toc { margin: 1rem 0 1.4rem; padding: 0.7rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.93rem; }
 .page-toc-title { font-size: 0.75rem; color: var(--muted); font-weight: 650; }

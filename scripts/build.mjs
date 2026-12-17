@@ -4,6 +4,7 @@ import { execSync } from "node:child_process";
 import { join } from "node:path";
 import { buildOffline, ZIP_NAME } from "./offline.mjs";
 import { writeServiceWorker } from "./sw.mjs";
+import { renderTex } from "./tex.mjs";
 
 const root = join(import.meta.dirname, "..");
 const out = join(root, "dist");
@@ -19,7 +20,7 @@ const tag = (url) => `${url}?v=${version}`;
     const p = join(d, f);
     if (statSync(p).isDirectory()) { bust(p); continue; }
     if (f.endsWith(".html")) {
-      const t = readFileSync(p, "utf8").replace(/(src|href)="((?:js|css)\/[^"?]+\.(?:js|css))"/g, (_, attr, url) => `${attr}="${tag(url)}"`)
+      const t = renderTex(readFileSync(p, "utf8"), f).replace(/(src|href)="((?:js|css)\/[^"?]+\.(?:js|css))"/g, (_, attr, url) => `${attr}="${tag(url)}"`)
         // inline module scripts import js/ files too; they need the same tag or the browser loads a second copy of the module
         .replace(/(from\s*|import\(\s*)(["'])(\.\/js\/[^"'?]+\.js)\2/g, (_, pre, q, url) => `${pre}${q}${tag(url)}${q}`);
       writeFileSync(p, t);

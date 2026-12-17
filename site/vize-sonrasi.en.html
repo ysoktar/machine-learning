@@ -23,7 +23,7 @@
 
 <h3 id="tek-noron-neden-yetmez">Why is one neuron not enough?</h3>
 <p>A neuron does the same thing as the perceptron or logistic regression from week 4: it takes a weighted sum of its inputs and passes it through a function. That is why it can only draw a single line in the plane. In XOR, (0, 0) and (1, 1) are in one class and (0, 1) and (1, 0) in the other, and no single line separates these four points. The fix is to put several neurons side by side (a hidden layer) and combine their outputs in another neuron: each hidden neuron draws one line, and the output neuron combines the regions of those lines.</p>
-<div class="formula">z = w₁x₁ + w₂x₂ + … + b &nbsp;&nbsp; h = g(z)</div>
+<div class="formula">\[z = w_1 x_1 + w_2 x_2 + \dots + b, \qquad h = g(z)\]</div>
 <p class="formula-legend"><b>Where:</b> xᵢ are the inputs, wᵢ the weights, b the bias (constant term), z the weighted sum, g the activation function and h the neuron's output.</p>
 
 <div data-widget="fig" data-fig="xorplane" data-caption="Left: the four XOR points; no single line separates the positives. Right: after the hidden layer, (0, 1) and (1, 0) land on the same point and one line is enough."></div>
@@ -40,7 +40,7 @@
 
 <h3 id="geri-yayilim-ag-nasil-ogrenir">Backpropagation: how does the network learn?</h3>
 <p>The learning rule is the same gradient descent as in week 4: every weight is updated with θ ← θ − η·∂L/∂θ. Backpropagation is just the efficient way to compute these derivatives with the chain rule. First the error at the output is found, then that error is passed backwards along the weights.</p>
-<div class="formula left">δ_out = ŷ − y<br>δⱼ = δ_out · vⱼ · g′(zⱼ)<br>∂L/∂(weight) = (δ of the unit it enters) × (output of the unit it leaves)</div>
+<div class="formula left">\[\delta_{\text{out}} = \hat y - y\]\[\delta_j = \delta_{\text{out}} \cdot v_j \cdot g'(z_j)\]\[\frac{\partial L}{\partial(\text{weight})} = (\delta \text{ of the unit it enters}) \times (\text{output of the unit it leaves})\]</div>
 <p class="formula-legend"><b>How to read it:</b> δ is a unit's error. At the output, when the loss and the output function are matched (sigmoid with binary cross-entropy, softmax with cross-entropy, a linear output with ½(ŷ − y)²), the error is simply ŷ − y. Hidden unit j receives this error multiplied by vⱼ, the weight connecting it to the output, and by its own derivative g′(zⱼ). The gradient of a weight is the value it carries forwards times the error that comes back.</p>
 <p>A small example: if ŷ = 0.73 and y = 0, then δ_out = 0.73. If h₁ = 1.5, ∂L/∂v₁ = 0.73·1.5 = 1.095. If v₁ = 2 and z₁ &gt; 0 (ReLU′ = 1), δ₁ = 0.73·2 = 1.46, and for x₁ = 2, ∂L/∂w₁₁ = 1.46·2 = 2.92. Had z₁ been negative, ReLU′ = 0 and every gradient of the first hidden neuron would be 0.</p>
 
@@ -64,7 +64,7 @@
 
 <h3 id="evrisim-neden-ve-nasil">Why convolution, and how?</h3>
 <p>A 100 × 100 colour image holds 30 000 numbers; a fully connected layer of 20 neurons needs 600 000 weights and has to learn separately whether a cat is on the left or the right of the picture. A convolutional layer slides a small filter (for example 3 × 3) over the whole image: the same weights are used at every position (weight sharing) and each output cell looks only at a small window (local connectivity). That makes the parameter count independent of the image size.</p>
-<div class="formula left">output cell = Σ (window × filter) + bias<br>output size = ⌊(n + 2p − k)/s⌋ + 1<br>parameters = (k_h · k_w · C_in + 1) · C_out</div>
+<div class="formula left">\[\text{output cell} = \sum (\text{window} \times \text{filter}) + \text{bias}\]\[\text{output size} = \Big\lfloor \frac{n + 2p - k}{s} \Big\rfloor + 1\]\[\text{parameters} = (k_h \cdot k_w \cdot C_{\text{in}} + 1) \cdot C_{\text{out}}\]</div>
 <p class="formula-legend"><b>Where:</b> the window is the part of the input the filter sits on at that moment; in deep learning the filter is not flipped. n is one side of the input, k one side of the filter, p the number of zeros added at the edge (padding) and s the number of pixels the filter moves at each step (stride); ⌊ ⌋ rounds down. C_in is the number of input channels and C_out the number of filters; the +1 is each filter's bias.</p>
 <p>Example: a 28 × 28 image, a 5 × 5 filter, stride 1, no padding: (28 − 5)/1 + 1 = 24. Then 2 × 2 max pooling with stride 2: (24 − 2)/2 + 1 = 12. With a 3-channel input and 20 filters, the same layer would have (5·5·3 + 1)·20 = 1520 parameters.</p>
 <div data-widget="convstep"></div>
@@ -82,8 +82,8 @@
 
 <h3 id="k-means">k-means</h3>
 <p>You start with k cluster centres and repeat two steps in turn until no assignment changes: assign each point to the nearest centre, then move each centre to the mean of its points. Example: points 0, 4, 5, 9, 12 and centres 4 and 9. 0, 4 and 5 are closer to the first centre, 9 and 12 to the second; the new centres are (0 + 4 + 5)/3 = 3 and (9 + 12)/2 = 10.5.</p>
-<div class="formula">J = Σ (distance of each point to its own centre)²</div>
-<p class="formula-legend"><b>How to read it:</b> J measures how tight the clusters are; neither step can increase J. But the algorithm only reaches a local minimum, and the result depends on the starting centres, so several starts are tried or k-means++ is used.</p>
+<div class="formula">\[J = \sum_j \sum_{x \in C_j} \lVert x - m_j \rVert^2\]</div>
+<p class="formula-legend"><b>How to read it:</b> Cⱼ is cluster j, mⱼ its centre and ‖x − mⱼ‖ the distance of a point to its own centre; J adds up the squares of these distances over all clusters. J measures how tight the clusters are; neither step can increase J. But the algorithm only reaches a local minimum, and the result depends on the starting centres, so several starts are tried or k-means++ is used.</p>
 <p><strong>Choosing k:</strong> J always falls as k grows (it is 0 at k = n), so the smallest J is not chosen. The elbow method picks the k where the fall in J clearly slows down. The silhouette method finds, for each point, a (the mean distance to its own cluster) and b (the mean distance to the nearest other cluster), and s = (b − a)/max(a, b). An s close to 1 means the point sits well, close to 0 means it lies between two clusters, and a negative s means it is most likely in the wrong cluster.</p>
 <div data-widget="kmeans"></div>
 
@@ -100,7 +100,7 @@
 
 <h3 id="naive-bayes">Naive Bayes</h3>
 <p>It finds a document's class by computing, for each class, the score “prior × product of the word probabilities” and picking the largest. It is called “naive” because it assumes that the words are independent of each other once the class is known. So that a single word never seen in a class does not make the probability 0 and wipe out the whole product, 1 is added to every count (Laplace smoothing).</p>
-<div class="formula left">P(c | x) = P(x | c)·P(c) / P(x)<br>score(c) = P(c) · Π P(w | c), &nbsp; P(w | c) = (count(w, c) + 1) / (total words in c + |V|)</div>
+<div class="formula left">\[P(c \mid x) = \frac{P(x \mid c)\, P(c)}{P(x)}\]\[\text{score}(c) = P(c) \prod_w P(w \mid c), \qquad P(w \mid c) = \frac{\text{count}(w, c) + 1}{\text{total words in } c + |V|}\]</div>
 <p class="formula-legend"><b>Where:</b> P(c) is the share of documents in class c (the prior), count(w, c) is how many times word w appears in the documents of class c, and |V| is the number of distinct words across all training documents. Π means multiplying over every word of the test document.</p>
 <p>Bayes' rule itself is asked too: if 10% of mail is spam and a filter flags 90% of spam and 30% of normal mail, P(spam | flagged) = 0.09/(0.09 + 0.27) = 0.25. Because the prior is small, most flagged mail is still normal.</p>
 <div data-widget="nbayes"></div>

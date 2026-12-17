@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { deflateRawSync } from "node:zlib";
+import { renderTex } from "./tex.mjs";
 
 export const ZIP_NAME = "yapay-ogrenme-site.zip";
 const FOLDER = "yapay-ogrenme";
@@ -80,7 +81,7 @@ export function buildOffline(root, outDir, stamp) {
     // the bundle replaces every module; theme-init.js stays because it is a classic script that runs before paint
     for (const f of files(join(stage, "js"))) if (!/[\\/]js[\\/](app|theme-init)\.js$/.test(f)) rmSync(f);
     rmSync(join(stage, "js/lib"), { recursive: true, force: true });
-    for (const f of files(stage)) if (f.endsWith(".html")) writeFileSync(f, rewritePage(readFileSync(f, "utf8")));
+    for (const f of files(stage)) if (f.endsWith(".html")) writeFileSync(f, rewritePage(renderTex(readFileSync(f, "utf8"), f)));
     writeFileSync(join(stage, "BENİOKU-README.txt"), README);
     const entries = files(stage).sort().map((f) => ({ name: `${FOLDER}/${relative(stage, f).split(/[\\/]/).join("/")}`, data: readFileSync(f) }));
     const buf = zip(entries);

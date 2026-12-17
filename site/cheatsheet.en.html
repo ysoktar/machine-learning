@@ -18,97 +18,108 @@
 
 <h1>Formula sheet and glossary</h1>
 <p class="lead">This page puts together the formulas of the whole term, log₂ and eˣ tables of the kind given in the exam, and the Turkish–English terms. The page is printable; the browser's print command hides the menus.</p>
+<p>The sections start with the topics on the final (weeks 1–9 and 11), followed by the log₂, eˣ and σ tables you will need in the exam. The formulas of weeks 10 and 12, which are not on the final, are at the very end of the page in a closed box.</p>
 
 <h2 id="veriyi-hazirlamak-ve-modeli-degerlendirmek">Preparing data and evaluating models</h2>
 <div class="table-wrap"><table class="simple">
 <tbody>
-<tr><td>min-max</td><td class="m">x′ = (x − min)/(max − min)</td></tr>
-<tr><td>z-score</td><td class="m">z = (x − μ)/σ, &nbsp;σ² = Σ(x − μ)²/n</td></tr>
-<tr><td>Accuracy · Precision · Recall</td><td class="m">(TP+TN)/n · TP/(TP+FP) · TP/(TP+FN)</td></tr>
-<tr><td>Specificity · FPR</td><td class="m">TN/(TN+FP) · FP/(FP+TN) = 1 − spec.</td></tr>
-<tr><td>F1</td><td class="m">2·Precision·Recall / (Precision + Recall) = 2TP / (2TP + FP + FN)</td></tr>
+<tr><td>min-max</td><td class="m">\(x' = \dfrac{x - \min}{\max - \min}\)</td></tr>
+<tr><td>z-score</td><td class="m">\(z = \dfrac{x - \mu}{\sigma}\)<br>\(\sigma^2 = \dfrac{1}{n}\sum (x - \mu)^2\)</td></tr>
+<tr><td>Accuracy · Precision · Recall</td><td class="m">\(\text{Accuracy} = \dfrac{\mathrm{TP} + \mathrm{TN}}{n}\)<br>\(\text{Precision} = \dfrac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}\)<br>\(\text{Recall} = \dfrac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}\)</td></tr>
+<tr><td>Specificity · FPR</td><td class="m">\(\text{Specificity} = \dfrac{\mathrm{TN}}{\mathrm{TN} + \mathrm{FP}}\)<br>\(\text{FPR} = \dfrac{\mathrm{FP}}{\mathrm{FP} + \mathrm{TN}} = 1 - \text{Specificity}\)</td></tr>
+<tr><td>F1</td><td class="m">\(F_1 = \dfrac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \dfrac{2\,\mathrm{TP}}{2\,\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}\)</td></tr>
 <tr><td>AUC</td><td>correctly ordered (positive, negative) pairs / (P·N)</td></tr>
-<tr><td>MSE · RMSE · MAE</td><td class="m">(1/n)Σ(y−ŷ)² · √MSE · (1/n)Σ|y−ŷ|</td></tr>
-<tr><td>R²</td><td class="m">1 − Σ(y−ŷ)²/Σ(y−ȳ)²</td></tr>
-<tr><td>Covariance (PCA)</td><td class="m">s_jk = Σ(x_j − μ_j)(x_k − μ_k)/(n − 1)</td></tr>
-<tr><td>2×2 eigenvalues</td><td class="m">λ² − (s₁₁+s₂₂)λ + (s₁₁s₂₂ − s₁₂²) = 0; &nbsp;equal diagonal: a ± c, direction (1,±1)</td></tr>
-<tr><td>Explained variance</td><td class="m">λ_k / Σλ</td></tr>
+<tr><td>ROC · PR curve</td><td class="m">ROC: the \((\mathrm{FPR}, \mathrm{TPR})\) points as the threshold moves; PR: the \((\text{Recall}, \text{Precision})\) points; TPR = Recall</td></tr>
+<tr><td>MSE · RMSE · MAE</td><td class="m">\(\mathrm{MSE} = \dfrac{1}{n}\sum (y - \hat y)^2\)<br>\(\mathrm{RMSE} = \sqrt{\mathrm{MSE}}\)<br>\(\mathrm{MAE} = \dfrac{1}{n}\sum |y - \hat y|\)</td></tr>
+<tr><td>R²</td><td class="m">\(R^2 = 1 - \dfrac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}\)</td></tr>
+<tr><td>Covariance (PCA)</td><td class="m">\(s_{jk} = \dfrac{\sum (x_j - \mu_j)(x_k - \mu_k)}{n - 1}\)</td></tr>
+<tr><td>2×2 eigenvalues</td><td class="m">\(\lambda^2 - (s_{11} + s_{22})\lambda + (s_{11}s_{22} - s_{12}^2) = 0\)<br>equal diagonal: \(\lambda = a \pm c\), directions \((1, \pm 1)\)</td></tr>
+<tr><td>Explained variance</td><td class="m">\(\dfrac{\lambda_k}{\sum_j \lambda_j}\)</td></tr>
+<tr><td>Training · validation · test</td><td class="m">learn on the training set, choose hyperparameters on the validation set, measure on the test set only once</td></tr>
+<tr><td>k-fold cross-validation</td><td class="m">split the data into \(k\) folds; each fold is the validation set once and the other \(k-1\) folds are the training set<br>\(\text{CV} = \dfrac{1}{k}\sum_{i=1}^{k} \text{error}_i\)</td></tr>
 </tbody></table></div>
 <p class="formula-legend"><b>Symbols:</b> x is a value; min and max are the smallest and largest values in the training data; μ is the mean, σ the standard deviation and n the number of examples. TP is the number of true positives, TN of true negatives, FP of false positives (false alarms) and FN of false negatives (misses); P and N are the numbers of actual positives and negatives. y is the true value, ŷ the prediction and ȳ the mean of the true values. s_jk is the covariance of columns j and k (the variance if j = k), and μ_j is the mean of column j. λ is an eigenvalue; s₁₁ and s₂₂ are the variances on the diagonal and s₁₂ is the covariance; a and c are the equal diagonal value and the off-diagonal value.</p>
 
 <h2 id="knn-risk-ve-yanlilik-varyans-dengesi">kNN, risk and the bias-variance trade-off</h2>
 <div class="table-wrap"><table class="simple"><tbody>
-<tr><td>Euclidean · Manhattan</td><td class="m">√Σ(x_j − z_j)² · Σ|x_j − z_j|</td></tr>
-<tr><td>Cosine distance</td><td class="m">1 − x·z/(‖x‖‖z‖)</td></tr>
-<tr><td>Empirical risk</td><td class="m">R̂(h) = (1/n)Σ L(yᵢ, h(xᵢ))</td></tr>
-<tr><td>Decomposition</td><td class="m">E[(y − ĥ)²] = bias² + variance + σ²</td></tr>
-<tr><td>Regularized ERM</td><td class="m">min R̂(h) + λΩ(h)</td></tr>
+<tr><td>Euclidean · Manhattan</td><td class="m">\(d = \sqrt{\textstyle\sum_j (x_j - z_j)^2}\)<br>\(d = \sum_j |x_j - z_j|\)</td></tr>
+<tr><td>Cosine distance</td><td class="m">\(1 - \dfrac{x \cdot z}{\lVert x \rVert \, \lVert z \rVert}\)</td></tr>
+<tr><td>Empirical risk</td><td class="m">\(\hat R(h) = \dfrac{1}{n}\sum_{i=1}^{n} L\big(y_i, h(x_i)\big)\)</td></tr>
+<tr><td>Decomposition</td><td class="m">\(E\big[(y - \hat h)^2\big] = \text{bias}^2 + \text{variance} + \sigma^2\)</td></tr>
+<tr><td>Regularized ERM</td><td class="m">\(\min_h \; \hat R(h) + \lambda\,\Omega(h)\)</td></tr>
+<tr><td>Choosing k</td><td class="m">small \(k\): low bias, high variance; large \(k\): the opposite. The squared Euclidean distance gives the same order, so you can compare without the square root.</td></tr>
 </tbody></table></div>
 <p class="formula-legend"><b>Symbols:</b> x and z are two points; x_j and z_j are their j-th features, ‖x‖ is the length of x and x·z is the dot product. h is the model (hypothesis); L(y, h(x)) is the loss of a single prediction and R̂(h) is the average loss on the training data (empirical risk). ĥ is the trained model, E[…] is the average over different training sets and σ² is the noise. Ω(h) is the complexity of the model and λ is the weight of this penalty.</p>
 
 <h2 id="dogrusal-ve-lojistik-regresyon-algilayici">Linear and logistic regression, perceptron</h2>
 <div class="table-wrap"><table class="simple"><tbody>
-<tr><td>Least squares</td><td class="m">w = (XᵀX)⁻¹Xᵀy; &nbsp;w₁ = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², w₀ = ȳ − w₁x̄</td></tr>
-<tr><td>Ridge</td><td class="m">w = (XᵀX + λI)⁻¹Xᵀy</td></tr>
-<tr><td>Gradient descent</td><td class="m">θ ← θ − η∂L/∂θ for every θ (all at once); &nbsp;MSE: ∂L/∂w = (2/n)Σ(ŷ − y)x, ∂L/∂b = (2/n)Σ(ŷ − y)</td></tr>
-<tr><td>Sigmoid</td><td class="m">σ(z) = 1/(1+e⁻ᶻ), σ(−z) = 1 − σ(z), σ′ = σ(1−σ) ≤ 0.25</td></tr>
-<tr><td>Log-loss</td><td class="m">−[y ln p + (1−y) ln(1−p)]</td></tr>
-<tr><td>LR gradient</td><td class="m">∂L/∂w = (1/n)Σ(p − y)x, ∂L/∂b = (1/n)Σ(p − y); 1 if p ≥ 0.5</td></tr>
-<tr><td>Perceptron</td><td class="m">+1 if z ≥ 0; on a mistake w ← w + ηyx, b ← b + ηy</td></tr>
-<tr><td>Softmax · cross-entropy</td><td class="m">p_k = e^{z_k}/Σe^{z_j} · −ln p_y</td></tr>
-<tr><td>Distance to the boundary</td><td class="m">|w·x + b|/‖w‖</td></tr>
+<tr><td>Least squares</td><td class="m">\(w = (X^\top X)^{-1} X^\top y\)<br>\(w_1 = \dfrac{\sum (x - \bar x)(y - \bar y)}{\sum (x - \bar x)^2}, \quad w_0 = \bar y - w_1 \bar x\)</td></tr>
+<tr><td>Ridge</td><td class="m">\(w = (X^\top X + \lambda I)^{-1} X^\top y\)</td></tr>
+<tr><td>Ridge · Lasso penalty</td><td class="m">\(L(w) + \lambda \sum_j w_j^2\)<br>\(L(w) + \lambda \sum_j |w_j|\)<br>The bias \(b\) is not penalized; the features are scaled first. Lasso sets some weights to exactly 0.</td></tr>
+<tr><td>Gradient descent</td><td class="m">for every \(\theta\) at the same time: \(\theta \leftarrow \theta - \eta\,\dfrac{\partial L}{\partial \theta}\)<br>MSE: \(\dfrac{\partial L}{\partial w} = \dfrac{2}{n}\sum (\hat y - y)\,x, \quad \dfrac{\partial L}{\partial b} = \dfrac{2}{n}\sum (\hat y - y)\)</td></tr>
+<tr><td>Sigmoid</td><td class="m">\(\sigma(z) = \dfrac{1}{1 + e^{-z}}\)<br>\(\sigma(-z) = 1 - \sigma(z), \quad \sigma' = \sigma(1 - \sigma) \le 0.25\)</td></tr>
+<tr><td>Log-loss</td><td class="m">\(L = -\big[\,y \ln p + (1 - y)\ln(1 - p)\,\big]\)</td></tr>
+<tr><td>LR gradient</td><td class="m">\(\dfrac{\partial L}{\partial w} = \dfrac{1}{n}\sum (p - y)\,x, \quad \dfrac{\partial L}{\partial b} = \dfrac{1}{n}\sum (p - y)\)<br>predict 1 if \(p \ge 0.5\)</td></tr>
+<tr><td>Perceptron</td><td class="m">predict \(+1\) if \(z \ge 0\)<br>on a mistake: \(w \leftarrow w + \eta\,y\,x, \;\; b \leftarrow b + \eta\,y\)</td></tr>
+<tr><td>Softmax · cross-entropy</td><td class="m">\(p_k = \dfrac{e^{z_k}}{\sum_j e^{z_j}}, \quad L = -\ln p_y\)</td></tr>
+<tr><td>Distance to the boundary</td><td class="m">\(\dfrac{|w \cdot x + b|}{\lVert w \rVert}\)</td></tr>
 </tbody></table></div>
 <p class="formula-legend"><b>Symbols:</b> X is the data matrix with one example per row, y is the vector of targets and w are the weights; ᵀ is the transpose, ⁻¹ the inverse matrix, I the identity matrix and λ the ridge penalty. x̄ and ȳ are means, w₁ is the slope and w₀ the intercept. η is the learning rate and ∇L the gradient of the loss. z = w·x + b is the score, σ the sigmoid and p = σ(z) the probability that y = 1; y is the true label (0/1 in logistic regression, ±1 in the perceptron). p_k is the softmax probability of class k, z_k its raw score and p_y the probability of the correct class. ‖w‖ is the length of w.</p>
 
 <h2 id="karar-agaclari-ve-topluluk-yontemleri">Decision trees and ensemble methods</h2>
 <div class="table-wrap"><table class="simple"><tbody>
-<tr><td>Entropy · Gini</td><td class="m">−Σpᵢ log₂ pᵢ · 1 − Σpᵢ²</td></tr>
-<tr><td>Information gain</td><td class="m">IG = H(D) − Σ(|D_v|/|D|)H(D_v)</td></tr>
-<tr><td>Gain ratio</td><td class="m">IG / SplitInfo, SplitInfo = −Σ(|D_v|/|D|)log₂(|D_v|/|D|)</td></tr>
-<tr><td>Cost-complexity</td><td class="m">R_α(T) = R(T) + α|T|</td></tr>
-<tr><td>Majority-vote error</td><td class="m">Σ_{k>n/2} C(n,k)(1−p)ᵏ pⁿ⁻ᵏ</td></tr>
+<tr><td>Entropy · Gini</td><td class="m">\(H(D) = -\sum_i p_i \log_2 p_i\)<br>\(\text{Gini}(D) = 1 - \sum_i p_i^2\)</td></tr>
+<tr><td>Information gain</td><td class="m">\(\mathrm{IG} = H(D) - \sum_v \dfrac{|D_v|}{|D|}\, H(D_v)\)</td></tr>
+<tr><td>Weighted impurity</td><td class="m">\(\sum_k \dfrac{|D_k|}{|D|}\,\text{impurity}(D_k)\)<br>The impurity can be entropy or Gini; the smallest weighted impurity gives the largest gain.</td></tr>
+<tr><td>ID3 · C4.5 · CART</td><td class="m">ID3: information gain, categorical features · C4.5: gain ratio, numeric thresholds too · CART: Gini (MSE for regression), always binary splits</td></tr>
+<tr><td>Numeric threshold</td><td class="m">sort the values; the midpoint of two consecutive values where the class changes is a candidate threshold: \(t = \dfrac{x_{(i)} + x_{(i+1)}}{2}\)</td></tr>
+<tr><td>Gain ratio</td><td class="m">\(\text{GainRatio} = \dfrac{\mathrm{IG}}{\text{SplitInfo}}\)<br>\(\text{SplitInfo} = -\sum_v \dfrac{|D_v|}{|D|}\log_2 \dfrac{|D_v|}{|D|}\)</td></tr>
+<tr><td>Cost-complexity</td><td class="m">\(R_\alpha(T) = R(T) + \alpha\,|T|\)</td></tr>
+<tr><td>Majority-vote error</td><td class="m">\(\sum_{k > n/2} \binom{n}{k} (1 - p)^k \, p^{\,n-k}\)</td></tr>
 <tr><td>Out-of-bag (OOB)</td><td>only the trees whose bootstrap sample does not contain an example vote on it</td></tr>
-<tr><td>Left out of a bootstrap</td><td class="m">(1 − 1/n)ⁿ → e⁻¹ = 0.368</td></tr>
-<tr><td>AdaBoost</td><td class="m">ε = Σ_wrong w, &nbsp;α = ½ ln((1−ε)/ε); &nbsp;wrong × 1/(2ε), right × 1/(2(1−ε)); &nbsp;H = sign(Σαh)</td></tr>
-<tr><td>Gradient boosting</td><td class="m">F₀ = ȳ, r = y − F, F ← F + η·f(r)</td></tr>
+<tr><td>Bagging · random forest</td><td class="m">bagging: every tree is trained on a bootstrap sample (\(n\) draws with replacement), with a majority vote for classification and the mean for regression; it mainly reduces variance · random forest: in addition, every split tries a random subset of the features (usually \(\sqrt{d}\) for classification)</td></tr>
+<tr><td>Left out of a bootstrap</td><td class="m">\(\Big(1 - \dfrac{1}{n}\Big)^n \to e^{-1} \approx 0.368\)</td></tr>
+<tr><td>AdaBoost</td><td class="m">\(\varepsilon = \sum_{\text{wrong}} w_i, \quad \alpha = \tfrac12 \ln \dfrac{1 - \varepsilon}{\varepsilon}\)<br>wrong ones \(\times\, \dfrac{1}{2\varepsilon}\), right ones \(\times\, \dfrac{1}{2(1 - \varepsilon)}\)<br>\(H(x) = \operatorname{sign}\Big(\sum_t \alpha_t h_t(x)\Big)\)</td></tr>
+<tr><td>Gradient boosting</td><td class="m">\(F_0 = \bar y, \quad r = y - F, \quad F \leftarrow F + \eta \, f(r)\)</td></tr>
+<tr><td>Effect of boosting</td><td class="m">AdaBoost and gradient boosting add weak learners one after another; they mainly reduce bias</td></tr>
 </tbody></table></div>
 <p class="formula-legend"><b>Symbols:</b> pᵢ is the share of class i in the node and H(D) is the entropy of the set D; D_v is the subset where attribute A takes the value v, and |D| is the size of a set. T is the tree, R(T) its error, |T| the number of leaves and α the penalty per leaf. n is the number of members, p the accuracy of each member and C(n, k) the number of ways to choose k of n members. ε is the sum of the weights of the wrong examples, α the voting weight of the stump, h the prediction of the stump and H the final decision. F is the model's prediction, F₀ the first prediction (the mean), r the residual (y − F), f(r) the tree fitted to the residuals and η the learning rate.</p>
 
 <h2 id="destek-vektor-makineleri-svm">Support vector machines (SVM)</h2>
 <div class="table-wrap"><table class="simple"><tbody>
-<tr><td>Hard margin</td><td class="m">min ½‖w‖² s.t. yᵢ(w·xᵢ + b) ≥ 1</td></tr>
-<tr><td>Margin · street</td><td class="m">1/‖w‖ · 2/‖w‖</td></tr>
-<tr><td>Support vector</td><td class="m">yᵢ(w·xᵢ + b) = 1 (α &gt; 0)</td></tr>
-<tr><td>Dual</td><td class="m">w = Σαᵢyᵢxᵢ, Σαᵢyᵢ = 0, αᵢ ≥ 0</td></tr>
-<tr><td>Soft margin</td><td class="m">min ½‖w‖² + CΣξᵢ, ξᵢ = max(0, 1 − yᵢf(xᵢ))</td></tr>
-<tr><td>Kernels</td><td class="m">(γx·z + r)^d · exp(−γ‖x − z‖²)</td></tr>
+<tr><td>Hard margin</td><td class="m">\(\min_{w,b} \; \tfrac12 \lVert w \rVert^2 \;\; \text{s.t.} \;\; y_i(w \cdot x_i + b) \ge 1\)</td></tr>
+<tr><td>Margin · street</td><td class="m">\(\text{margin} = \dfrac{1}{\lVert w \rVert}, \quad \text{street} = \dfrac{2}{\lVert w \rVert}\)</td></tr>
+<tr><td>Support vector</td><td class="m">\(y_i(w \cdot x_i + b) = 1 \quad (\alpha_i > 0)\)</td></tr>
+<tr><td>Dual</td><td class="m">\(w = \sum_i \alpha_i y_i x_i, \quad \sum_i \alpha_i y_i = 0, \quad \alpha_i \ge 0\)</td></tr>
+<tr><td>Soft margin</td><td class="m">\(\min \; \tfrac12 \lVert w \rVert^2 + C \sum_i \xi_i\)<br>\(\xi_i = \max\big(0,\, 1 - y_i f(x_i)\big)\)</td></tr>
+<tr><td>Kernels</td><td class="m">\(K(x, z) = (\gamma\, x \cdot z + r)^d\)<br>\(K(x, z) = \exp\!\big(-\gamma \lVert x - z \rVert^2\big)\)</td></tr>
 </tbody></table></div>
 <p class="formula-legend"><b>Symbols:</b> w is the weight vector, b the intercept, xᵢ the i-th point and yᵢ its label (+1 or −1); ‖w‖ is the length of w and “s.t.” means “subject to”. αᵢ is the dual coefficient of the i-th point and is greater than 0 for support vectors. C is the penalty for violations, ξᵢ the margin violation of the i-th point (slack variable) and f(x) = w·x + b the score. γ, r and d in the kernels are chosen settings.</p>
 
 <h2 id="sinir-aglari-8-hafta">Neural networks (week 8)</h2>
 <div class="table-wrap"><table class="simple"><tbody>
-<tr><td>One unit (neuron)</td><td class="m">z = Σ wⱼxⱼ + b, &nbsp;h = g(z)</td></tr>
-<tr><td>Parameters of a fully connected layer</td><td class="m">a inputs, b units: a·b weights + b biases</td></tr>
-<tr><td>Activations and their derivatives</td><td class="m">ReLU(z) = max(0, z), ReLU′ = 1 (z &gt; 0) or 0 (z &lt; 0) · σ′ = σ(1 − σ) · tanh ∈ (−1, 1), tanh′ = 1 − tanh²</td></tr>
-<tr><td>Matching output and loss</td><td class="m">linear + MSE · sigmoid + binary cross-entropy · softmax + cross-entropy; in every pair δ_out = ŷ − y</td></tr>
-<tr><td>Error of a hidden unit</td><td class="m">δ_hidden = δ_out · (weight from that unit to the output) · g′(z_hidden)</td></tr>
+<tr><td>One unit (neuron)</td><td class="m">\(z = \sum_j w_j x_j + b, \quad h = g(z)\)</td></tr>
+<tr><td>Parameters of a fully connected layer</td><td class="m">\(a\) inputs, \(b\) units: \(a \cdot b\) weights \(+\; b\) biases</td></tr>
+<tr><td>Activations and their derivatives</td><td class="m">\(\text{ReLU}(z) = \max(0, z), \quad \text{ReLU}'(z) = \begin{cases} 1 & z > 0 \\ 0 & z < 0 \end{cases}\)<br>\(\sigma' = \sigma(1 - \sigma)\)<br>\(\tanh(z) \in (-1, 1), \quad \tanh' = 1 - \tanh^2\)</td></tr>
+<tr><td>Matching output and loss</td><td class="m">linear + MSE · sigmoid + binary cross-entropy · softmax + cross-entropy; in every pair \(\delta_{\text{out}} = \hat y - y\)</td></tr>
+<tr><td>Error of a hidden unit</td><td class="m">\(\delta_{\text{hidden}} = \delta_{\text{out}} \cdot v \cdot g'(z_{\text{hidden}})\)<br>\(v\): the weight from that unit to the output</td></tr>
 <tr><td>Gradient of a weight</td><td class="m">(δ of the unit it enters) × (output of the unit it leaves); gradient of a bias = δ of its unit</td></tr>
-<tr><td>Training step · momentum</td><td class="m">forward pass, loss, backpropagation, update · v ← βv + g, θ ← θ − ηv</td></tr>
-<tr><td>Building a Boolean expression with step neurons</td><td class="m">AND: weights +1 / −1, b = −(number of positive variables) + 0.5 · OR: weights 1, b = −0.5</td></tr>
+<tr><td>Training step · momentum</td><td class="m">forward pass, loss, backpropagation, update<br>momentum: \(v \leftarrow \beta v + g, \;\; \theta \leftarrow \theta - \eta v\)</td></tr>
+<tr><td>Building a Boolean expression with step neurons</td><td class="m">AND: weights \(+1\) or \(-1\), \(b = -(\text{number of positive variables}) + 0.5\)<br>OR: weights \(1\), \(b = -0.5\)</td></tr>
 </tbody></table></div>
 <div data-widget="fig" data-fig="actgrid" data-caption="Activation functions (solid) and their derivatives (dashed)."></div>
 <p class="formula-legend"><b>Here:</b> xⱼ are the inputs, wⱼ the weights, b the bias (intercept), g the activation function and h the output of the unit. ŷ is the prediction, y the true value and δ the error of a unit (the derivative of the loss with respect to that unit's z). g′ is the derivative of the activation. η is the learning rate, g the gradient, v the accumulated velocity and β the momentum coefficient (usually 0.9).</p>
 
 <h2 id="derin-ogrenme-ve-evrisimli-aglar-9-hafta">Deep learning and CNNs (week 9)</h2>
 <div class="table-wrap"><table class="simple"><tbody>
-<tr><td>Output size of convolution and pooling</td><td class="m">⌊(n + 2p − k)/s⌋ + 1</td></tr>
-<tr><td>Convolution (the filter is not flipped)</td><td class="m">output cell = Σ (input × filter) over the window + bias</td></tr>
+<tr><td>Output size of convolution and pooling</td><td class="m">\(\Big\lfloor \dfrac{n + 2p - k}{s} \Big\rfloor + 1\)</td></tr>
+<tr><td>Convolution (the filter is not flipped)</td><td class="m">output cell \(= \sum\) (input \(\times\) filter) over the window \(+\) bias</td></tr>
 <tr><td>Pooling</td><td class="m">max: the largest value in the window · average: the mean of the window · no parameters</td></tr>
-<tr><td>Parameters of a convolution layer</td><td class="m">(k_h·k_w·C_in + 1)·C_out</td></tr>
+<tr><td>Parameters of a convolution layer</td><td class="m">\((k_h \cdot k_w \cdot C_{\text{in}} + 1) \cdot C_{\text{out}}\)</td></tr>
 <tr><td>Tensor shapes (PyTorch)</td><td class="m">(batch, channels, height, width); nn.Linear(a, b): (N, a) → (N, b)</td></tr>
-<tr><td>Batch normalization</td><td class="m">x̂ = (x − μ_B)/√(σ²_B + ε), y = γx̂ + β; statistics across the examples (and the positions in a convolution), 2 learned parameters (γ, β) per neuron or channel</td></tr>
-<tr><td>Initialization (He · Xavier)</td><td class="m">Var(w) = 2/n_in (ReLU) · Var(w) = 2/(n_in + n_out)</td></tr>
-<tr><td>Dropout</td><td class="m">in training every unit is switched off with probability p and the rest are multiplied by 1/(1 − p); nothing is switched off at test time</td></tr>
+<tr><td>Batch normalization</td><td class="m">\(\hat x = \dfrac{x - \mu_B}{\sqrt{\sigma_B^2 + \varepsilon}}, \quad y = \gamma \hat x + \beta\)<br>statistics across the examples (and the positions in a convolution), 2 learned parameters (γ, β) per neuron or channel</td></tr>
+<tr><td>Initialization (He · Xavier)</td><td class="m">He (ReLU): \(\operatorname{Var}(w) = \dfrac{2}{n_{\text{in}}}\)<br>Xavier: \(\operatorname{Var}(w) = \dfrac{2}{n_{\text{in}} + n_{\text{out}}}\)</td></tr>
+<tr><td>Dropout</td><td class="m">in training every unit is switched off with probability \(p\) and the rest are multiplied by \(\dfrac{1}{1 - p}\); nothing is switched off at test time</td></tr>
 <tr><td>Early stopping with patience P</td><td class="m">stop when the validation loss fails to beat its best value for P epochs in a row; keep the weights of the best epoch</td></tr>
 </tbody></table></div>
 <p class="formula-legend"><b>Here:</b> n is one side of the input, k one side of the filter, p the padding (the number of zeros added at the edge) and s the stride; ⌊ ⌋ means rounding down. k_h and k_w are the height and width of the filter, and C_in and C_out are the numbers of input and output channels (C_out = the number of filters). μ_B and σ²_B are the mean and variance of the mini-batch, and γ and β are the learned scale and shift. n_in and n_out are the numbers of units entering and leaving the layer.</p>
@@ -116,35 +127,19 @@
 <h2 id="gozetimsiz-ogrenme-ve-naive-bayes-11-hafta">Unsupervised learning and naive Bayes (week 11)</h2>
 <div class="table-wrap"><table class="simple"><tbody>
 <tr><td>k-means iteration</td><td class="m">assign every point to the nearest centre, then move every centre to the mean of its points</td></tr>
-<tr><td>Objective J (within-cluster sum of squares)</td><td class="m">J = Σ (distance of a point to its own centre)²; it never increases at any step</td></tr>
-<tr><td>Elbow · silhouette</td><td class="m">the k after which J drops only a little · s = (b − a)/max(a, b), s ∈ [−1, 1], larger is better</td></tr>
+<tr><td>Objective J (within-cluster sum of squares)</td><td class="m">\(J = \sum_j \sum_{x \in C_j} \lVert x - m_j \rVert^2\)<br>it never increases at any step</td></tr>
+<tr><td>Elbow · silhouette</td><td class="m">elbow: the \(k\) after which \(J\) drops only a little<br>\(s = \dfrac{b - a}{\max(a, b)}, \quad s \in [-1, 1]\), larger is better</td></tr>
 <tr><td>Single · complete · average linkage</td><td class="m">smallest · largest · average distance between members; dendrogram height = merge distance</td></tr>
 <tr><td>DBSCAN (ε, minPts)</td><td class="m">core: ≥ minPts points within ε (itself included) · border: an ε-neighbour of a core point · the rest: noise</td></tr>
-<tr><td>PCA</td><td class="m">centre the data, S = XᵀX/(n − 1); directions = eigenvectors of S; share of component j = λⱼ/Σλ</td></tr>
-<tr><td>2×2 eigenvalues</td><td class="m">λ² − (s₁₁ + s₂₂)λ + (s₁₁s₂₂ − s₁₂²) = 0</td></tr>
-<tr><td>Anomaly (z-score)</td><td class="m">z = (x − μ)/σ; flag it if |z| &gt; 3</td></tr>
-<tr><td>Bayes' rule</td><td class="m">P(c | x) = P(x | c)·P(c)/P(x)</td></tr>
-<tr><td>Naive Bayes (with Laplace smoothing)</td><td class="m">P(c)·Π P(w | c), &nbsp;P(w | c) = (count(w, c) + 1)/(total words in c + |V|)</td></tr>
+<tr><td>PCA</td><td class="m">centre the data, \(S = \dfrac{X^\top X}{n - 1}\); directions = eigenvectors of \(S\); share of component \(j\) \(= \dfrac{\lambda_j}{\sum \lambda}\)</td></tr>
+<tr><td>2×2 eigenvalues</td><td class="m">\(\lambda^2 - (s_{11} + s_{22})\lambda + (s_{11}s_{22} - s_{12}^2) = 0\)</td></tr>
+<tr><td>Anomaly (z-score)</td><td class="m">\(z = \dfrac{x - \mu}{\sigma}\); flag it if \(|z| > 3\)</td></tr>
+<tr><td>Bayes' rule</td><td class="m">\(P(c \mid x) = \dfrac{P(x \mid c)\,P(c)}{P(x)}\)</td></tr>
+<tr><td>Naive Bayes (with Laplace smoothing)</td><td class="m">\(\hat c = \arg\max_c \; P(c) \prod_w P(w \mid c)\)<br>\(P(w \mid c) = \dfrac{\text{count}(w, c) + 1}{\text{total words in } c + |V|}\)</td></tr>
+<tr><td>Prior</td><td class="m">\(P(c) = \dfrac{\text{number of documents in class } c}{\text{total number of documents}}\); with logarithms the product becomes a sum: \(\ln P(c) + \sum_w \ln P(w \mid c)\)</td></tr>
 </tbody></table></div>
 <p class="formula-legend"><b>Here:</b> a is the average distance of a point to the points in its own cluster and b the average distance to the nearest other cluster. ε is the neighbourhood radius and minPts the number of points needed to be a core point. X is the centred data matrix, S the covariance matrix and λ an eigenvalue; s₁₁ and s₂₂ are the variances on the diagonal and s₁₂ the covariance. μ and σ are the mean and standard deviation of the normal data. P(c) is the prior of the class (the share of documents in that class) and |V| the number of distinct words in the vocabulary.</p>
 
-<h2 id="finalde-yok-diziler-10-hafta-ve-pekistirmeli-ogrenme-12-hafta">Not on the final: sequences (week 10) and reinforcement learning (week 12)</h2>
-<details class="aside"><summary>Show the formulas of these two weeks (not asked on the final)</summary><div class="body">
-<div class="table-wrap"><table class="simple"><tbody>
-<tr><td>RNN</td><td class="m">hₜ = tanh(W·xₜ + U·hₜ₋₁ + b)</td></tr>
-<tr><td>LSTM</td><td class="m">cₜ = fₜ⊙cₜ₋₁ + iₜ⊙gₜ, hₜ = oₜ⊙tanh(cₜ)</td></tr>
-<tr><td>GRU</td><td class="m">hₜ = (1 − zₜ)⊙hₜ₋₁ + zₜ⊙h′ₜ</td></tr>
-<tr><td>RNN / LSTM / GRU parameters</td><td class="m">k·(h·(d + h) + h), k = 1 / 4 / 3</td></tr>
-<tr><td>Attention</td><td class="m">softmax(Q·Kᵀ/√dₖ)·V (softmax on every row)</td></tr>
-<tr><td>Cosine similarity</td><td class="m">u·v / (‖u‖·‖v‖)</td></tr>
-<tr><td>Number of skip-gram pairs</td><td class="m">sum over the words of the number of neighbours in the window (window 1: 2(n − 1))</td></tr>
-<tr><td>Discounted return</td><td class="m">G = r₁ + γr₂ + γ²r₃ + …</td></tr>
-<tr><td>Q-learning</td><td class="m">Q ← Q + α·[r + γ·max Q(s′, ·) − Q]</td></tr>
-<tr><td>TD(0)</td><td class="m">V(s) ← V(s) + α·[r + γV(s′) − V(s)]</td></tr>
-<tr><td>ε-greedy</td><td class="m">P(best) = 1 − ε + ε/|A|, the other actions ε/|A|</td></tr>
-</tbody></table></div>
-<p class="formula-legend"><b>Here:</b> xₜ is the input, hₜ the hidden state and cₜ the cell state; f, i and o are the forget, input and output gates, g the candidate and z the update gate; ⊙ is element-wise multiplication. d is the input size and h the hidden size. Q, K and V are the query, key and value matrices and dₖ is the key size. r is the reward, γ the discount factor, α the learning rate, s′ the next state and |A| the number of actions.</p>
-</div></details>
 
 <h2 id="log2-tablosu">log₂ and entropy table for the no-calculator exam</h2>
 <div class="two-col">
@@ -193,7 +188,7 @@
 <tr><td>5</td><td class="num">0.007</td><td class="num">148.413</td><td class="num">0.993</td></tr>
 </tbody></table></div>
 </div>
-<p class="small">ln 2 = 0.693 · ln 3 = 1.099 · ln 4 = 1.386 · ln 5 = 1.609 · ln 6 = 1.792 · ln 7 = 1.946 · ln 11 = 2.398 · √2 = 1.414 · √5 = 2.236 · σ(−x) = 1 − σ(x).</p>
+<p class="small">ln 2 = 0.693 · ln 3 = 1.099 · ln 4 = 1.386 · ln 5 = 1.609 · ln 6 = 1.792 · ln 7 = 1.946 · ln 11 = 2.398 · √2 = 1.414 · √3 = 1.732 · √5 = 2.236 · √10 = 3.162 · σ(−x) = 1 − σ(x).</p>
 
 <h2 id="terimlerin-ingilizce-karsiliklari">Turkish–English term list</h2>
 <div class="table-wrap"><table class="simple compact">
@@ -226,6 +221,24 @@
 <tr><td>pooling</td><td><span lang="tr">havuzlama</span></td><td>transfer learning · fine-tuning</td><td><span lang="tr">aktarımlı öğrenme · ince ayar</span></td></tr>
 </tbody></table></div>
 
+
+<h2 id="finalde-yok-diziler-10-hafta-ve-pekistirmeli-ogrenme-12-hafta">Not on the final: sequences (week 10) and reinforcement learning (week 12)</h2>
+<details class="aside"><summary>Show the formulas of these two weeks (not asked on the final)</summary><div class="body">
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>RNN</td><td class="m">\(h_t = \tanh(W x_t + U h_{t-1} + b)\)</td></tr>
+<tr><td>LSTM</td><td class="m">\(c_t = f_t \odot c_{t-1} + i_t \odot g_t, \quad h_t = o_t \odot \tanh(c_t)\)</td></tr>
+<tr><td>GRU</td><td class="m">\(h_t = (1 - z_t) \odot h_{t-1} + z_t \odot h'_t\)</td></tr>
+<tr><td>RNN / LSTM / GRU parameters</td><td class="m">\(k \cdot \big(h(d + h) + h\big), \quad k = 1,\ 4,\ 3\)</td></tr>
+<tr><td>Attention</td><td class="m">\(\operatorname{softmax}\!\Big(\dfrac{Q K^\top}{\sqrt{d_k}}\Big) V\) (softmax on every row)</td></tr>
+<tr><td>Cosine similarity</td><td class="m">\(\dfrac{u \cdot v}{\lVert u \rVert \, \lVert v \rVert}\)</td></tr>
+<tr><td>Number of skip-gram pairs</td><td class="m">sum over the words of the number of neighbours in the window (window 1: \(2(n - 1)\))</td></tr>
+<tr><td>Discounted return</td><td class="m">\(G = r_1 + \gamma r_2 + \gamma^2 r_3 + \dots\)</td></tr>
+<tr><td>Q-learning</td><td class="m">\(Q(s, a) \leftarrow Q(s, a) + \alpha\big[\,r + \gamma \max_{a'} Q(s', a') - Q(s, a)\,\big]\)</td></tr>
+<tr><td>TD(0)</td><td class="m">\(V(s) \leftarrow V(s) + \alpha\big[\,r + \gamma V(s') - V(s)\,\big]\)</td></tr>
+<tr><td>ε-greedy</td><td class="m">\(P(\text{best}) = 1 - \varepsilon + \dfrac{\varepsilon}{|A|}\), each other action \(\dfrac{\varepsilon}{|A|}\)</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Here:</b> xₜ is the input, hₜ the hidden state and cₜ the cell state; f, i and o are the forget, input and output gates, g the candidate and z the update gate; ⊙ is element-wise multiplication. d is the input size and h the hidden size. Q, K and V are the query, key and value matrices and dₖ is the key size. r is the reward, γ the discount factor, α the learning rate, s′ the next state and |A| the number of actions.</p>
+</div></details>
 </div></main>
 
 </body>
