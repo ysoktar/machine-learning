@@ -30,7 +30,7 @@
   </div>
 </section>
 
-
+<div id="resume"></div>
 
 <h2 id="bu-siteyle-nasil-calismali">How to study with this site</h2>
 <h3 id="donem-boyunca">During the term</h3>
@@ -49,7 +49,8 @@
 
 <h2 id="butun-sayfalar">All pages</h2>
 <p>The topics follow the order of the course, and each week builds on the one before.</p>
-<div class="cards" id="parts"></div>
+<p>To find a topic, press the search button at the top or the / key; you can search terms, sections and the text of every page.</p>
+<div id="parts"></div>
 
 <h2 id="araclar-isaretler-ve-indirme">Tools, marks and download</h2>
 <div class="two-col">
@@ -59,7 +60,9 @@
   </div>
   <div>
     <h3 id="calistiginiz-sayfalar">Pages you have studied</h3>
-    <p>The “I have studied this page” box at the top of every page shows up as a check mark in the menu. These marks and your practice scores are stored only in this browser.</p>
+    <p>Tick “I have studied this page” at the top or the end of a page: a check mark appears in the menu and on the cards above. The marks, your scores and the answers you type are stored only in this browser.</p>
+    <p>If you use two devices or are going to clear the browser, take your progress with you as a file.</p>
+    <div id="progress-file"></div>
   </div>
 </div>
 <!-- online-only -->
@@ -75,20 +78,6 @@
   <div class="callout-title">Not official</div>
   <p>This site is one student's study notes; it does not contain the course slides themselves (the explanations and examples were rewritten). For dates, scope and rules, always go by the announcement on the course platform and the syllabus.</p>
 </div>
-
-<script type="module">
-  import { NAV, href } from "./js/layout.js";
-  const parts = document.getElementById("parts");
-  for (const p of NAV) for (const it of p.items.filter((x) => x.id !== "index")) {
-    const a = document.createElement("a");
-    a.className = "card"; a.href = href(it.id);
-    a.innerHTML = `<div class="card-top"><span>${p.part}</span><span>${it.week ? "Week " + it.week : ""}</span></div>`;
-    const title = document.createElement("h3"), desc = document.createElement("p");
-    title.textContent = it.title; desc.textContent = it.desc;
-    a.append(title, desc);
-    parts.append(a);
-  }
-</script>
 </div></main>
 </body>
 </html>

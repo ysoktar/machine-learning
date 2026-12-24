@@ -34,7 +34,7 @@ self.addEventListener("fetch", (e) => {
     // pages: the network first so a new deploy shows up, the cached copy when offline
     // no-cache: ask the server every time (a cheap 304 when nothing changed) instead of the browser's 10-minute HTTP cache
     e.respondWith(fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req.url.split("?")[0], copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html"))));
     return;

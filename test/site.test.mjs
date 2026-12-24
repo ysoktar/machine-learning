@@ -99,3 +99,17 @@ test("English pages contain no untranslated Turkish", () => {
     assert.deepEqual(left, [], `${p}: Turkish words left`);
   }
 });
+
+test("search results point to pages and headings that exist, in both languages", async () => {
+  const { searchRows } = await import("../scripts/search-index.mjs");
+  for (const lang of ["tr", "en"]) {
+    const rows = searchRows(site, lang);
+    assert.ok(rows.length > 200, `${lang}: only ${rows.length} sections`);
+    for (const [page, id, head, text] of rows) {
+      const f = page + (lang === "en" ? ".en.html" : ".html");
+      assert.ok(html[f], f);
+      if (id) assert.ok(headingIds(html[f]).includes(id), `${f}#${id}`);
+      assert.doesNotMatch(head + text, /<\w|\\[a-z(]/, `${f}#${id}: markup left in the text`);
+    }
+  }
+});

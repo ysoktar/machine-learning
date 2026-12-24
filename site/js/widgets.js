@@ -1,6 +1,6 @@
 // Interactive widgets. A page places <div data-widget="name" data-…></div>; mountAll() replaces each one.
 // Every number shown here comes from lib/ml.js, which is unit-tested against the course's worked examples.
-import { h, $, $$, table, frame, num, select, checkbox, button, area, parseNums, parseRows, errorBox, store, parseBits, parsePosNeg, parseLabels, readNumber, L, LANG } from "./lib/ui.js";
+import { h, $, $$, table, frame, num, select, checkbox, button, area, parseNums, parseRows, errorBox, store, parseBits, parsePosNeg, parseLabels, readNumber, L, LANG, copyText } from "./lib/ui.js";
 import * as ml from "./lib/ml.js";
 import { scatter, lines } from "./lib/plot.js";
 import { figure } from "./figures.js";
@@ -1356,19 +1356,34 @@ W.drill = (ds) => {
   const types = Object.entries(GEN).filter(([, g]) => !scope || scope.includes(String(g.wk))).sort(([, a], [, b]) => a.wk - b.wk);
   const skey = "drill-type" + (scope ? scope.join("") : "");
   const saved = store.get(skey, "any");
-  const typ = select(L("soru türü ", "question type "), [["any", scope ? L("karışık", "mixed") : L("karışık: bütün haftalar", "mixed: all weeks")],
-    ...types.map(([k, g]) => [k, scope ? g.title : `${L("H", "W")}${g.wk} · ${g.title}`])], ds.type || (types.some(([k]) => k === saved) ? saved : "any"));
-  const seedIn = h("input", { type: "number", value: Math.floor(Math.random() * 99999), style: { width: "6.5rem" } });
+  // drill.html?type=svm&no=123 opens that very question
+  const link = new URLSearchParams(scope ? "" : location.search), asked = types.some(([k]) => k === link.get("type")) ? link.get("type") : null;
+  const typ = select(L("soru türü ", "question type "), [["any", scope ? L("karışık", "mixed") : L("karışık: bütün haftalar", "mixed: all weeks")], ...(scope ? [] : [["weak", L("en çok zorlandığım türler", "the types I find hardest")]]),
+    ...types.map(([k, g]) => [k, scope ? g.title : `${L("H", "W")}${g.wk} · ${g.title}`])], asked || ds.type || (saved === "weak" && !scope || types.some(([k]) => k === saved) ? saved : "any"));
+  const seedIn = h("input", { type: "number", value: asked && Number(link.get("no")) || Math.floor(Math.random() * 99999), style: { width: "6.5rem" } });
   const out = outBox();
   let stats = store.get("drill-stats", { ok: 0, all: 0 });
   const scoreEl = h("span", { class: "small muted" });
   const paintScore = () => (scoreEl.textContent = stats.all ? L(`Bu tarayıcıda: ${stats.ok}/${stats.all} soru tam doğru`, `In this browser: ${stats.ok}/${stats.all} questions fully right`) : "");
-  body.append(h("div", { class: "controls" }, typ.label, h("label", {}, L("soru no ", "question no "), seedIn), button(L("Yeni soru", "New question"), () => { seedIn.value = Math.floor(Math.random() * 99999); gen(); }, "primary"), scoreEl), out);
+  const by = () => stats.by || {};
+  const rate = (k) => { const s = by()[k] || { ok: 0, all: 0 }; return (s.ok + 1) / (s.all + 2); };
+  // the types tried so far, weakest first; opened by the reader
+  const board = h("details", { class: "drill-board", hidden: true });
+  const paintBoard = () => {
+    const tried = types.filter(([k]) => by()[k]).sort(([a], [b]) => rate(a) - rate(b));
+    board.hidden = scope || !tried.length;
+    board.replaceChildren(h("summary", {}, L("Türlere göre durumum", "My results by type")), h("div", { class: "table-wrap" }, h("table", { class: "simple compact" },
+      h("thead", {}, h("tr", {}, h("th", {}, L("Tür", "Type")), h("th", {}, L("Tam doğru", "Fully right")), h("th", {}, ""))),
+      h("tbody", {}, tried.map(([k, g]) => h("tr", {}, h("td", {}, g.title), h("td", {}, `${by()[k].ok} / ${by()[k].all}`), h("td", {}, h("button", { type: "button", class: "link-btn", onclick: () => { typ.input.value = k; fresh(); } }, L("Bu türden sor", "Ask this type")))))))));
+  };
+  const fresh = () => { seedIn.value = Math.floor(Math.random() * 99999); gen(); };
+  body.append(h("div", { class: "controls" }, typ.label, h("label", {}, L("soru no ", "question no "), seedIn), button(L("Yeni soru", "New question"), fresh, "primary"), scoreEl), out, board);
   const gen = () => {
     store.set(skey, typ.get());
     const seed = Number(seedIn.value) || 1;
     const R = ml.rng(seed);
-    const key = typ.get() === "any" ? types[seed % types.length][0] : typ.get();
+    const weak = () => types.map(([k]) => k).sort((a, b) => rate(a) - rate(b) || types.findIndex(([k]) => k === a) - types.findIndex(([k]) => k === b)).slice(0, 5);
+    const key = typ.get() === "any" ? types[seed % types.length][0] : typ.get() === "weak" ? weak()[seed % 5] : typ.get();
     const g = GEN[key];
     const p = g.make(R);
     const inputs = p.fields.map((fl) => ({ fl, input: h("input", { type: "text", inputmode: "decimal", "aria-label": fl.label }) }));
@@ -1384,16 +1399,19 @@ W.drill = (ds) => {
         all &&= ok;
       }
       verdict.replaceChildren(all ? h("span", { class: "verdict ok" }, L("Hepsi doğru.", "All correct.")) : h("span", { class: "verdict no" }, L("Kırmızı kutuları yeniden hesaplayın (3 ondalık yeter).", "Recompute the red boxes (3 decimals are enough).")));
-      if (!counted) { counted = true; stats = { ok: stats.ok + (all ? 1 : 0), all: stats.all + 1 }; store.set("drill-stats", stats); paintScore(); }
+      if (!counted) { counted = true; const s = by()[key] || { ok: 0, all: 0 }; stats = { ok: stats.ok + (all ? 1 : 0), all: stats.all + 1, by: { ...by(), [key]: { ok: s.ok + (all ? 1 : 0), all: s.all + 1 } } }; store.set("drill-stats", stats); paintScore(); paintBoard(); }
     };
+    for (const { input } of inputs) input.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
+    const share = button(L("Sorunun bağlantısını kopyala", "Copy a link to this question"), () => copyText(new URL(`drill${L("", ".en")}.html?type=${key}&no=${seed}`, location.href).href, share));
     put(out, h("h4", {}, `${g.title} · ${L("soru", "question")} ${seed}`), ...p.prompt,
       h("div", { class: "answer-row" }, inputs.map(({ fl, input }) => h("label", {}, fl.label + " = ", input))),
-      h("div", { class: "btn-row" }, button(L("Denetle", "Check"), check, "primary"), button(L("Çözümü göster", "Show the solution"), () => { sol.hidden = false; sol.replaceChildren(...p.solution(), h("p", { class: "small muted" }, L("Beklenen: ", "Expected: ") + p.fields.map((fl) => `${fl.label} = ${f(fl.v)}`).join(", "))); })),
+      h("div", { class: "btn-row" }, button(L("Denetle", "Check"), check, "primary"), button(L("Çözümü göster", "Show the solution"), () => { sol.hidden = false; sol.replaceChildren(...p.solution(), h("p", { class: "small muted" }, L("Beklenen: ", "Expected: ") + p.fields.map((fl) => `${fl.label} = ${f(fl.v)}`).join(", "))); }), scope ? null : share),
       verdict, sol);
   };
   typ.input.addEventListener("change", gen);
   seedIn.addEventListener("change", gen);
   paintScore();
+  paintBoard();
   gen();
   return el;
 };

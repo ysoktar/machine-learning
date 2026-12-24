@@ -107,6 +107,15 @@ export const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
 };
 
+/** Copy text and say so for a moment on the control that was pressed. */
+export async function copyText(text, el) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch { ok = false; }
+  const note = h("span", { class: "copied", role: "status" }, ok ? L("Kopyalandı", "Copied") : L("Kopyalanamadı", "Could not copy"));
+  el.after(note);
+  setTimeout(() => note.remove(), 1600);
+}
+
 /** Page language. English pages are the *.en.html copies of the Turkish ones and carry <html lang="en">. */
 export const LANG = typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "tr";
 /** The Turkish or the English text, by page language. */

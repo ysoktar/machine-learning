@@ -30,7 +30,7 @@
   </div>
 </section>
 
-
+<div id="resume"></div>
 
 <h2>Bu siteyle nasıl çalışmalı?</h2><p class="h-en" lang="en">How to study with this site</p>
 <h3>Dönem boyunca</h3>
@@ -49,7 +49,8 @@
 
 <h2>Bütün sayfalar</h2><p class="h-en" lang="en">All pages</p>
 <p>Konular dersin sırasını izler ve her hafta bir öncekinin üstüne kurulur.</p>
-<div class="cards" id="parts"></div>
+<p>Bir konuyu bulmak için üstteki arama düğmesine ya da / tuşuna basın; terimlerde, bölümlerde ve bütün sayfaların metninde arayabilirsiniz.</p>
+<div id="parts"></div>
 
 <h2>Araçlar, işaretler ve indirme</h2><p class="h-en" lang="en">Tools, marks and download</p>
 <div class="two-col">
@@ -59,7 +60,9 @@
   </div>
   <div>
     <h3>Çalıştığınız sayfalar</h3>
-    <p>Her sayfanın başındaki “Bu sayfayı çalıştım” kutusu menüde onay işaretiyle görünür. Bu işaretler ve alıştırma skorları yalnız bu tarayıcıda saklanır.</p>
+    <p>Bir sayfanın başındaki ya da sonundaki “Bu sayfayı çalıştım” kutusunu işaretleyin; menüde ve yukarıdaki kartlarda onay işareti çıkar. İşaretler, skorlar ve yazdığınız cevaplar yalnız bu tarayıcıda saklanır.</p>
+    <p>İki cihaz kullanıyorsanız ya da tarayıcıyı temizleyecekseniz ilerlemenizi dosya olarak yanınıza alın.</p>
+    <div id="progress-file"></div>
   </div>
 </div>
 <!-- online-only -->
@@ -75,20 +78,6 @@
   <div class="callout-title">Resmî değil</div>
   <p>Bu site bir öğrencinin çalışma notudur; ders slaytlarının kendisini içermez (anlatım ve örnekler yeniden yazıldı). Tarih, kapsam ve kural konusunda her zaman ders platformundaki duyuruyu ve izlenceyi esas alın.</p>
 </div>
-
-<script type="module">
-  import { NAV, href } from "./js/layout.js";
-  const parts = document.getElementById("parts");
-  for (const p of NAV) for (const it of p.items.filter((x) => x.id !== "index")) {
-    const a = document.createElement("a");
-    a.className = "card"; a.href = href(it.id);
-    a.innerHTML = `<div class="card-top"><span>${p.part}</span><span>${it.week ? it.week + ". hafta" : ""}</span></div>`;
-    const title = document.createElement("h3"), desc = document.createElement("p");
-    title.textContent = it.title; desc.textContent = it.desc;
-    a.append(title, desc);
-    parts.append(a);
-  }
-</script>
 </div></main>
 </body>
 </html>

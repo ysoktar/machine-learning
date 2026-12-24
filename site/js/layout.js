@@ -1,6 +1,6 @@
 // Site chrome shared by every page: header, navigation, pager, footer, theme, quizzes, "studied" marks, widgets.
 // A page only contains its article; <div data-widget="name"> placeholders are filled by js/widgets.js.
-import { h, $, $$, store, L, LANG, fitPlots } from "./lib/ui.js";
+import { h, $, $$, store, L, LANG, fitPlots, copyText } from "./lib/ui.js";
 
 // replaced by scripts/build.mjs with the commit date of the deployed version; left as is in the unbuilt site/
 const BUILD = "__BUILD_DATE__";
@@ -66,49 +66,63 @@ function setTheme(t) {
   else document.documentElement.setAttribute("data-theme", t);
 }
 
-function buildHeader() {
-  const themeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": L("Renk teması", "Colour theme") });
+/** The theme button and, on Turkish pages, the button that shows or hides the English names in brackets. On a phone they
+ * sit at the top of the menu instead of the header, so both places show the same state. */
+function buildSettings() {
+  const themeBtn = h("button", { class: "icon-btn theme-btn", type: "button", "aria-label": L("Renk teması", "Colour theme") });
   const paint = () => { const t = getTheme(); themeBtn.innerHTML = THEME_ICONS[t] + `<span class="label">${THEME_NAMES[t]}</span>`; themeBtn.title = `${L("Tema", "Theme")}: ${THEME_NAMES[t]}`; };
-  themeBtn.addEventListener("click", () => { const o = ["auto", "light", "dark"]; setTheme(o[(o.indexOf(getTheme()) + 1) % 3]); paint(); });
-  paint();
-  // Two separate controls. The language switch opens the same page in the other language. On Turkish pages a
-  // second button shows or hides the English names in brackets after terms and headings.
+  themeBtn.addEventListener("click", () => { const o = ["auto", "light", "dark"]; setTheme(o[(o.indexOf(getTheme()) + 1) % 3]); document.dispatchEvent(new Event("settings")); });
+  let enBtn = null;
+  const paintEn = () => {
+    const on = store.get("show-en", true);
+    document.documentElement.classList.toggle("hide-en", !on);
+    enBtn.setAttribute("aria-pressed", String(on));
+    enBtn.title = on ? "Terimlerin yanındaki İngilizce karşılıklar gösteriliyor (gizlemek için tıklayın)" : "Terimlerin İngilizce karşılıkları gizli (göstermek için tıklayın)";
+    enBtn.innerHTML = `<span class="en-mark">(en)</span><span class="label">${on ? "Karşılıklar açık" : "Karşılıklar kapalı"}</span>`;
+  };
+  if (LANG === "tr") {
+    enBtn = h("button", { class: "icon-btn en-btn", type: "button" });
+    enBtn.addEventListener("click", () => { store.set("show-en", !store.get("show-en", true)); document.dispatchEvent(new Event("settings")); });
+  }
+  const all = () => { paint(); if (enBtn) paintEn(); };
+  document.addEventListener("settings", all);
+  all();
+  return [enBtn, themeBtn];
+}
+
+const showSearch = () => import("./search.js").then((m) => m.openSearch(ALL, href));
+
+function buildHeader() {
+  // the language switch opens the same page, at the same section, in the other language
   const id = document.body.dataset.page || "index";
   const other = LANG === "en" ? "tr" : "en";
   const langBtn = h("a", { class: "icon-btn lang-btn", href: file(id, other), lang: other, title: L("Bu sayfayı İngilizce aç", "Open this page in Turkish"),
     onclick: (e) => { e.currentTarget.href = file(id, other) + location.hash; } },
   h("span", { class: "lang-mark" }, other.toUpperCase()), h("span", { class: "label" }, L("English", "Türkçe")));
-  let enBtn = null;
-  if (LANG === "tr") {
-    enBtn = h("button", { class: "icon-btn en-btn", type: "button" });
-    const paintEn = () => {
-      const on = store.get("show-en", true);
-      document.documentElement.classList.toggle("hide-en", !on);
-      enBtn.setAttribute("aria-pressed", String(on));
-      enBtn.title = on ? "Terimlerin yanındaki İngilizce karşılıklar gösteriliyor (gizlemek için tıklayın)" : "Terimlerin İngilizce karşılıkları gizli (göstermek için tıklayın)";
-      enBtn.innerHTML = `<span class="en-mark">(en)</span><span class="label">${on ? "Karşılıklar açık" : "Karşılıklar kapalı"}</span>`;
-    };
-    enBtn.addEventListener("click", () => { store.set("show-en", !store.get("show-en", true)); paintEn(); });
-    paintEn();
-  }
+  const search = h("button", { class: "icon-btn search-btn", type: "button", "aria-label": L("Sitede ara", "Search the site"), title: L("Sitede ara (kısayol: / tuşu)", "Search the site (shortcut: the / key)"), onclick: showSearch },
+    h("span", { class: "ic ic-search", "aria-hidden": "true" }), h("span", { class: "label" }, L("Ara", "Search")), h("kbd", { class: "label", "aria-hidden": "true" }, "/"));
+  document.addEventListener("keydown", (e) => {
+    const typing = e.target.closest?.("input, textarea, select, [contenteditable]");
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); showSearch(); }
+  });
   const menu = h("button", { class: "icon-btn menu-btn", type: "button", "aria-label": L("Menüyü aç", "Open the menu"), "aria-expanded": "false" });
   menu.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8"><path d="M2 4.5h14M2 9h14M2 13.5h14"/></svg>';
   menu.addEventListener("click", () => { const open = document.body.classList.toggle("nav-open"); menu.setAttribute("aria-expanded", String(open)); });
   const brand = h("a", { class: "brand", href: href("index") });
   brand.innerHTML = LOGO;
   brand.append(h("span", { class: "brand-title" }, L("Yapay Öğrenme", "Machine Learning")), h("span", { class: "brand-sub" }, L("BİL/YAP 470 · çalışma sitesi", "BİL/YAP 470 · study site")));
-  return h("header", { class: "site-header" }, menu, brand, h("div", { class: "header-spacer" }), h("div", { class: "header-actions" }, langBtn, enBtn, themeBtn));
+  return h("header", { class: "site-header" }, menu, brand, h("div", { class: "header-spacer" }), h("div", { class: "header-actions" }, search, langBtn, buildSettings()));
 }
 
 const studiedKey = (id) => `studied:${id}`;
 function buildSidebar(current) {
-  const nav = h("nav", { class: "sidebar", "aria-label": L("Site", "Site") });
+  const nav = h("nav", { class: "sidebar", "aria-label": L("Site", "Site") }, h("div", { class: "side-settings" }, buildSettings()));
   for (const part of NAV) {
     const ol = h("ol");
     for (const it of part.items) {
       const a = h("a", { href: href(it.id) },
         h("span", {}, it.title,
-          store.get(studiedKey(it.id), false) ? h("span", { class: "ic ic-check nav-check", role: "img", "aria-label": L("Çalıştım olarak işaretlendi", "Marked as studied"), title: L("Çalıştım olarak işaretlendi", "Marked as studied") }) : null),
+          h("span", { class: "ic ic-check nav-check", role: "img", hidden: !store.get(studiedKey(it.id), false), "data-check": it.id, "aria-label": L("Çalıştım olarak işaretlendi", "Marked as studied"), title: L("Çalıştım olarak işaretlendi", "Marked as studied") })),
         it.week ? h("span", { class: "nav-week" }, `${L("H", "W")}${it.week}`) : null);
       if (it.id === current) a.setAttribute("aria-current", "page");
       ol.append(h("li", {}, a));
@@ -146,11 +160,44 @@ function buildFooter() {
         : L("Telefona yüklenen uygulama, internet varken her açılışta yeni sürümü kendiliğinden alır.", "The app installed on a phone picks up the new version by itself whenever it is opened with internet.")));
 }
 
-/** "Studied" toggle under the H1 (stored per browser). */
+/** "Studied" toggle, under the H1 and again at the end of the page; both and the menu change together (stored per browser). */
 function buildStudied(id) {
-  const c = h("input", { type: "checkbox", checked: store.get(studiedKey(id), false) });
-  c.addEventListener("change", () => store.set(studiedKey(id), c.checked));
+  const c = h("input", { type: "checkbox", class: "studied-in", checked: store.get(studiedKey(id), false) });
+  c.addEventListener("change", () => {
+    store.set(studiedKey(id), c.checked);
+    for (const x of $$(".studied-in")) x.checked = c.checked;
+    for (const x of $$(`[data-check="${id}"]`)) x.hidden = !c.checked;
+  });
   return h("label", { class: "studied" }, c, L("Bu sayfayı çalıştım", "I have studied this page"));
+}
+
+/** A link sign next to every section heading: it puts the section's address in the address bar and on the clipboard. */
+function addHeadingLinks(content) {
+  for (const hd of $$(":scope > h2[id], :scope > h3[id]", content)) {
+    const a = h("a", { class: "hd-link", href: `#${hd.id}`, "aria-label": L("Bu bölümün bağlantısını kopyala", "Copy the link to this section"), title: L("Bu bölümün bağlantısını kopyala", "Copy the link to this section") }, "#");
+    a.addEventListener("click", () => copyText(new URL(`#${hd.id}`, location.href).href, a));
+    hd.append(a);
+  }
+}
+
+/** Remember the page and section being read; the home page offers to continue there (js/home.js). */
+function rememberPlace(id, content) {
+  const heads = $$(":scope > h2[id]", content);
+  const save = () => {
+    const cur = heads.filter((x) => x.getBoundingClientRect().top < innerHeight * 0.4).pop();
+    store.set("last", { id, hash: cur?.id || "", head: cur ? tocText(cur) : "" });
+  };
+  let timer = 0;
+  addEventListener("scroll", () => { clearTimeout(timer); timer = setTimeout(save, 400); }, { passive: true });
+  save();
+}
+
+/** On paper nothing can be opened, so every closed box is opened for printing; the colours are those of the light theme.
+ * Both go back afterwards. */
+function openForPrint() {
+  let opened = [];
+  addEventListener("beforeprint", () => { opened = $$("main details:not([open])"); for (const d of opened) d.open = true; document.documentElement.setAttribute("data-theme", "light"); });
+  addEventListener("afterprint", () => { for (const d of opened) d.open = false; opened = []; setTheme(getTheme()); });
 }
 
 /**
@@ -213,7 +260,7 @@ export function enhanceQuizzes(root = document) {
 
 const slug = (s) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c")
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "bolum";
-const tocText = (hd) => (hd.dataset.toc || hd.textContent).replace(/\s+/g, " ").trim();
+const tocText = (hd) => (hd.dataset.toc || [...hd.childNodes].filter((n) => !n.classList?.contains("hd-link")).map((n) => n.textContent).join("")).replace(/\s+/g, " ").trim();
 
 /**
  * In-page navigation, built after the widgets are mounted:
@@ -253,7 +300,7 @@ function buildPageNav(content, id) {
   const info = pageInfo(id);
   const i = ALL.findIndex((p) => p.id === id);
   const prev = ALL[i - 1], next = ALL[i + 1];
-  const top = () => h("a", { href: "#", class: "toc-top", onclick: (e) => { e.preventDefault(); window.scrollTo({ top: 0, behaviour: "smooth" }); } }, L("↑ Sayfanın başı", "↑ Top of the page"));
+  const top = () => h("a", { href: "#", class: "toc-top", onclick: (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, L("↑ Sayfanın başı", "↑ Top of the page"));
   const railPager = () => h("nav", { class: "toc-pager", "aria-label": L("Önceki ve sonraki sayfa", "Previous and next page") },
     prev ? h("a", { href: href(prev.id), class: "prev" }, h("span", { class: "dir" }, L("← Önceki", "← Previous")), h("span", {}, prev.title)) : null,
     next ? h("a", { href: href(next.id), class: "next" }, h("span", { class: "dir" }, L("Sonraki →", "Next →")), h("span", {}, next.title)) : null);
@@ -360,7 +407,7 @@ const HOWTO_EN = {
       "Read the purple-framed <b><span class='ic ic-guide' aria-hidden='true'></span>tool guide</b> and use the tool: do the “Try this” steps and check the “What should you see?” sentence for yourself.",
       "Solve the <b><span class='ic ic-try' aria-hidden='true'></span>Try it now</b> questions without opening the answer; if you cannot, go back one paragraph.",
       "The <b><span class='ic ic-recipe' aria-hidden='true'></span>Recipe</b> boxes tell you step by step what to write on paper in the exam; solve the exam-style problems with them.",
-      "Finally go through the <b>common mistakes</b> list and the <b>check questions</b>. The contents on the right show where you are; when you finish, tick “I have studied this page” at the top.",
+      "Finally go through the <b>common mistakes</b> list and the <b>check questions</b>. The contents on the right show where you are; when you finish, tick “I have studied this page”.",
     ],
   },
   exam: {
@@ -473,6 +520,7 @@ async function init() {
   if (howto) ($(":scope > .studied", content) || h1).after(howto);
   if (info?.week) compactIntro(content, howto);
   const pager = buildPager(id);
+  if (id !== "index") content.append(h("div", { class: "page-end" }, buildStudied(id)));
   if (pager) content.append(pager);
   content.append(buildFooter());
   const layout = h("div", { class: "layout" }, buildSidebar(id));
@@ -480,11 +528,13 @@ async function init() {
   layout.append(main);
   document.body.prepend(h("a", { class: "skip-link", href: "#content" }, L("İçeriğe geç", "Skip to content")), buildHeader(), h("div", { class: "scrim", onclick: () => document.body.classList.remove("nav-open") }));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("nav-open"); });
+  for (const b of $$("[data-print]", content)) b.addEventListener("click", () => print());
   // English pages link to the Turkish file names; point each link at the English copy where one exists
   if (LANG === "en") for (const a of $$("a[href]", content)) {
     const m = a.getAttribute("href").match(/^([\w-]+)\.html(#.*)?$/);
     if (m && pageInfo(m[1])) a.setAttribute("href", `${m[1]}.en.html${m[2] || ""}`);
   }
+  if (id === "index") (await import("./home.js")).buildHome(NAV, href);
   enhanceQuizzes(content);
   highlightCode(content);
   if ($("[data-widget]", content)) {
@@ -500,9 +550,12 @@ async function init() {
     installTermPopover();
   }
   buildPageNav(content, id);
+  addHeadingLinks(content);
+  openForPrint();
   const cur = $(".sidebar [aria-current]"), side = $(".sidebar");
   if (cur && side) side.scrollTop = Math.max(0, cur.offsetTop - side.clientHeight / 2);
   if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+  if (id !== "index") rememberPlace(id, content);
 }
 
 // A page may load this module a second time under another URL (an inline <script> importing NAV); build the page only once.

@@ -5,12 +5,14 @@ import { join } from "node:path";
 import { buildOffline, ZIP_NAME } from "./offline.mjs";
 import { writeServiceWorker } from "./sw.mjs";
 import { renderTex } from "./tex.mjs";
-import { writeRedirects } from "./redirects.mjs";
+import { searchScript } from "./search-index.mjs";
+import { writeNotFound, writeRedirects } from "./redirects.mjs";
 
 const root = join(import.meta.dirname, "..");
 const out = join(root, "dist");
 rmSync(out, { recursive: true, force: true });
 cpSync(join(root, "site"), out, { recursive: true });
+for (const lang of ["tr", "en"]) writeFileSync(join(out, `js/search-${lang}.js`), searchScript(join(root, "site"), lang));
 // Cache busting: every deploy gets its own ?v=… on stylesheets, scripts and module imports, so browsers that cached an
 // older copy (GitHub Pages serves with max-age=600) always load the new files instead of mixing old and new modules.
 let version;
@@ -44,6 +46,7 @@ console.log(`${ZIP_NAME}: ${(zipBytes / 1024).toFixed(0)} KB`);
 // the zip is a download for computers; the installed app does not need it offline
 console.log(`sw.js: ${writeServiceWorker(out, version, new Set([ZIP_NAME]))} files cached for offline use`);
 // after the service worker, so the stubs are neither cached nor in the zip
+writeNotFound(out);
 console.log(`redirects: ${writeRedirects(out)} old addresses`);
 let files = 0, bytes = 0;
 (function walk(d) {

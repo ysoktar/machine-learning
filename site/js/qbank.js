@@ -1,6 +1,6 @@
 // Numbered practice (question bank) and the full-length practice final, in the five sections of the final: A next step, B tables and code, C term list,
 // D ordering and matching, E word bank. A page places <div data-widget="qbank" data-set="next|read|terms|order|words">.
-import { h, L, LANG, frame, button } from "./lib/ui.js";
+import { h, L, LANG, frame, button, store } from "./lib/ui.js";
 import { typesetLater } from "./lib/tex.js";
 import { SOL_NEXT, SOL_READ, SOL_MOCK_A, SOL_MOCK_B, TERM_WHY, solHtml, autoSolHtml } from "./qsol.js";
 
@@ -606,11 +606,17 @@ function timerWidget() {
     const m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
     clock.textContent = end && !left ? L("Süre doldu. Kalemi bırakın ve cevaplarınızı denetleyin.", "Time is up. Put the pen down and check your answers.") : L(`Kalan süre ${m}:${String(sec).padStart(2, "0")}`, `Time left ${m}:${String(sec).padStart(2, "0")}`);
     btn.textContent = end ? L("Sayacı sıfırla", "Reset the timer") : L("Sınavı başlat", "Start the exam");
+    pill.hidden = !end;
+    pill.textContent = left ? `${m}:${String(sec).padStart(2, "0")}` : L("Süre doldu", "Time is up");
+    pill.classList.toggle("low", m < 10);
     if (end && !left) clearInterval(tick);
   };
+  // while the exam runs, the time stays in a corner of the screen
+  const pill = h("div", { class: "qb-pill", hidden: true, role: "timer", "aria-label": L("Kalan süre", "Time left") });
+  document.body.append(pill);
   const run = () => { clearInterval(tick); tick = setInterval(show, 1000); show(); };
   const toggle = () => { if (end) { end = 0; clearInterval(tick); } else { end = Date.now() + MIN * 60000; run(); } save(); show(); };
-  body.append(h("p", {}, L("Sayaç sayfayı kapatsanız da bu tarayıcıda kaldığı yerden devam eder. Gerçek sınavdaki gibi kapalı kitap, hesap makinesiz çalışın ve formül kâğıdına yalnızca sınavda verilen kadar bakın.", "The timer carries on in this browser even if you close the page. Work as in the real exam: closed book, no calculator, and look at the formula sheet only as much as the exam allows.")), clock, h("div", { class: "btn-row" }, btn));
+  body.append(h("p", {}, L("Sayaç sayfayı kapatsanız da bu tarayıcıda kaldığı yerden devam eder. Yazdığınız cevaplar da saklanır. Gerçek sınavdaki gibi kapalı kitap, hesap makinesiz çalışın ve formül kâğıdına yalnızca sınavda verilen kadar bakın.", "The timer carries on in this browser even if you close the page, and your answers are kept too. Work as in the real exam: closed book, no calculator, and look at the formula sheet only as much as the exam allows.")), clock, h("div", { class: "btn-row" }, btn));
   if (end) run(); else show();
   return el;
 }
@@ -628,7 +634,7 @@ function totalWidget() {
       ...(reveal ? [h("p", { class: "small muted" }, L("Cevaplar yazıldı; bu puan sizin değil.", "The answers are filled in; this score is not yours."))] : []));
   };
   body.append(h("p", {}, L("Bütün kutuları doldurduktan sonra kâğıdı tek seferde denetleyin. Her kutunun altında doğru cevap ve kısa açıklama çıkar; A ve B bölümlerinde gerçek sınavda işleminiz kısmi puan da alabilir, burada yalnızca kutu sayılır.", "When every box is filled, check the whole paper at once. The right answer and a short explanation appear under each box. In sections A and B the real exam may also give partial credit for your working; here only the box counts.")),
-    h("div", { class: "btn-row" }, button(L("Bütün kâğıdı denetle", "Check the whole paper"), () => run(false), "primary"), button(L("Bütün cevapları göster", "Show all the answers"), () => run(true))), out);
+    h("div", { class: "btn-row" }, button(L("Bütün kâğıdı denetle", "Check the whole paper"), () => run(false), "primary"), button(L("Bütün cevapları göster", "Show all the answers"), () => run(true)), button(L("Kâğıdı boşalt", "Empty the paper"), () => { if (confirm(L("Yazdığınız bütün cevaplar silinsin mi?", "Delete all the answers you typed?"))) { for (const r of REG) r.clear(); out.replaceChildren(); } })), out);
   return el;
 }
 
@@ -637,16 +643,22 @@ export function qbank(ds) {
   if (ds.set === "total") return totalWidget();
   const groups = QSETS[ds.set] || [];
   const wrap = h("div", { class: "qbank" });
+  // typed answers are kept in this browser, so a reload or a closed tab never empties a half-solved paper
+  const KEY = `qb:${ds.set}`, saved = store.get(KEY, {}), first = seq;
+  const keep = (i, v) => { if (v.trim()) saved[i] = v; else delete saved[i]; store.set(KEY, saved); };
   let n = seq;
   for (const g of groups) {
     const start = n + 1;
     const rows = g.items.map((it) => {
       n++;
       const inp = h("input", { type: "text", class: "qb-in", autocomplete: "off", spellcheck: "false", "aria-label": L(`${n}. sorunun cevabı`, `Answer to question ${n}`) });
+      const slot = n - first;
+      inp.value = saved[slot] || "";
+      inp.addEventListener("input", () => { keep(slot, inp.value); inp.classList.remove("ok", "no"); });
       const mark = h("span", { class: "qb-mark small", "aria-live": "polite" });
       const why = h("p", { class: "qb-why small", hidden: true });
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
-      return { it, inp, mark, why, li: h("li", { value: n }, h("div", { html: it.q }), h("div", { class: "qb-ans" }, h("label", {}, L("Cevap ", "Answer "), inp), mark), why) };
+      return { it, inp, slot, mark, why, li: h("li", { value: n }, h("div", { html: it.q }), h("div", { class: "qb-ans" }, h("label", {}, L("Cevap ", "Answer "), inp), mark), why) };
     });
     const score = h("p", { class: "small muted qb-score" });
     // the worked solution under the group: formulas, symbols and a figure; built and typeset the first time it opens
@@ -664,7 +676,7 @@ export function qbank(ds) {
     const check = (reveal = false) => {
       let ok = 0;
       for (const r of rows) {
-        if (reveal) r.inp.value = fill(r.it.a);
+        if (reveal) r.inp.value = fill(r.it.a); // shown, not saved: a reload brings the reader's own answers back
         const good = judge(r.it.a, r.inp.value, g.list);
         if (good) ok++;
         r.mark.replaceChildren(good ? h("span", { class: "good" }, L("Doğru", "Correct")) : h("span", {}, h("span", { class: "bad" }, r.inp.value.trim() ? L("Yanlış. ", "Wrong. ") : L("Boş. ", "Empty. ")), L("Doğru cevap: ", "Right answer: "), shown(r.it.a, g.list)));
@@ -679,8 +691,8 @@ export function qbank(ds) {
       score.textContent = reveal ? L("Cevaplar yazıldı.", "The answers are filled in.") : g.pts ? L(`${rows.length} kutudan ${ok} doğru: ${ok * pt} / ${rows.length * pt} puan.`, `${ok} of ${rows.length} boxes right: ${ok * pt} / ${rows.length * pt} points.`) : L(`${rows.length} sorudan ${ok} doğru.`, `${ok} of ${rows.length} right.`);
       return [ok * pt, rows.length * pt];
     };
-    REG.push({ check, section: SECTION[ds.set] });
-    const clear = () => { for (const r of rows) { r.inp.value = ""; r.mark.replaceChildren(); r.why.hidden = true; r.inp.classList.remove("ok", "no"); } score.textContent = ""; sol.hidden = true; };
+    const clear = () => { for (const r of rows) { r.inp.value = ""; keep(r.slot, ""); r.mark.replaceChildren(); r.why.hidden = true; r.inp.classList.remove("ok", "no"); } score.textContent = ""; sol.hidden = true; };
+    REG.push({ check, clear, section: SECTION[ds.set] });
     const nums = start === n ? L(`Soru ${start}`, `Question ${start}`) : L(`Sorular ${start}–${n}`, `Questions ${start}–${n}`);
     const badge = g.pts ? `${nums} · ${L(`${(n - start + 1) * g.pts} puan`, `${(n - start + 1) * g.pts} points`)}` : nums;
     const { el, body } = frame(g.title, badge);

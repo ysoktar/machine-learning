@@ -33,6 +33,10 @@ Her hafta sayfası aynı akışı izler:
 sorular, terim provası), hiperparametre tablosu, formül kâğıdı, terim ve formül sözlüğü (terimler sayfalarda altı çizili;
 üzerine gelince tanım ve İngilizce karşılık çıkar) ve matematik ön bilgisi.
 
+**Arama ve ilerleme.** Üstteki arama (`/` ya da Ctrl+K) terimlerde, bölümlerde ve bütün sayfaların metninde arar. Ana sayfa
+kalınan yeri ve çalışılan haftaları gösterir; soru bankasına ve deneme sınavına yazılan cevaplar saklanır; ilerleme bir
+dosyayla başka bir cihaza taşınabilir. Her sayfa yazdırılabilir, formül kâğıdı iki sütunlu çıkar.
+
 **Sınavlar.** Her sınav için tek sayfa vardır. Ara sınav sayfasında kâğıdın biçimi, sık hatalar, kısa sorular
 ve örnek sınavın çözümü; final sayfasında kâğıdın biçimi, elle çözülecek kalıplar, örnek finalin çözümü ve sayaçlı, tam
 uzunlukta bir deneme bulunur.
@@ -51,7 +55,7 @@ güncellenir ve ardından `node scripts/en-ids.mjs` çalıştırılır. Kaldır�
 
 Bu resmî bir ders sitesi değildir ve ders slaytlarını içermez; anlatımlar yeniden yazılmıştır. Tarih ve kurallar için
 ders platformunu ve izlenceyi esas alın. Site statiktir, bağımlılığı yoktur; hiçbir veri tarayıcıdan çıkmaz
-(“çalıştım” işaretleri ve alıştırma skoru yalnız tarayıcının yerel deposunda).
+(“çalıştım” işaretleri, yazılan cevaplar ve alıştırma skoru yalnız tarayıcının yerel deposunda).
 
 ## Geliştirme
 
@@ -76,6 +80,7 @@ site/
   drill.html, soru-bankasi.html, hyper.html, cheatsheet.html, sozluk.html, on-bilgi.html
   css/style.css              açık/koyu tema
   js/layout.js               site haritası, menü, başlık, sınama soruları, “çalıştım” işaretleri, İngilizce terimler düğmesi
+  js/search.js, home.js      site içi arama; ana sayfadaki ilerleme, kartlar ve ilerleme dosyası
   js/widgets.js              etkileşimli araçlar ve alıştırma üreteci (<div data-widget="…">)
   js/interactive.js          sürüklenebilir noktalı araçlar (kNN, perceptron, SVM, …)
   js/figures.js              açıklayıcı SVG çizimler (<div data-widget="fig" data-fig="…">)
@@ -84,5 +89,5 @@ site/
   js/lib/ml.js               hesaplar (DOM yok, test edilir)
   js/lib/plot.js, editor.js, ui.js   grafikler, nokta düzenleyici, girdi okuma yardımcıları
 test/                        node:test (ml.test.mjs: hesaplar; site.test.mjs: yapı)
-scripts/                     build, çevrimdışı zip (offline.mjs), uygulama önbelleği (sw.mjs), eski adresler (redirects.mjs) ve yerel sunucu
+scripts/                     build, çevrimdışı zip (offline.mjs), uygulama önbelleği (sw.mjs), arama dizini (search-index.mjs, derlemede üretilir), eski adresler ve 404 (redirects.mjs) ve yerel sunucu
 ```
