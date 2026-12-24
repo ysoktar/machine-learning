@@ -1,4 +1,4 @@
-// Numbered practice (question bank) and the full-length practice final, in the five sections of the Fall 2026 final: A next step, B tables and code, C term list,
+// Numbered practice (question bank) and the full-length practice final, in the five sections of the final: A next step, B tables and code, C term list,
 // D ordering and matching, E word bank. A page places <div data-widget="qbank" data-set="next|read|terms|order|words">.
 import { h, L, LANG, frame, button } from "./lib/ui.js";
 import { typesetLater } from "./lib/tex.js";

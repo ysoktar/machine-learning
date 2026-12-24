@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Final · Machine Learning</title>
-<meta name="description" content="Final preparation: format of the Fall 2026 paper, hand-computed patterns, the sample final solved step by step and a full-length practice paper.">
+<meta name="description" content="Final preparation: format of the paper, hand-computed patterns, the sample final solved step by step and a full-length practice paper.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <body data-page="exam-final">
 <main><div class="content">
 <h1>Final</h1>
-<p class="lead">This page has everything for the final in one place: the format of the Fall 2026 paper, the patterns to solve by hand, the instructor's sample final solved step by step, and a full-length practice paper with a timer and scoring.</p>
-<div class="callout"><div class="callout-title">Check your own term</div><p>The format, scope and points below belong to Fall 2026: weeks 1–9 and 11, with the points split equally across these ten weeks; weeks 10 and 12 were not on the paper. It was on paper, 160 minutes, closed book, no calculator, with a formula page in the booklet. Your term may differ, so go by the announcement of your instructor.</p></div>
-<h2 id="sinav-kagidi">What the Fall 2026 paper looked like: five sections</h2>
+<p class="lead">This page has everything for the final in one place: the format of the paper, the patterns to solve by hand, the instructor's sample final solved step by step, and a full-length practice paper with a timer and scoring.</p>
+<p>The format follows the sample final of the course: the exam is on paper and lasts 160 minutes, with books and notes closed, no calculator, and a formula page in the booklet. Take the scope, date and rules from the announcement on the course platform.</p>
+<h2 id="sinav-kagidi">Format of the paper: five sections</h2>
 <p>Every question asks for one step or a short answer. You write the answer in the box next to the question. In Sections A and B the working you write in the solution area can earn partial credit, so show the intermediate steps there.</p>
 <div class="table-wrap"><table class="simple"><thead><tr><th>Section</th><th>What is asked?</th><th>Points</th><th>Partial credit</th></tr></thead><tbody>
 <tr><td>A</td><td><a href="soru-bankasi.html#bir-sonraki-adim">The next step of an algorithm: do the next calculation from a given state</a></td><td>48</td><td>Yes</td></tr>
@@ -39,7 +39,7 @@
 </ol>
 
 <h2 id="elle-cozulecek-kaliplar">The hand-computed patterns</h2>
-<p>The week 12 slides of Fall 2026 listed the nine patterns below explicitly. Each one is explained step by step in its week on this site and is available as unlimited questions in the practice generator.</p>
+<p>These are the nine main patterns solved by hand on the final. Each one is explained step by step in its week on this site and is available as unlimited questions in the practice generator.</p>
 <div class="table-wrap"><table class="simple compact"><thead><tr><th>#</th><th>Pattern</th><th>What is given, what do you write?</th><th>To study</th></tr></thead><tbody>
 <tr><td>1</td><td>Decision tree: entropy and information gain</td><td>A table of 7–8 examples is given; H(D), the information gain of every feature and the root are asked.</td><td><a href="w5-trees.html">Week 5</a></td></tr>
 <tr><td>2</td><td>kNN</td><td>A few points and a new point are given; the distances, the k nearest neighbours and the vote are asked.</td><td><a href="w3-knn.html">Week 3</a></td></tr>
@@ -62,10 +62,10 @@
 <tr><td>Convolution cell, output size, tensor shape</td><td>Multiply and add over a window; ⌊(n + 2p − k)/s⌋ + 1; the shape after nn.Linear</td><td><a href="w9-cnn.html">Week 9</a></td></tr>
 <tr><td>Single and complete linkage distance</td><td>The smallest and the largest distance between the members of two clusters</td><td><a href="w11-unsup.html">Week 11</a></td></tr>
 </tbody></table></div>
-<p>On top of these, the slide lists the <a href="hyper.html">hyperparameter table</a> of every week (“if X grows, what happens to bias, variance and overfitting?”) and four concepts: bias-variance, regularization, cross-validation and data leakage.</p>
+<p>On top of these, know the <a href="hyper.html">hyperparameter table</a> of every week (“if X grows, what happens to bias, variance and overfitting?”) and four key concepts: bias-variance, regularization, cross-validation and data leakage.</p>
 
 <h2 id="ornek-final">The instructor's sample final, solved step by step</h2>
-<p>To show the format of the final, the instructor shared a half-length sample final: 50 points, 80 minutes, the same five sections and the same rules. The actual exam was planned to be twice as long (100 points, 160 minutes). Below I have rewritten the data of every question; solve it yourself first, then open the solution. The two parts of a question do not depend on each other: getting (a) wrong does not affect (b).</p>
+<p>To show the format of the final, the instructor shared a half-length sample final: 50 points, 80 minutes, the same five sections and the same rules. The full exam is twice as long (100 points, 160 minutes). Below I have rewritten the data of every question; solve it yourself first, then open the solution. The two parts of a question do not depend on each other: getting (a) wrong does not affect (b).</p>
 <div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>How to write an answer in a box (the rules of the sample final)</div><ol>
 <li>Every answer goes in the box next to the question, and a correct box gets full marks whatever the working looks like.</li>
 <li>In Sections A and B every part has a dashed solution area. If the box is empty or wrong, the working there can earn partial credit, so show the intermediate steps there. In Sections C, D and E only the box is marked.</li>
@@ -192,7 +192,7 @@ print(net(x).shape)</pre></div>
 <p class="small muted">Marking: A 24 + B 9 + C 6 + D 6 + E 5 = 50. The formula page of the sample final held only the lines needed for these questions; the page of the actual exam is made for its own questions. A wider study version is on the <a href="cheatsheet.html">formula sheet</a> page.</p>
 
 <h2 id="deneme-finali">Practice final: full length, with a timer</h2>
-<p>This paper follows the Fall 2026 format: 160 minutes, five sections, 54 boxes and 100 points, from weeks 1–9 and 11. The questions differ from those of the sample final and the question bank, and the answer rules are the ones listed above. Start the timer, fill in every box and check the whole paper at the end.</p>
+<p>This paper follows the format of the final: 160 minutes, five sections, 54 boxes and 100 points, from weeks 1–9 and 11. The questions differ from those of the sample final and the question bank, and the answer rules are the ones listed above. Start the timer, fill in every box and check the whole paper at the end.</p>
 
 <div data-widget="qbank" data-set="timer"></div>
 
@@ -220,7 +220,6 @@ print(net(x).shape)</pre></div>
 <div data-widget="qbank" data-set="total"></div>
 
 <h2 id="sinav-gunu">On the day of the exam</h2>
-<p>The times and sections follow the Fall 2026 format.</p>
 <ul>
 <li><strong>Time.</strong> There are 100 points in 160 minutes, about 1.5 minutes per point. Give Section A (48 points) at most 75 minutes; if you are stuck on one box for more than 5 minutes, write your working in the solution area and move on.</li>
 <li><strong>Order.</strong> Sections C, D and E are quick and only the box is marked; finishing them first and keeping the rest of the time for the calculations is a safe plan.</li>

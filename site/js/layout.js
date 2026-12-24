@@ -33,8 +33,8 @@ const NAV_SRC = [
     { id: "cheatsheet", title: "Formül kâğıdı", desc: "Bütün formüller, log₂ ve eˣ tabloları, Türkçe–İngilizce terimler; yazdırılabilir.", en: "Formula sheet", enDesc: "Every formula, log₂ and eˣ tables, Turkish–English terms; printable." },
   ] },
   { part: "Sınavlar", en: "Exams", items: [
-    { id: "exam-midterm", title: "Ara sınav", desc: "Güz 2026 kâğıdının biçimi, sık hatalar, cevaplı kısa sorular ve örnek sınavın adım adım çözümü.", en: "Midterm", enDesc: "Format of the Fall 2026 paper, common mistakes, short questions with answers and the sample exam solved step by step." },
-    { id: "exam-final", title: "Final", desc: "Güz 2026 kâğıdının biçimi, elle çözülecek kalıplar, çözümlü örnek final ve sayaçlı, tam uzunlukta deneme.", en: "Final", enDesc: "Format of the Fall 2026 paper, hand-computed patterns, the solved sample final and a full-length practice paper with a timer." },
+    { id: "exam-midterm", title: "Ara sınav", desc: "Kâğıdın biçimi, sık hatalar, cevaplı kısa sorular ve örnek sınavın adım adım çözümü.", en: "Midterm", enDesc: "Format of the paper, common mistakes, short questions with answers and the sample exam solved step by step." },
+    { id: "exam-final", title: "Final", desc: "Kâğıdın biçimi, elle çözülecek kalıplar, çözümlü örnek final ve sayaçlı, tam uzunlukta deneme.", en: "Final", enDesc: "Format of the paper, hand-computed patterns, the solved sample final and a full-length practice paper with a timer." },
   ] },
 ];
 export const NAV = NAV_SRC.map((p) => ({ ...p, part: L(p.part, p.en), short: p.short && L(p.short, "W1–12"),
@@ -133,8 +133,8 @@ function buildPager(id) {
 }
 function buildFooter() {
   return h("footer", { class: "site-footer" },
-    h("p", {}, L("BİL/YAP 470 – BİL 570 Yapay Öğrenme dersi için bir öğrenci tarafından hazırlanmış, Güz 2026 dönemini temel alan, resmî olmayan bir çalışma sitesi. ",
-        "An unofficial study site made by a student for BİL/YAP 470 – BİL 570 Machine Learning, based on the Fall 2026 term. "),
+    h("p", {}, L("BİL/YAP 470 – BİL 570 Yapay Öğrenme dersi için bir öğrenci tarafından hazırlanmış, resmî olmayan bir çalışma sitesi. ",
+        "An unofficial study site made by a student for BİL/YAP 470 – BİL 570 Machine Learning. "),
       L("Ders slaytlarının kendisi burada yok; anlatımlar ve örnekler yeniden yazıldı, bütün sayısal çözümler sitedeki hesaplayıcılarla (ve testlerle) doğrulandı. ",
         "The course slides themselves are not here; the explanations and examples were rewritten, and every numerical solution was checked with the site's calculators (and tests). "),
       L("Kesin bilgi için ders platformunu ve izlenceyi esas alın.", "For authoritative information, go by the course platform and the syllabus.")),

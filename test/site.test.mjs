@@ -57,8 +57,8 @@ test("quizzes have a valid answer and options", () => {
 });
 
 test("nothing on the site is tied to the calendar of one term", () => {
-  // exam days, rooms and due dates of a past term mislead later students; "Fall 2026" as a source is fine
-  const dated = /\b\d{1,2} (Eylül|Ekim|Kasım|Aralık|September|October|November|December|Sep|Oct|Nov|Dec)\b|finalde (yok|var)\b|not on the final\b|data-widget="countdown"/i;
+  // exam days, rooms and due dates of a past term and the name of a term make the site look out of date
+  const dated = /\b(Güz|Bahar|Fall|Spring) 20\d\d|\bbu dönem\b|this term\b|\b\d{1,2} (Eylül|Ekim|Kasım|Aralık|September|October|November|December|Sep|Oct|Nov|Dec)\b|finalde (yok|var)\b|not on the final\b|data-widget="countdown"/i;
   for (const [p, src] of Object.entries(html)) assert.doesNotMatch(src, dated, p);
   assert.doesNotMatch(layout, dated);
 });

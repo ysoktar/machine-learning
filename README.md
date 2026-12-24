@@ -1,7 +1,7 @@
 # Yapay Öğrenme: etkileşimli ders çalışma sitesi
 
-BİL/YAP 470 – BİL 570 Yapay Öğrenme dersinin baştan sona çalışma sitesi. Güz 2026 döneminde yazıldı ve dersi sonraki
-dönemlerde alacaklar için dönemden bağımsız tutulur. Dersin 12 haftası
+BİL/YAP 470 – BİL 570 Yapay Öğrenme dersinin baştan sona çalışma sitesi. Site hiçbir döneme
+bağlı değildir. Dersin 12 haftası
 tek bir akış olarak anlatılır: her hafta bir önceki haftanın eksiğini kapatır ve bir sonrakine bağlanır. Sınavlar kâğıt
 üzerinde ve hesap makinesizdir; site bu yüzden her elle hesabı adım adım öğretir ve sınırsız alıştırma üretir.
 
@@ -33,21 +33,17 @@ Her hafta sayfası aynı akışı izler:
 sorular, terim provası), hiperparametre tablosu, formül kâğıdı, terim ve formül sözlüğü (terimler sayfalarda altı çizili;
 üzerine gelince tanım ve İngilizce karşılık çıkar) ve matematik ön bilgisi.
 
-**Sınavlar.** Her sınav için tek sayfa vardır. Ara sınav sayfasında Güz 2026 kâğıdının biçimi, sık hatalar, kısa sorular
+**Sınavlar.** Her sınav için tek sayfa vardır. Ara sınav sayfasında kâğıdın biçimi, sık hatalar, kısa sorular
 ve örnek sınavın çözümü; final sayfasında kâğıdın biçimi, elle çözülecek kalıplar, örnek finalin çözümü ve sayaçlı, tam
 uzunlukta bir deneme bulunur.
 
-1–11. hafta sayfaları Güz 2026 slaytlarından hazırlandı. 12. hafta sayfası izlencedeki konu listesine ve önceki bir
-dönemin ders notlarına dayanır.
+1–11. hafta sayfaları ders slaytlarını izler; 12. hafta sayfası izlencedeki konu listesine ve alıştırma sorularına dayanır.
 
-## Yeni bir dönem için güncelleme
+## İçerik güncelleme
 
-Sitede sınav tarihi, sınıf ya da ödev takvimi yoktur ve testler bunların geri gelmesini engeller. Dönemden döneme
-değişebilecek bilgiler yalnız şu yerlerdedir:
-
-- `exam-midterm.html` ve `exam-final.html`: “Kendi döneminizi kontrol edin” kutusu ve altındaki bölüm ve puan tablosu.
-- `index.html`: dersin hangi dönemi temel aldığını söyleyen ilk paragraf.
-- `w10-seq.html` ve `w12-rl.html`: Güz 2026 finalinin kapsamına dair küçük not.
+Sitede dönem adı, sınav tarihi, sınıf ya da ödev takvimi yoktur ve testler bunların geri gelmesini engeller. Sınavın
+biçimi değişirse yalnız `exam-midterm.html` ve `exam-final.html` sayfalarının başındaki açıklama ve bölüm tablosu
+güncellenir.
 
 Her Türkçe sayfanın yanında aynı başlıkları taşıyan bir İngilizce kopya (`<sayfa>.en.html`) vardır; ikisi birlikte
 güncellenir ve ardından `node scripts/en-ids.mjs` çalıştırılır. Kaldırılan sayfaların eski adresleri
