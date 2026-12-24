@@ -162,7 +162,7 @@ Aracı bu ifadelerle ve geçmiş final listesindekilerle deneyin: <code>(x1 ∧ 
 <p>Aşağıdaki üreteç bu haftanın hesap kalıplarından her basışta yeni bir soru üretir. Cevabı yazıp denetleyin; takılırsanız çözüm adım adım açılır.</p>
 <div data-widget="drill" data-week="8"></div>
 <h2 id="calisma-sorulari">Hocanın çalışma soruları (final hazırlığı)</h2><p class="h-en" lang="en">The instructor's practice questions (final preparation)</p>
-<p>Hocanın final için paylaştığı 8. hafta çalışma föyündeki on soru, Türkçe ve adım adım. Föyde verilen değerler: σ(1) = 0.73, σ(2) = 0.88, σ(−z) = 1 − σ(z), ln 0.27 = −1.31, ln 0.12 = −2.12. Sınavda bunlar gibi tek adımlık parçalar sorulur; burada bir sorunun şıkları birbirine bağlı olabilir.</p>
+<p>Hocanın Güz 2026 finali için paylaştığı 8. hafta çalışma föyündeki on soru, Türkçe ve adım adım. Föyde verilen değerler: σ(1) = 0.73, σ(2) = 0.88, σ(−z) = 1 − σ(z), ln 0.27 = −1.31, ln 0.12 = −2.12. Sınavda bunlar gibi tek adımlık parçalar sorulur; burada bir sorunun şıkları birbirine bağlı olabilir.</p>
 
 <div class="problem"><div class="ptitle">S1 · Step nöronlarıyla mantık</div><p>Girdiler ikilidir (0 ya da 1); step(z) = 1 eğer z &gt; 0, değilse 0. (a) Beş girdi x₁…x₅ için tek bir nöron (ağırlıklar ve eşik) yazın: “en az 3 girdi 1”, “en çok 2 girdi 1”, “tam olarak 10110 deseni”. (b) h₁ = step(x₁ + x₂ − 1.5), h₂ = step(−x₁ − x₂ + 0.5), ŷ = step(h₁ + h₂ − 0.5). Dört girdi için tabloyu doldurup mantık işlevini adlandırın. Tek nöron bunu neden hesaplayamaz? (c) Gizli birimler aynı ağırlıklarla sign birimine çevriliyor (z &gt; 0 ise +1, değilse −1). Aynı işlevi veren çıkış nöronunu yazın.</p></div>
 <details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
@@ -300,6 +300,16 @@ Aracı bu ifadelerle ve geçmiş final listesindekilerle deneyin: <code>(x1 ∧ 
 <li data-why="">Derin, sigmoid gizli katmanlı ağda (σ′ ≤ 0.25 her katmanda çarpılır)</li>
 <li data-why="Tek katmanda zincir uzun değildir.">Tek nöronlu lojistik regresyonda</li>
 <li data-why="Karar ağaçları gradyanla eğitilmez.">Derin karar ağacında</li></ol><div class="explain">Geri yayılımda her katmanda etkinleştirme türevi gradyanla çarpılır. Sigmoidin türevi en fazla 0.25 olduğu için on katmanlı bir ağda gradyan en az 0.25¹⁰ kadar küçülür ve ilk katmanlara neredeyse hiç ulaşmaz. ReLU'nun pozitif bölgedeki türevi 1 olduğu için bu sorunu büyük ölçüde gidermiştir.</div></div>
+
+<h2>Bu haftayı bitirdiniz mi? Kontrol listesi</h2><p class="h-en" lang="en">Have you finished this week? A checklist</p>
+<p>Bir maddeyi, çözümüne bakmadan kâğıtta yapabildiğinizde işaretleyin. İşaretler bu tarayıcıda saklanır.</p>
+<div data-widget="checklist" data-key="w8" data-title="8. hafta"><ul>
+<li>Küçük bir ağda ileri geçiş yapabiliyorum: her birimin z'si ve ReLU ya da sigmoid çıktısı.</li>
+<li>2-2-1 ağda δ_out, gizli δ'lar ve tek bir ağırlığın gradyanını bulabiliyorum; ölü ReLU'da gradyanın neden 0 olduğunu biliyorum.</li>
+<li>Bir ağın parametre sayısını katman katman (a·b + b) toplayabiliyorum.</li>
+<li>Step nöronuyla VE, VEYA ve “en az k” yazabiliyorum; sabırlı erken durdurmada hangi epoch'ta durulduğunu bulabiliyorum.</li>
+<li>Terimler: etkinleştirme işlevi, geri yayılım, epoch, mini yığın, momentum, Adam, doyma, ölü nöron.</li>
+</ul></div>
 
 </div></main>
 </body>

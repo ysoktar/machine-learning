@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { buildOffline, ZIP_NAME } from "./offline.mjs";
 import { writeServiceWorker } from "./sw.mjs";
 import { renderTex } from "./tex.mjs";
+import { writeRedirects } from "./redirects.mjs";
 
 const root = join(import.meta.dirname, "..");
 const out = join(root, "dist");
@@ -42,6 +43,8 @@ const zipBytes = buildOffline(root, out, stamp);
 console.log(`${ZIP_NAME}: ${(zipBytes / 1024).toFixed(0)} KB`);
 // the zip is a download for computers; the installed app does not need it offline
 console.log(`sw.js: ${writeServiceWorker(out, version, new Set([ZIP_NAME]))} files cached for offline use`);
+// after the service worker, so the stubs are neither cached nor in the zip
+console.log(`redirects: ${writeRedirects(out)} old addresses`);
 let files = 0, bytes = 0;
 (function walk(d) {
   for (const f of readdirSync(d)) {

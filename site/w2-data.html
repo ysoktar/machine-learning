@@ -19,7 +19,7 @@
 <!-- gaps -->
 <!-- clarified -->
 <h1>Veri, öznitelik ve değerlendirme</h1>
-<p class="lead">Bir model kurmadan önce veriyi hazırlamak, kurduktan sonra da ne kadar iyi olduğunu ölçmek gerekir. Bu hafta veri türlerini ve kodlamayı, ölçeklemeyi, öznitelik seçimini ve PCA ile öznitelik çıkarımını öğreniyoruz. Ardından veriyi eğitim, doğrulama ve test kümelerine ayırmayı, çapraz doğrulamayı ve karmaşıklık matrisinden F1'e, ROC-AUC'ye ve regresyon ölçütlerine kadar başarım ölçütlerini görüyoruz. Ara sınavın “kNN ve ölçütler” bölümü (17 puan) büyük ölçüde bu haftadan geliyordu.</p>
+<p class="lead">Bir model kurmadan önce veriyi hazırlamak, kurduktan sonra da ne kadar iyi olduğunu ölçmek gerekir. Bu hafta veri türlerini ve kodlamayı, ölçeklemeyi, öznitelik seçimini ve PCA ile öznitelik çıkarımını öğreniyoruz. Ardından veriyi eğitim, doğrulama ve test kümelerine ayırmayı, çapraz doğrulamayı ve karmaşıklık matrisinden F1'e, ROC-AUC'ye ve regresyon ölçütlerine kadar başarım ölçütlerini görüyoruz. Güz 2026 ara sınavının “kNN ve ölçütler” bölümü (17 puan) büyük ölçüde bu haftadan geliyordu.</p>
 <div class="bridge"><div class="bridge-title">Nereden geldik, nereye gidiyoruz?</div><p><strong>Neden bu hafta?</strong> 1. haftada öğrenmenin amacının genelleme olduğunu gördük. Ama bir modelin görmediği veride iyi olup olmadığını ölçmeden bunu bilemeyiz; verinin de önce sayıya çevrilmesi gerekir.</p><p><strong>Sırada ne var?</strong> Veriyi hazırlayıp ölçmeyi öğrendikten sonra 3. hafta ilk gerçek modelimizi (kNN) kuruyor ve modelin ne kadar esnek olması gerektiğini (yanlılık ve varyans) tartışıyor. <a href="w3-knn.html">Sonraki sayfa</a></p></div>
 <!-- enriched -->
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Sınavda bu haftadan ne çıkar?</div>
@@ -341,6 +341,17 @@
 <li data-why="">%90</li>
 <li data-why="%100 için ikinci özdeğerin 0 olması gerekirdi. Burada λ₂ = 1/3 > 0, yani PC2 yönünde de biraz yayılma var; toplam 10/3'ün 3'ünü PC1 taşır: %90.">%100</li></ol>
 <div class="explain">Açıklanan varyans oranı λ₁/(λ₁ + λ₂) formülüyle bulunur; önce özdeğerler gerekir. Kovaryans matrisinin köşegenindeki iki sayı eşit (a = 5/3) ve köşegen dışı c = 4/3 olduğu için kısa yol uygulanır: özdeğerler a + c = 3 ve a − c = 1/3. Toplam yayılma λ₁ + λ₂ = 10/3 olduğundan oran 3/(10/3) = 9/10 = %90 olur. PC1'in yönü bu durumda (1, 1)/√2, yani köşegen boyuncadır.</div></div>
+
+<h2>Bu haftayı bitirdiniz mi? Kontrol listesi</h2><p class="h-en" lang="en">Have you finished this week? A checklist</p>
+<p>Bir maddeyi, çözümüne bakmadan kâğıtta yapabildiğinizde işaretleyin. İşaretler bu tarayıcıda saklanır.</p>
+<div data-widget="checklist" data-key="w2" data-title="2. hafta"><ul>
+<li>Karışıklık matrisinden doğruluk, kesinlik, duyarlılık, özgüllük, FPR ve F1'i hesaplayabiliyorum; hangi oranın paydasının satır, hangisinin sütun olduğunu biliyorum.</li>
+<li>Birkaç skordan ROC noktalarını ve AUC'yi çift sayarak bulabiliyorum.</li>
+<li>Min-max ve z-skoru ölçeklemesini yapabiliyorum ve ölçekleyicinin yalnız eğitim verisine uydurulması gerektiğini biliyorum.</li>
+<li>MSE, RMSE, MAE ve R²'yi küçük bir tablodan hesaplayabiliyorum.</li>
+<li>İki boyutlu küçük bir veride PCA'yı (kovaryans, özdeğer, açıklanan varyans) yapabiliyorum.</li>
+<li>Terimler: sınıf dengesizliği, veri sızıntısı, eksik değer, one-hot kodlama, PCA.</li>
+</ul></div>
 
 </div></main>
 </body>

@@ -19,7 +19,7 @@
 <!-- gaps -->
 <!-- clarified -->
 <h1>Karar ağaçları</h1>
-<p class="lead">Bir karar ağacında kökten yaprağa giden her yol “eğer … ve … ise sınıf şudur” biçiminde bir kuraldır. ID3 algoritması her düğümde düzensizliği (entropiyi) en çok azaltan özniteliği seçerek bu ağacı kurar. Ara sınavın B bölümü (17 puan) ve örnek sınavın 1. sorusu <strong>6–8 satırlık bir tabloda tam ID3 hesabıydı</strong>. Puanın çoğu ara adımlardadır: tabloyu düzgün kurun, log değerlerini tablodan alıp yazın, 3 ondalık taşıyın ve son ağacı dallardaki değerlerle çizin.</p>
+<p class="lead">Bir karar ağacında kökten yaprağa giden her yol “eğer … ve … ise sınıf şudur” biçiminde bir kuraldır. ID3 algoritması her düğümde düzensizliği (entropiyi) en çok azaltan özniteliği seçerek bu ağacı kurar. Güz 2026 ara sınavının B bölümü (17 puan) ve örnek sınavın 1. sorusu <strong>6–8 satırlık bir tabloda tam ID3 hesabıydı</strong>. Puanın çoğu ara adımlardadır: tabloyu düzgün kurun, log değerlerini tablodan alıp yazın, 3 ondalık taşıyın ve son ağacı dallardaki değerlerle çizin.</p>
 <div class="bridge"><div class="bridge-title">Nereden geldik, nereye gidiyoruz?</div><p><strong>Neden bu hafta?</strong> Doğrusal modeller düz bir sınır çiziyordu. Karar ağacı veriyi soru soru bölerek her biçimde sınır çizebilir ve kararını okunur bir kural olarak verir; bedeli, derinleştikçe ezberlemesidir.</p><p><strong>Sırada ne var?</strong> Tek bir ağaç kararsızdır: veri biraz değişince bambaşka bir ağaç çıkar. 6. hafta birçok ağacı birleştirip bu kararsızlığı (varyansı) ya da yetersizliği (yanlılığı) azaltan topluluk yöntemlerini gösteriyor. <a href="w6-ensembles.html">Sonraki sayfa</a></p></div>
 <!-- enriched -->
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Sınavda bu haftadan ne çıkar?</div>
@@ -58,7 +58,7 @@
 <li>Karışık her dalda yalnız o dalın örnekleri ve <em>kalan</em> özniteliklerle 1–4'ü tekrarlayın.</li>
 <li>Ağacı çizin: düğümde öznitelik, dalda değer (ve sayılar), yaprakta sınıf. İstenirse yeni bir örneği ağaçta yürüterek sınıflayın.</li>
 </ol><p class="small">Kısa yol: bir öznitelik bütün dalları saf yapıyorsa IG = H(D) (en büyük olası); hesaplamadan kök seçilebilir, ama tabloyu yine yazın.</p></div>
-<p>Aşağıdaki araç bu adımların her birini sınavdaki tablo biçiminde gösterir. Varsayılan veri, önceki dönemin alıştırma listesindeki Boy/Saç/Göz sorusudur.</p>
+<p>Aşağıdaki araç bu adımların her birini sınavdaki tablo biçiminde gösterir. Varsayılan veri, önceki bir dönemin alıştırma listesindeki Boy/Saç/Göz sorusudur.</p>
 <div data-widget="id3"></div>
 <p><b>Kökün hesabı, sınavda yazılacağı gibi.</b> Veri (8 kişi): kısa-sarı-mavi +, uzun-sarı-kahve −, uzun-kızıl-mavi +, uzun-koyu-kahve −, kısa-koyu-mavi −, uzun-koyu-mavi −, uzun-sarı-mavi +, kısa-sarı-kahve −.</p>
 <div class="table-wrap"><table class="simple compact"><thead><tr><th>Öznitelik</th><th>Dallar: kişi sayısı (+/−) ve entropi</th><th>Ağırlıklı entropi</th><th>Kazanç</th></tr></thead><tbody>
@@ -212,6 +212,16 @@
 <li data-why="Derinlik ağacın karmaşıklığını doğrudan belirler; artırınca hem yanlılık hem varyans değişir.">Hiçbiri değişmez</li>
 <li data-why="">Yanlılık azalır, varyans ve aşırı uyum riski artar</li>
 <li data-why="Derinlik arttıkça yanlılık azalır ama varyans artar; ikisi birden azalmaz.">İkisi de azalır</li></ol><div class="explain">Derinlik arttıkça ağaç veriyi daha küçük gruplara ayırabilir ve daha karmaşık sınırlar çizebilir. Bu, eğitim verisine daha iyi uyması (yanlılığın azalması) demektir; ama aynı zamanda verideki rastlantısal ayrıntıları da öğrenmeye başlar, yani varyans ve aşırı uyum riski artar.</div></div>
+
+<h2>Bu haftayı bitirdiniz mi? Kontrol listesi</h2><p class="h-en" lang="en">Have you finished this week? A checklist</p>
+<p>Bir maddeyi, çözümüne bakmadan kâğıtta yapabildiğinizde işaretleyin. İşaretler bu tarayıcıda saklanır.</p>
+<div data-widget="checklist" data-key="w5" data-title="5. hafta"><ul>
+<li>7–8 örneklik bir tabloda H(D), her özniteliğin bilgi kazancı ve kökü bulabiliyorum.</li>
+<li>Bir düğümün Gini değerini ve bir bölmenin ağırlıklı safsızlığını hesaplayabiliyorum.</li>
+<li>Sayısal bir öznitelikte aday eşikleri (ardışık değerlerin ortası) yazabiliyorum; kazanç oranını ve budamadaki R_α'yı biliyorum.</li>
+<li>ID3 ile bütün ağacı, her düğümde yalnız o düğüme kalan örneklerle, kurabiliyorum.</li>
+<li>Terimler: entropi, bilgi kazancı, ID3, C4.5, CART, budama, yaprak.</li>
+</ul></div>
 
 </div></main>
 </body>

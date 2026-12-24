@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question bank · Machine Learning</title>
+<meta name="description" content="Numbered questions with answer checking and worked solutions: next step, tables and code, terms, ordering and matching, word bank.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="soru-bankasi">
+<main><div class="content">
+<h1>Question bank</h1>
+<p class="lead">This page has fixed, numbered questions on the topics of the course, in five kinds: calculating the next step, reading a table or code, finding a term, ordering and matching, and filling in blanks. Write your answer in the box and press <strong>Check</strong>; the right answer, the reason and a worked solution with formulas and a figure open under the question.</p>
+<p>The questions are numbered across the whole page, so you can point a friend to one. The five kinds are the five sections of the Fall 2026 final; how that paper is marked is on the <a href="exam-final.html">Final</a> page. For unlimited random questions use the <a href="drill.html">practice generator</a>.</p>
+<h2 id="bir-sonraki-adim">1. The next step</h2>
+<p>Each box asks for one step of an algorithm from a state that is fully given: the value of a metric, the weights after an update, the output of a layer or the centroids after one iteration.</p>
+<details class="aside"><summary>How to write the answer</summary><div class="body"><ul>
+<li>Write only the value that is asked for in the box; write the working in the dashed area on the paper. If the box is wrong, the working in that area may earn partial credit.</li>
+<li>A fraction and a decimal are equally accepted (1/2 = 0.5). If a decimal does not terminate, write the fraction or at least three decimals.</li>
+<li>If several values are asked for (for example (w, b)), write them in the order asked, separated by commas or spaces.</li>
+<li>The boxes of a question do not depend on each other; each starts from its own given state.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="next"></div>
+<p><strong>Common mistakes</strong></p>
+<ul>
+<li>Forgetting the minus sign in gradient descent: the update is w ← w − η · ∂L/∂w. If the gradient is negative, the weight grows.</li>
+<li>Counting y(w·x + b) = 0 as correct in the perceptron: the rule says “update if ≤ 0”, so zero is an update too.</li>
+<li>Finding the output size of a convolution and forgetting the channels: the number of channels always equals the number of filters.</li>
+<li>Moving a centroid in k-means before all assignments are done: first every point is assigned, then the centroids move once.</li>
+</ul>
+<h2 id="tablo-ve-kod-okuma">2. Reading tables and code</h2>
+<p>Each question gives a table (cross-validation results, training losses, bootstrap samples) or a few lines of Python, and you fill in one box. The arithmetic is small; the real work is reading the table or the code correctly.</p>
+<details class="aside"><summary>How to write the answer</summary><div class="body"><ul>
+<li>Each question has one box. Write in the form that is asked: a letter if a letter is asked, a number if a number is asked.</li>
+<li>Code questions give line numbers; if you are asked “which line”, write only the number.</li>
+<li>If a list is asked for “in any order”, the order does not matter, but a missing or extra element makes it wrong.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="read"></div>
+<p><strong>Common mistakes</strong></p>
+<ul>
+<li>Looking at the highest value in a single fold of cross-validation: the choice is made by the mean.</li>
+<li>Mixing up the axis order in PyTorch: an image tensor is stored as (batch, channels, height, width).</li>
+<li>Forgetting the biases when counting parameters: nn.Linear(a, b) has a · b + b parameters.</li>
+<li>Keeping the weights of the last epoch with early stopping: the weights of the epoch with the best validation loss are restored.</li>
+</ul>
+<h2 id="terim-listesi">3. Term list</h2>
+<p>Each question describes a concept in one or two sentences and you write the name or the number of the term from the list. The list has many more terms than questions, so you need to catch the key detail in the description.</p>
+<details class="aside"><summary>How to write the answer</summary><div class="body"><ul>
+<li>Only the box is graded; you do not need to write an explanation.</li>
+<li>You may write the term's name or its number. Writing the number removes the risk of a spelling mistake.</li>
+<li>A term is used at most once; if you wrote the same term for two questions, think again about one of them.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="terms"></div>
+<h3 id="terim-provasi">Term drill: a new list every round</h3>
+<p>This tool makes questions of the same kind from the whole glossary of the site: the name of the term is blanked out in the description, and you write its number or its name.</p>
+<div data-widget="termquiz"></div>
+<p><strong>Common mistakes</strong></p>
+<ul>
+<li>Mixing up precision and recall: precision asks “how many of the ones I called positive are right”, recall asks “how many of the real positives did I find”.</li>
+<li>Mixing up bagging and boosting: bagging lowers the variance with parallel trees, boosting lowers the bias with sequential learners.</li>
+<li>Mixing up padding and stride: padding keeps the size, stride shrinks it.</li>
+</ul>
+<h2 id="siralama-ve-eslestirme">4. Ordering and matching</h2>
+<p>In an ordering question the steps of an algorithm are given in a mixed order and you write the letters in the correct order in one box. In a matching question you write one letter from the options for each item.</p>
+<details class="aside"><summary>How to write the answer</summary><div class="body"><ul>
+<li>An ordering question is all or nothing: if a single letter is in the wrong place, the box earns zero.</li>
+<li>In matching each box is graded on its own. An option is used at most once and some options are not used at all.</li>
+<li>In ordering you may write the letters with or without spaces; this page accepts both.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="order"></div>
+<p><strong>Common mistakes</strong></p>
+<ul>
+<li>In ordering, place the last step first: the stopping rule or the update is usually at the end. Then work backwards.</li>
+<li>Matching logistic regression with regression because of its name: logistic regression is a classifier.</li>
+<li>Fitting the scaler before the split in a leak-free workflow: the split is always the first step.</li>
+</ul>
+<h2 id="kelime-havuzu">5. Word bank</h2>
+<p>Each sentence has one blank and you choose the number of the word that fills it from the bank. Each bank has eight words and five sentences, so three words are not used.</p>
+<details class="aside"><summary>How to write the answer</summary><div class="body"><ul>
+<li>Write only the word's number in the box. This page also accepts the word itself, but the exam asks for the number.</li>
+<li>A word is used at most once.</li>
+<li>Fill in the sentences you are sure of first; the words that are left narrow down the choices for the hard ones.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="words"></div>
+<p><strong>Common mistakes</strong></p>
+<ul>
+<li>Ignoring the grammar of the sentence: patterns such as “a ______ sample” or “the ______ loss” often give away which word fits.</li>
+<li>Mixing up similar words: entropy and Gini, prior and posterior, stride and padding.</li>
+</ul>
+</div></main>
+</body>
+</html>

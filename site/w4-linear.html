@@ -19,7 +19,7 @@
 <!-- gaps -->
 <!-- clarified -->
 <h1>Doğrusal modeller</h1>
-<p class="lead">Regresyondan sınıflandırmaya kadar bu haftaki bütün modeller aynı kalıba uyar: <span class="m">ŷ = f(wᵀx + b)</span>. Bu kalıp üzerinden en küçük kareleri, gradyan inişini, lojistik regresyonu, perceptron'u, softmax'ı ve ridge ile lasso düzenlileştirmesini öğreniyoruz. Ara sınavın C bölümünde (17 puan) <strong>bir lojistik regresyon ya da perceptron güncelleme adımı</strong> soruluyordu. Güncelleme kuralını ezbere bilin ve her satırda z'yi açıkça yazın.</p>
+<p class="lead">Regresyondan sınıflandırmaya kadar bu haftaki bütün modeller aynı kalıba uyar: <span class="m">ŷ = f(wᵀx + b)</span>. Bu kalıp üzerinden en küçük kareleri, gradyan inişini, lojistik regresyonu, perceptron'u, softmax'ı ve ridge ile lasso düzenlileştirmesini öğreniyoruz. Güz 2026 ara sınavının C bölümünde (17 puan) <strong>bir lojistik regresyon ya da perceptron güncelleme adımı</strong> soruluyordu. Güncelleme kuralını ezbere bilin ve her satırda z'yi açıkça yazın.</p>
 <div class="bridge"><div class="bridge-title">Nereden geldik, nereye gidiyoruz?</div><p><strong>Neden bu hafta?</strong> kNN veriyi saklıyor ama bir kural öğrenmiyordu. Doğrusal modeller veriyi birkaç ağırlıkla özetler: kaybı tanımlar, gradyan inişiyle küçültür ve bir karar sınırı çizer.</p><p><strong>Sırada ne var?</strong> Doğrusal model yalnız düz bir sınır çizebilir ve öznitelikleri tek tek tartar. 5. hafta, insanın soracağı türden evet/hayır sorularıyla veriyi bölen karar ağaçlarına geçiyor. <a href="w5-trees.html">Sonraki sayfa</a></p></div>
 <!-- enriched -->
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Sınavda bu haftadan ne çıkar?</div>
@@ -310,6 +310,17 @@ for t in range(2):
 <li data-why="‖w‖ = √(2² + (−1)²) = √5'tir, √3 değil; uzaklık 1/√5 ≈ 0.45.">1/√3</li>
 <li data-why="">1/√5 ≈ 0.45</li>
 <li data-why="Uzaklık |w·x + b|/‖w‖ olduğu için w ve b'yi aynı sayıyla çarpmak pay ile paydayı aynı oranda büyütür; uzaklık değişmez, belirsiz değildir.">w'nin ölçeğine bağlı olduğu için belirsiz</li></ol><div class="explain">Bir noktanın w·x + b = 0 sınırına uzaklığı |w·x + b| / ‖w‖ formülüyle bulunur. Burada w·x + b = 2·1 + (−1)·0 − 1 = 1 ve ‖w‖ = √(4 + 1) = √5 olduğundan uzaklık 1/√5 ≈ 0.45 çıkar. Paydaya ‖w‖ girdiği için sonuç w'nin ölçeğinden bağımsızdır.</div></div>
+
+<h2>Bu haftayı bitirdiniz mi? Kontrol listesi</h2><p class="h-en" lang="en">Have you finished this week? A checklist</p>
+<p>Bir maddeyi, çözümüne bakmadan kâğıtta yapabildiğinizde işaretleyin. İşaretler bu tarayıcıda saklanır.</p>
+<div data-widget="checklist" data-key="w4" data-title="4. hafta"><ul>
+<li>Doğrusal regresyonda kaybı, iki gradyanı ve bir gradyan adımından sonraki (w, b)'yi bulabiliyorum.</li>
+<li>Lojistik regresyonda z, p = σ(z), gradyan ve yeni ağırlıkları hesaplayabiliyorum.</li>
+<li>Bir perceptron yinelemesi yapabiliyorum: z ≥ 0 ise +1, hata varsa w ← w + ηyx ve b ← b + ηy.</li>
+<li>Softmax olasılıklarını ve çapraz entropiyi küçük bir örnekte hesaplayabiliyorum.</li>
+<li>Tek değişkenli en küçük kareler doğrusunu elle bulabiliyorum.</li>
+<li>Terimler: öğrenme oranı, gradyan inişi, log-loss, sigmoid, softmax, ridge, lasso.</li>
+</ul></div>
 
 </div></main>
 </body>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Machine Learning · BİL/YAP 470 study site</title>
-<meta name="description" content="An interactive study site for the whole of BİL/YAP 470 – BİL 570 Machine Learning (Fall 2026–2027): the twelve weeks explained, step-by-step calculators, solved exam questions and a practice generator.">
+<meta name="description" content="An interactive study site for the whole of BİL/YAP 470 – BİL 570 Machine Learning: the twelve weeks explained, step-by-step calculators, solved exam questions and a practice generator.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -16,70 +16,45 @@
 <body data-page="index">
 <main><div class="content">
 
-<div data-widget="countdown" data-size="big"></div>
-
 <section class="hero solo">
   <div>
     <h1>Machine Learning</h1>
     <p class="lead">This site explains the twelve weeks of the course as one connected sequence. For every calculation you do by hand in the exam there is <strong>a tool that shows and draws the steps</strong>. There are also solved exam questions and unlimited practice at the end of every week.</p>
     <div class="btn-row" style="margin-top:1rem">
       <a class="btn primary" href="w1-intro.html">Start with week 1 →</a>
-      <a class="btn" href="final-hazirlik.html">Final preparation</a>
-      <a class="btn" href="sample-final.html">Sample final</a>
-      <a class="btn" href="deneme-final.html">Practice final</a>
-      <a class="btn" href="exam-final.html">Final exam guide</a>
       <a class="btn" href="drill.html">Practice generator</a>
-      <!-- online-only --><a class="btn" href="#indir">Install on your phone</a><!-- /online-only -->
+      <a class="btn" href="exam-midterm.html">Midterm</a>
+      <a class="btn" href="exam-final.html">Final</a>
+      <!-- online-only --><a class="btn" href="#indir">Install or download</a><!-- /online-only -->
     </div>
   </div>
 </section>
 
 
 
-<h2 id="sinav-tarihleri-ve-kapsamlari">Exam dates and scope</h2>
-<div class="table-wrap"><table class="simple">
-  <thead><tr><th>Exam</th><th>Date</th><th>Weight</th><th>Scope and format</th></tr></thead>
-  <tbody>
-    <tr class="hl"><td><strong>Midterm</strong></td><td>Mon 9 November 2026, 16:30 (class time)</td><td>30%</td><td>Weeks 1–7. On paper, closed book and notes, no electronic devices. Building models by hand on small data sets, plus short 4-point concept questions. <a href="exam-midterm.html">Guide</a></td></tr>
-    <tr><td><strong>Final</strong></td><td>Thursday 17 December, 14:50–17:30 (rooms 204, 205, 206)</td><td>40%</td><td>Weeks 1–9 and 11; weeks 10 and 12 are not on the exam. Five sections, each question is one step or a short answer; the formula sheet is in the booklet. <a href="exam-final.html">Guide</a></td></tr>
-  </tbody>
-</table></div>
-<p class="small muted">Other components: weekly labs U1–U10 (15%, none dropped) and a staged project (15%: proposal 2%, interim report 3% · 20 November, video 5% · 4 December, IEEE final report 5% · 7 December). Not handing in the final report also means failing the course.</p>
+<h2 id="dersi-bu-donem-aliyorsaniz">If you are taking the course this term</h2>
+<p>The site was written during Fall 2026 and follows the topic order, notation and exam format of that term. The explanations, calculations and tools do not depend on the term. The scope of the exams, the points, the dates and the assignments can change, so take those from the course platform and the syllabus of your own term.</p>
 
-<h2 id="dersin-haftalik-plani-ve-konulari">Weekly plan and topics</h2>
-<p>The pages follow the order of the weeks. Each page has a short explanation, an interactive tool for the calculation patterns asked in the exam (change the values and the table recomputes itself), common mistakes, that week's hyperparameter rows and check questions.</p>
+<h2 id="bu-siteyle-nasil-calismali">How to study with this site</h2>
+<h3 id="donem-boyunca">During the term</h3>
+<ol>
+  <li>Read the page of the week after the lecture. The table at the top shows the kinds of question the week produces, and the box below it sums up the page in five sentences.</li>
+  <li>Change the numbers in the tools and follow the steps; then solve the problems on paper before opening their solutions.</li>
+  <li>Tick the checklist at the end of the page. What is left unticked is what you should ask in class or practise in the <a href="drill.html">generator</a>.</li>
+</ol>
+<h3 id="sinavdan-once">Before an exam</h3>
+<ol>
+  <li>Open the <a href="exam-midterm.html">Midterm</a> or <a href="exam-final.html">Final</a> page and solve the sample paper against the clock. The sections where you lose points tell you where to work.</li>
+  <li>Return to the week pages only for those topics and solve a few questions of the same kind in the <a href="drill.html">generator</a> or the <a href="soru-bankasi.html">question bank</a>.</li>
+  <li>At the end, fill in the <a href="hyper.html">hyperparameter table</a> and look over the <a href="cheatsheet.html">formula sheet</a>.</li>
+</ol>
+<p>If symbols, logarithms, derivatives or probability feel rusty, start with the <a href="on-bilgi.html">maths background</a>. A term you do not know is explained when you point at its underlined name, or in the <a href="sozluk.html">glossary</a>.</p>
+
+<h2 id="butun-sayfalar">All pages</h2>
+<p>The topics follow the order of the course, and each week builds on the one before. In Fall 2026 the midterm came after week 7 and the final after week 12.</p>
 <div class="cards" id="parts"></div>
 
-<h2 id="guncel-haftalik-takvim-hangi-gun-ne-islenecek">Current weekly calendar: what is covered on which day?</h2>
-<div class="table-wrap"><table class="simple compact">
-  <thead><tr><th>Week</th><th>Dates</th><th>Topic</th><th>Lab (due Wednesday 23:59)</th></tr></thead>
-  <tbody>
-    <tr><td>1 <span class="fin-tag in">on final</span></td><td>14–18 Sep</td><td><a href="w1-intro.html">Introduction and basic concepts</a></td><td>— (U1: Sunday 27 Sep)</td></tr>
-    <tr><td>2 <span class="fin-tag in">on final</span></td><td>21–25 Sep</td><td><a href="w2-data.html">Data, features and evaluation</a></td><td>U1 data and evaluation · 27 Sep</td></tr>
-    <tr><td>3 <span class="fin-tag in">on final</span></td><td>28 Sep–2 Oct</td><td><a href="w3-knn.html">Supervised learning, kNN, model selection</a></td><td>U2 kNN · 7 Oct; project proposal 2 Oct</td></tr>
-    <tr><td>4 <span class="fin-tag in">on final</span></td><td>5–9 Oct</td><td><a href="w4-linear.html">Linear models</a></td><td>U3 · 14 Oct</td></tr>
-    <tr><td>5 <span class="fin-tag in">on final</span></td><td>12–16 Oct</td><td><a href="w5-trees.html">Decision trees</a></td><td>U4 · 21 Oct</td></tr>
-    <tr><td>6 <span class="fin-tag in">on final</span></td><td>19–23 Oct</td><td><a href="w6-ensembles.html">Ensemble methods</a></td><td>U5 · 28 Oct</td></tr>
-    <tr><td>7 <span class="fin-tag in">on final</span></td><td>26–30 Oct</td><td><a href="w7-svm.html">Support vector machines</a></td><td>U6 · 4 Nov</td></tr>
-    <tr><td>8 <span class="fin-tag in">on final</span></td><td>2–6 Nov</td><td><a href="w8-nn.html">Neural networks</a> (two normal lectures, no exam)</td><td>U7 MLP · <strong>18 Nov</strong></td></tr>
-    <tr><td>9 <span class="fin-tag in">on final</span></td><td>9–13 Nov</td><td><strong>MIDTERM 9 Nov 16:30</strong>; <a href="w9-cnn.html">deep learning in practice and CNNs</a></td><td>U8 · 25 Nov; project interim report 20 Nov</td></tr>
-    <tr class="fin-off"><td>10 <span class="fin-tag out">not on final</span></td><td>16–20 Nov</td><td><a href="w10-seq.html">RNN/LSTM, attention, Transformer, embeddings, LLMs</a></td><td>U9 · 2 Dec</td></tr>
-    <tr><td>11 <span class="fin-tag in">on final</span></td><td>23–27 Nov</td><td><a href="w11-unsup.html">Unsupervised and probabilistic learning (k-means, GMM/EM, Naive Bayes)</a></td><td>U10 · 9 Dec</td></tr>
-    <tr class="fin-off"><td>12 <span class="fin-tag out">not on final</span></td><td>30 Nov–4 Dec</td><td><a href="w12-rl.html">Reinforcement learning, trustworthy ML</a>, project presentations</td><td>Project video 4 Dec</td></tr>
-    <tr class="hl"><td>Final</td><td>Thu 17 Dec 14:50</td><td><a href="exam-final.html">Final exam</a> (weeks 1–9 and 11)</td><td>Video and final report 18 Dec</td></tr>
-  </tbody>
-</table></div>
-
-<h2 id="finale-nasil-calismali">How to study for the final</h2>
-<p>The final is on <strong>Thursday 17 December, 14:50–17:30</strong>. It covers weeks 1–9 and 11; weeks 10 and 12 are not on the exam. There are five sections: the algorithm's next step (48), reading a table or code (18), a term list (12), ordering and matching (12) and a word bank (10).</p>
-<ol>
-  <li>Read the exam rules in the <a href="exam-final.html">final exam guide</a> and solve the instructor's sample final against the clock; the step-by-step solutions are there.</li>
-  <li>Review weeks 8, 9 and 11, taught after the midterm, on the <a href="vize-sonrasi.html">Topics after the midterm</a> page, then solve the instructor's practice questions on those weeks' pages.</li>
-  <li>Work through the week-by-week checklist on <a href="final-hazirlik.html">Final preparation</a>; do not forget weeks 1–7, since the points are split equally across ten weeks.</li>
-  <li>On the last evening, play the section C term drill, fill in the <a href="hyper.html">hyperparameter table</a> once (skip weeks 10 and 12) and look over the <a href="cheatsheet.html">formula sheet</a>.</li>
-</ol>
-
-<h2 id="bu-site-nasil-kullanilir">How to use this site</h2>
+<h2 id="araclar-isaretler-ve-indirme">Tools, marks and download</h2>
 <div class="two-col">
   <div>
     <h3 id="alistirma-ve-tekrar-araclari">Practice and review tools</h3>
@@ -110,8 +85,10 @@
   for (const p of NAV) for (const it of p.items.filter((x) => x.id !== "index")) {
     const a = document.createElement("a");
     a.className = "card"; a.href = href(it.id);
-    a.innerHTML = `<div class="card-top"><span>${p.part}</span><span>${it.week ? "Week " + it.week : ""}</span></div><h3 id="bolum"></h3><p></p>`;
-    a.querySelector("h3").textContent = it.title; a.querySelector("p").textContent = it.desc;
+    a.innerHTML = `<div class="card-top"><span>${p.part}</span><span>${it.week ? "Week " + it.week : ""}</span></div>`;
+    const title = document.createElement("h3"), desc = document.createElement("p");
+    title.textContent = it.title; desc.textContent = it.desc;
+    a.append(title, desc);
     parts.append(a);
   }
 </script>

@@ -19,7 +19,7 @@
 <!-- gaps -->
 <!-- clarified -->
 <h1>Destek vektör makineleri</h1>
-<p class="lead">Ayrılabilir bir veride iki sınıfı ayıran sonsuz sayıda doğru vardır; SVM bunların içinden en geniş “sokağı” açanı seçer. Bu hafta marjı ve destek vektörlerini, 2B'de w ile b'nin elle nasıl bulunduğunu, yumuşak marjı ve C parametresini, menteşe kaybını ve çekirdek hilesini öğreniyoruz. Ara sınavın E bölümünde (17 puan) <strong>2B'de destek vektörlerini bulup w ile b'yi hesaplamanız</strong> isteniyordu.</p>
+<p class="lead">Ayrılabilir bir veride iki sınıfı ayıran sonsuz sayıda doğru vardır; SVM bunların içinden en geniş “sokağı” açanı seçer. Bu hafta marjı ve destek vektörlerini, 2B'de w ile b'nin elle nasıl bulunduğunu, yumuşak marjı ve C parametresini, menteşe kaybını ve çekirdek hilesini öğreniyoruz. Güz 2026 ara sınavının E bölümünde (17 puan) <strong>2B'de destek vektörlerini bulup w ile b'yi hesaplamanız</strong> isteniyordu.</p>
 <div class="bridge"><div class="bridge-title">Nereden geldik, nereye gidiyoruz?</div><p><strong>Neden bu hafta?</strong> 4. haftada doğrusal sınırlar çizdik ama veriyi ayıran sonsuz sayıda doğrudan hangisini seçeceğimizi söylemedik. SVM en geniş sokağı açan doğruyu seçer ve çekirdeklerle eğri sınırlara genişler.</p><p><strong>Sırada ne var?</strong> SVM'de doğrusal olmayan sınır için çekirdeği biz seçeriz. 8. hafta, öznitelikleri ve sınırı veriden kendisi öğrenen yapay sinir ağlarına geçiyor. <a href="w8-nn.html">Sonraki sayfa</a></p></div>
 <!-- enriched -->
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>Sınavda bu haftadan ne çıkar?</div>
@@ -233,6 +233,17 @@
 <li data-why="VC boyutu için bütün nokta kümelerinin değil, en az bir nokta kümesinin parçalanabilmesi yeter. 4 noktada böyle bir küme hiç yoktur.">Bütün 4'lü kümeler doğrusal olduğu için</li>
 <li data-why="VC boyutu parametre sayısına eşit olmak zorunda değildir. Düzlemdeki doğruların 3 parametresi (w₁, w₂, b) vardır ve VC boyutu 3'tür; ama bu genel bir kural değildir.">Doğrunun 2 parametresi olduğu için</li>
 <li data-why="">Hiçbir 4 nokta kümesi parçalanamaz: örn. çaprazlar aynı sınıf (XOR) etiketlemesi tek doğruyla ayrılmaz</li></ol><div class="explain">Bir model ailesinin VC boyutu, her türlü etiketlemesini ayırabildiği en büyük nokta kümesinin boyudur. Düzlemdeki doğrular, aynı doğru üzerinde olmayan 3 noktanın bütün 8 etiketlemesini ayırabilir. Ama 4 nokta nasıl yerleştirilirse yerleştirilsin, en az bir etiketleme tek doğruyla ayrılamaz; örneğin dörtgenin çapraz köşelerine aynı etiket verilirse (XOR). Bu yüzden VC boyutu 3'tür.</div></div>
+
+<h2>Bu haftayı bitirdiniz mi? Kontrol listesi</h2><p class="h-en" lang="en">Have you finished this week? A checklist</p>
+<p>Bir maddeyi, çözümüne bakmadan kâğıtta yapabildiğinizde işaretleyin. İşaretler bu tarayıcıda saklanır.</p>
+<div data-widget="checklist" data-key="w7" data-title="7. hafta"><ul>
+<li>Düzlemdeki iki sınıftan destek vektörlerini seçip w, b ve marj genişliğini (2/‖w‖) bulabiliyorum.</li>
+<li>Bir noktanın f(x)'ini, sınıra uzaklığını ve menteşe kaybını hesaplayabiliyorum.</li>
+<li>Büyük ve küçük C'nin marja ve ihlallere etkisini açıklayabiliyorum.</li>
+<li>Yalnızca noktalar verildiğinde en yakın zıt çiftten başlayıp y·f ≥ 1 denetimiyle çözüme ulaşabiliyorum.</li>
+<li>İki nokta için polinom ve RBF çekirdek değerini hesaplayabiliyorum.</li>
+<li>Terimler: marj, destek vektörü, yumuşak marj, çekirdek hilesi, RBF.</li>
+</ul></div>
 
 </div></main>
 </body>

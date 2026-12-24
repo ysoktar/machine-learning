@@ -17,7 +17,7 @@
 <main><div class="content">
 
 <h1>Linear models</h1>
-<p class="lead">From regression to classification, every model this week follows the same pattern: <span class="m">ŷ = f(wᵀx + b)</span>. Through this pattern we learn least squares, gradient descent, logistic regression, the perceptron, softmax, and ridge and lasso regularization. Part C of the midterm (17 points) asked for <strong>one update step of logistic regression or the perceptron</strong>. Know the update rule by heart and write z explicitly on every row.</p>
+<p class="lead">From regression to classification, every model this week follows the same pattern: <span class="m">ŷ = f(wᵀx + b)</span>. Through this pattern we learn least squares, gradient descent, logistic regression, the perceptron, softmax, and ridge and lasso regularization. Part C of the Fall 2026 midterm (17 points) asked for <strong>one update step of logistic regression or the perceptron</strong>. Know the update rule by heart and write z explicitly on every row.</p>
 <div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> kNN stored the data but did not learn a rule. Linear models summarize the data with a few weights: they define a loss, reduce it with gradient descent, and draw a decision boundary.</p><p><strong>What comes next?</strong> A linear model can only draw a straight boundary and weighs the features one by one. Week 5 moves on to decision trees, which split the data with yes/no questions of the kind a person would ask. <a href="w5-trees.html">Next page</a></p></div>
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
 <p class="small"><b>How to use this table:</b> skim it before reading the page, because it tells you what to focus on. It is fine if you do not know the terms yet; come back at the end of the page and check whether you can do every row yourself.</p>
@@ -306,6 +306,17 @@ for t in range(2):
 <li data-why="‖w‖ = √(2² + (−1)²) = √5, not √3; the distance is 1/√5 ≈ 0.45.">1/√3</li>
 <li data-why="">1/√5 ≈ 0.45</li>
 <li data-why="Since the distance is |w·x + b|/‖w‖, multiplying w and b by the same number enlarges the numerator and the denominator by the same factor; the distance does not change, so it is not undetermined.">Undetermined because it depends on the scale of w</li></ol><div class="explain">The distance of a point from the boundary w·x + b = 0 is found with the formula |w·x + b| / ‖w‖. Here w·x + b = 2·1 + (−1)·0 − 1 = 1 and ‖w‖ = √(4 + 1) = √5, so the distance is 1/√5 ≈ 0.45. Since ‖w‖ is in the denominator, the result does not depend on the scale of w.</div></div>
+
+<h2 id="bu-haftayi-bitirdiniz-mi-kontrol-listesi">Have you finished this week? A checklist</h2>
+<p>Tick an item when you can do it on paper without looking at the solution. The ticks are kept in this browser.</p>
+<div data-widget="checklist" data-key="w4-en" data-title="Week 4"><ul>
+<li>For linear regression I can find the loss, the two gradients and (w, b) after one gradient step.</li>
+<li>For logistic regression I can compute z, p = σ(z), the gradient and the new weights.</li>
+<li>I can do one perceptron iteration: +1 if z ≥ 0, and on a mistake w ← w + ηyx and b ← b + ηy.</li>
+<li>I can compute softmax probabilities and the cross-entropy on a small example.</li>
+<li>I can find the one-variable least-squares line by hand.</li>
+<li>Terms: learning rate, gradient descent, log-loss, sigmoid, softmax, ridge, lasso.</li>
+</ul></div>
 
 </div></main>
 

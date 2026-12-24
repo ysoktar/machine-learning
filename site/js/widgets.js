@@ -960,24 +960,17 @@ export const HYPER = L(HYPER_TR, HYPER_EN);
 W.hyper = (ds) => {
   const { el, body } = frame(L("“X artarsa?” alıştırması", "“What if X increases?” practice"), L("Alıştırma", "Practice"));
   const models = ml.uniq(HYPER.map((r) => r.m));
-  const offM = (m) => /^(RNN|Pekiştirmeli|Reinforcement)/.test(m);
-  const filt = select("model ", [["", L("hepsi (önce finaldekiler)", "all (final topics first)")], ["final", L("yalnızca finaldekiler", "only final topics")], ...models.map((m) => [m, offM(m) ? `${m}${L(" (finalde yok)", " (not on final)")}` : m])], ds.model || "");
+  const filt = select("model ", [["", L("hepsi", "all")], ...models.map((m) => [m, m])], ds.model || "");
   const out = outBox();
   const opts = [["", "?"], ["↑", L("artar ↑", "increases ↑")], ["↓", L("azalır ↓", "decreases ↓")], ["=", L("değişmez =", "unchanged =")]];
   body.append(h("p", { class: "field-hint" }, L("Her satırda yanlılık, varyans ve aşırı uyum riskini seçin, sonra denetleyin. Kural: model esnekleşiyorsa yanlılık düşer, varyans ve risk yükselir; katılaşıyorsa tersi.", "In each row choose bias, variance and overfitting risk, then check. The rule: if the model gets more flexible, bias falls and variance and risk rise; if it gets stiffer, the opposite.")),
     h("div", { class: "controls" }, filt.label, button(L("Denetle", "Check"), () => check(), "primary"), button(L("Cevapları göster", "Show the answers"), () => check(true)), button(L("Sıfırla", "Reset"), () => draw())), out);
   let rows = [];
   const draw = () => {
-    const sel = HYPER.filter((r) => (filt.get() === "final" ? !offM(r.m) : !filt.get() || r.m === filt.get()))
-      .sort((a, b) => offM(a.m) - offM(b.m));
+    const sel = HYPER.filter((r) => !filt.get() || r.m === filt.get());
     rows = sel.map((r) => ({ r, s: [0, 1, 2].map(() => h("select", {}, opts.map(([v, t]) => h("option", { value: v }, t)))), why: h("td", { class: "small muted" }), tr: null }));
-    const group = (t, out) => h("tr", { class: "hp-group" + (out ? " out" : "") }, h("th", { colspan: 5 }, t));
-    const split = rows.some((x) => offM(x.r.m)) && rows.some((x) => !offM(x.r.m));
-    const tb = h("tbody", {}, rows.flatMap((x, i) => [
-      split && i === 0 ? group(L("Finalde çıkan konular (1–9. ve 11. hafta)", "Topics on the final (weeks 1–9 and 11)")) : null,
-      split && offM(x.r.m) && !offM(rows[i - 1].r.m) ? group(L("Finalde çıkmayan konular (10. ve 12. hafta): sınavdan önce bunlara vakit ayırmayın", "Topics not on the final (weeks 10 and 12): do not spend time on these before the exam"), true) : null,
-      (x.tr = h("tr", { class: "hp-row" }, h("td", {}, h("span", { class: "muted small" }, x.r.m + " · "), x.r.hp, offM(x.r.m) ? [" ", h("span", { class: "fin-tag out" }, L("finalde yok", "not on final"))] : null), ...x.s.map((s, i) => h("td", { "data-label": [L("Yanlılık", "Bias"), L("Varyans", "Variance"), L("Aşırı uyum riski", "Overfitting risk")][i] }, s)), x.why)),
-    ].filter(Boolean)));
+    const tb = h("tbody", {}, rows.map((x) =>
+      (x.tr = h("tr", { class: "hp-row" }, h("td", {}, h("span", { class: "muted small" }, x.r.m + " · "), x.r.hp), ...x.s.map((s, i) => h("td", { "data-label": [L("Yanlılık", "Bias"), L("Varyans", "Variance"), L("Aşırı uyum riski", "Overfitting risk")][i] }, s)), x.why))));
     put(out, h("div", { class: "table-wrap" }, h("table", { class: "simple hp-table" }, h("thead", {}, h("tr", {}, h("th", {}, L("Arttıkça…", "As it increases…")), h("th", {}, L("Yanlılık", "Bias")), h("th", {}, L("Varyans", "Variance")), h("th", {}, L("Aşırı uyum riski", "Overfitting risk")), h("th", {}, L("Neden", "Why")))), tb)), h("p", { class: "hp-score" }));
   };
   const check = (reveal = false) => {
@@ -1358,14 +1351,13 @@ const GEN = {
   } },
 };
 W.drill = (ds) => {
-  const scope = ds.week ? ds.week.split(",") : ds.set === "final" ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "11"] : null;
-  const { el, body } = frame(scope ? L(`Sınırsız alıştırma: ${ds.week ? ds.week.replace(/,/g, ", ") + ". hafta" : "finaldeki haftalar"}`, `Unlimited practice: ${ds.week ? "week " + ds.week.replace(/,/g, ", ") : "the weeks in the final"}`) : L("Alıştırma üreteci", "Practice generator"), L("Alıştırma", "Practice"));
-  const types = Object.entries(GEN).filter(([, g]) => !scope || scope.includes(String(g.wk)));
+  const scope = ds.week ? ds.week.split(",") : null;
+  const { el, body } = frame(scope ? L(`Sınırsız alıştırma: ${ds.week.replace(/,/g, ", ")}. hafta`, `Unlimited practice: week ${ds.week.replace(/,/g, ", ")}`) : L("Alıştırma üreteci", "Practice generator"), L("Alıştırma", "Practice"));
+  const types = Object.entries(GEN).filter(([, g]) => !scope || scope.includes(String(g.wk))).sort(([, a], [, b]) => a.wk - b.wk);
   const skey = "drill-type" + (scope ? scope.join("") : "");
   const saved = store.get(skey, "any");
-  const off = (g) => g.wk === 10 || g.wk === 12;
-  const mixed = scope ? [["any", L("karışık", "mixed")]] : [["final", L("karışık: yalnız finaldeki haftalar", "mixed: final weeks only")], ["any", L("karışık: bütün haftalar (10 ve 12 dahil)", "mixed: all weeks (10 and 12 included)")]];
-  const typ = select(L("soru türü ", "question type "), [...mixed, ...types.map(([k, g]) => [k, scope ? g.title : `${g.title}${off(g) ? L(" (finalde yok)", " (not on final)") : ""}`])], ds.type || (types.some(([k]) => k === saved) || saved === "final" ? saved : scope ? "any" : "final"));
+  const typ = select(L("soru türü ", "question type "), [["any", scope ? L("karışık", "mixed") : L("karışık: bütün haftalar", "mixed: all weeks")],
+    ...types.map(([k, g]) => [k, scope ? g.title : `${L("H", "W")}${g.wk} · ${g.title}`])], ds.type || (types.some(([k]) => k === saved) ? saved : "any"));
   const seedIn = h("input", { type: "number", value: Math.floor(Math.random() * 99999), style: { width: "6.5rem" } });
   const out = outBox();
   let stats = store.get("drill-stats", { ok: 0, all: 0 });
@@ -1376,8 +1368,7 @@ W.drill = (ds) => {
     store.set(skey, typ.get());
     const seed = Number(seedIn.value) || 1;
     const R = ml.rng(seed);
-    const pool = typ.get() === "final" ? types.filter(([, g]) => !off(g)) : types;
-    const key = typ.get() === "any" || typ.get() === "final" ? pool[seed % pool.length][0] : typ.get();
+    const key = typ.get() === "any" ? types[seed % types.length][0] : typ.get();
     const g = GEN[key];
     const p = g.make(R);
     const inputs = p.fields.map((fl) => ({ fl, input: h("input", { type: "text", inputmode: "decimal", "aria-label": fl.label }) }));
@@ -1405,24 +1396,6 @@ W.drill = (ds) => {
   paintScore();
   gen();
   return el;
-};
-
-// ======================================================================= index
-W.countdown = (ds) => {
-  const box = h("div", { class: ds.size === "big" ? "countdown big" : "countdown" });
-  // the final period opens on 7 December; the exact exam slot comes from the academic calendar
-  const target = new Date("2026-12-17T14:50:00+03:00"), end = new Date("2026-12-17T17:30:00+03:00");
-  const paint = () => {
-    const now = new Date(), ms = target - now;
-    if (ms <= 0) { box.replaceChildren(h("div", { class: "label" }, now < end ? L("Final sürüyor", "The final is under way") : L("Final bitti", "The final is over")), h("div", { class: "when" }, L("17 Aralık 2026 Perşembe, 14:50–17:30", "Thursday 17 December 2026, 14:50–17:30")), h("p", { class: "small" }, L("Kesin sınav günü ve saati için akademik takvime ve ders platformuna bakın.", "Check the academic calendar and the course platform for the exact exam day and time."))); return; }
-    const d = Math.floor(ms / 864e5), hh = Math.floor((ms % 864e5) / 36e5), mm = Math.floor((ms % 36e5) / 6e4), ss = Math.floor((ms % 6e4) / 1e3);
-    box.replaceChildren(h("div", { class: "label" }, L("Finale kalan", "Time to the final")), h("div", { class: "when" }, L("17 Aralık 2026 Perşembe, 14:50–17:30 · 204, 205 ve 206 numaralı sınıflar", "Thursday 17 December 2026, 14:50–17:30 · rooms 204, 205 and 206")),
-      h("div", { class: "digits" }, [[d, L("gün", "days")], [hh, L("saat", "hours")], [mm, L("dakika", "minutes")], [ss, L("saniye", "seconds")]].map(([v, l]) => h("div", {}, h("b", {}, String(v).padStart(2, "0")), h("span", {}, l)))),
-      h("p", { class: "small muted", style: { margin: "0.6rem 0 0" } }, L("Sınav kâğıt üzerinde yapılır ve 1–9. ile 11. haftaları kapsar. Hesap makinesi kullanılmaz; formül sayfası kitapçıktadır.", "The exam is on paper and covers weeks 1–9 and 11. No calculator is allowed; the formula sheet is in the booklet.")));
-  };
-  paint();
-  setInterval(paint, 1000);
-  return box;
 };
 
 
@@ -2217,12 +2190,12 @@ W.threshplay = I.threshplay;
 W.adaboost = I.adaboost;
 W.qbank = qbank;
 
-// Section C rehearsal: a definition from the glossary with the term masked, answered by its number in a longer term list.
+// Term drill: a definition from the glossary with the term masked, answered by its number in a longer term list.
 W.termquiz = (ds) => {
-  const weeks = (ds.weeks || "1,2,3,4,5,6,7,8,9,11").split(",").map(Number);
+  const weeks = (ds.weeks || "1,2,3,4,5,6,7,8,9,10,11,12").split(",").map(Number);
   // on English pages the English name and definition are used; the Turkish matcher is turned off
   const pool = TERMS.map((t) => (LANG === "en" ? { ...t, term: t.termEn || t.term, def: t.defEn || t.def, match: "(?!)" } : t)).filter((t) => weeks.includes(t.week) && t.def.length > 50);
-  const { el, body } = frame(L("C bölümü provası: tarifinden terimi bul", "Section C rehearsal: find the term from its description"), L("Alıştırma", "Practice"));
+  const { el, body } = frame(L("Terim provası: tarifinden terimi bul", "Term drill: find the term from its description"), L("Alıştırma", "Practice"));
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const mask = (t) => {

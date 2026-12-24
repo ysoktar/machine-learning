@@ -19,7 +19,7 @@
 <!-- gaps -->
 <!-- clarified -->
 <h1>Decision trees</h1>
-<p class="lead">In a decision tree, every path from the root to a leaf is a rule of the form “if … and … then the class is this”. The ID3 algorithm builds the tree by choosing, at every node, the attribute that reduces the disorder (the entropy) the most. Section B of the midterm (17 points) and question 1 of the sample exam were <strong>a full ID3 computation on a table of 6–8 rows</strong>. Most of the points are in the intermediate steps: set up the table properly, take the log values from the table and write them down, carry 3 decimals, and draw the final tree with the values on the branches.</p>
+<p class="lead">In a decision tree, every path from the root to a leaf is a rule of the form “if … and … then the class is this”. The ID3 algorithm builds the tree by choosing, at every node, the attribute that reduces the disorder (the entropy) the most. Section B of the Fall 2026 midterm (17 points) and question 1 of the sample exam were <strong>a full ID3 computation on a table of 6–8 rows</strong>. Most of the points are in the intermediate steps: set up the table properly, take the log values from the table and write them down, carry 3 decimals, and draw the final tree with the values on the branches.</p>
 <div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> Linear models drew a straight boundary. A decision tree splits the data question by question, so it can draw a boundary of any shape and gives its decision as a readable rule; the price is that it memorizes as it gets deeper.</p><p><strong>What comes next?</strong> A single tree is unstable: when the data changes a little, a completely different tree comes out. Week 6 shows ensemble methods, which combine many trees and reduce this instability (the variance) or this weakness (the bias). <a href="w6-ensembles.html">Next page</a></p></div>
 <!-- enriched -->
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
@@ -212,6 +212,16 @@
 <li data-why="The depth directly sets the complexity of the tree; increasing it changes both the bias and the variance.">Nothing changes</li>
 <li data-why="">The bias decreases, and the variance and the overfitting risk increase</li>
 <li data-why="As the depth grows the bias decreases but the variance increases; they do not both decrease.">Both decrease</li></ol><div class="explain">As the depth grows, the tree can split the data into smaller groups and draw more complex boundaries. This means it fits the training data better (the bias decreases); but it also starts to learn the random details in the data, so the variance and the overfitting risk increase.</div></div>
+
+<h2 id="bu-haftayi-bitirdiniz-mi-kontrol-listesi">Have you finished this week? A checklist</h2>
+<p>Tick an item when you can do it on paper without looking at the solution. The ticks are kept in this browser.</p>
+<div data-widget="checklist" data-key="w5-en" data-title="Week 5"><ul>
+<li>On a table of 7–8 examples I can find H(D), the information gain of every feature, and the root.</li>
+<li>I can compute the Gini value of a node and the weighted impurity of a split.</li>
+<li>I can write the candidate thresholds of a numeric feature (midpoints of consecutive values); I know the gain ratio and R_α in pruning.</li>
+<li>I can build the whole tree with ID3, using at each node only the examples that reach it.</li>
+<li>Terms: entropy, information gain, ID3, C4.5, CART, pruning, leaf.</li>
+</ul></div>
 
 </div></main>
 

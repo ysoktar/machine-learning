@@ -56,20 +56,31 @@ test("quizzes have a valid answer and options", () => {
   }
 });
 
-test("the midterm date is the updated one everywhere", () => {
-  for (const [p, src] of Object.entries(html)) assert.doesNotMatch(src, /2 Kasım'da yapılacak|ara sınav 2 Kasım/i, p);
-  assert.match(layout, /2026-11-09T16:30:00\+03:00/);
+test("nothing on the site is tied to the calendar of one term", () => {
+  // exam days, rooms and due dates of a past term mislead later students; "Fall 2026" as a source is fine
+  const dated = /\b\d{1,2} (Eylül|Ekim|Kasım|Aralık|September|October|November|December|Sep|Oct|Nov|Dec)\b|finalde (yok|var)\b|not on the final\b|data-widget="countdown"/i;
+  for (const [p, src] of Object.entries(html)) assert.doesNotMatch(src, dated, p);
+  assert.doesNotMatch(layout, dated);
 });
 
-// English copies: <id>.en.html next to <id>.html, listed in EN_READY, with the same sections in the same order
+test("old addresses point to pages and sections that exist", async () => {
+  const { MOVED } = await import("../scripts/redirects.mjs");
+  for (const [from, to] of Object.entries(MOVED)) for (const ext of [".html", ".en.html"]) {
+    const [page, hash] = to.split("#");
+    assert.ok(!html[from + ext], `${from + ext} was merged but still exists`);
+    assert.ok(html[page + ext], `${from}: ${page + ext} is missing`);
+    if (hash) assert.ok(html[page + ext].includes(`id="${hash}"`), `${from}: no #${hash} in ${page + ext}`);
+  }
+});
+
+// English copies: <id>.en.html next to every <id>.html, with the same sections in the same order
 import { headingIds } from "./headings.mjs";
-const enReady = [...(layout.match(/EN_READY = new Set\(\[([^\]]*)\]\)/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const enPages = pages.filter((p) => p.endsWith(".en.html"));
 
-test("English pages are listed, marked as English and mirror the Turkish sections", () => {
+test("every page has an English copy that is marked as English and mirrors the Turkish sections", () => {
+  assert.equal(enPages.length * 2, pages.length);
   for (const p of enPages) {
     const id = p.replace(".en.html", "");
-    assert.ok(enReady.includes(id), `${p} exists but is not in EN_READY`);
     assert.match(html[p], /<html lang="en">/, p);
     assert.match(html[p], new RegExp(`data-page="${id}"`), p);
     assert.deepEqual(headingIds(html[p]), headingIds(html[`${id}.html`]), `${p}: headings differ from the Turkish page (run node scripts/en-ids.mjs)`);
@@ -77,7 +88,6 @@ test("English pages are listed, marked as English and mirror the Turkish section
     const en = [...html[p].matchAll(/data-widget="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(en, tr, `${p}: widgets differ from the Turkish page`);
   }
-  for (const id of enReady) assert.ok(html[`${id}.en.html`], `EN_READY lists ${id} but ${id}.en.html is missing`);
 });
 
 // Proper names keep their Turkish letters, and text marked lang="tr" (the Turkish names in the glossary) is Turkish on purpose; anything else with ğ, ı, ş or İ is text left untranslated.

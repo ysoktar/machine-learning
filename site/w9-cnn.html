@@ -222,7 +222,7 @@ opt = torch.optim.Adam(m.fc.parameters(), lr=1e-3)</pre>
 <p>Aşağıdaki üreteç bu haftanın hesap kalıplarından her basışta yeni bir soru üretir. Cevabı yazıp denetleyin; takılırsanız çözüm, sayfadaki adımlarla aynı sırada açılır.</p>
 <div data-widget="drill" data-week="9"></div>
 <h2 id="calisma-sorulari">Hocanın çalışma soruları (final hazırlığı)</h2><p class="h-en" lang="en">The instructor's practice questions (final preparation)</p>
-<p>Hocanın final için paylaştığı 9. hafta çalışma föyündeki on soru, Türkçe ve adım adım. Bütün evrişimler derin öğrenmedeki gibidir: filtre çevrilmez, çıkış hücresi pencere ile filtrenin eleman eleman çarpımlarının toplamıdır. Çıkış boyutu her yerde ⌊(n + 2p − k)/s⌋ + 1.</p>
+<p>Hocanın Güz 2026 finali için paylaştığı 9. hafta çalışma föyündeki on soru, Türkçe ve adım adım. Bütün evrişimler derin öğrenmedeki gibidir: filtre çevrilmez, çıkış hücresi pencere ile filtrenin eleman eleman çarpımlarının toplamıdır. Çıkış boyutu her yerde ⌊(n + 2p − k)/s⌋ + 1.</p>
 
 <div class="problem"><div class="ptitle">S1 · Elle iki boyutlu evrişim</div><p>5 × 5 görüntü I <span class="mat" style="--cols:5"><span>1</span><span>0</span><span>2</span><span>1</span><span>0</span><span>0</span><span>1</span><span>1</span><span>2</span><span>1</span><span>2</span><span>1</span><span>0</span><span>1</span><span>3</span><span>1</span><span>2</span><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>3</span><span>1</span><span>2</span></span>, 3 × 3 filtre K <span class="mat" style="--cols:3"><span>1</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>−1</span><span>−1</span><span>−1</span></span>, dolgu yok, adım 1. (a) Çıkış boyutu. (b) Çıkışın bütün hücreleri. (c) Bu filtre neye tepki verir; aynı şeyi öbür yönde hangi filtre bulur?</p></div>
 <details class="solution"><summary>Önce kendiniz deneyin, sonra çözümü açın</summary><div class="body"><ol class="walk">
@@ -346,6 +346,17 @@ opt = torch.optim.Adam(m.fc.parameters(), lr=1e-3)</pre>
 <li data-why="Testte ortalama/varyans eğitimdeki koşu ortalamalarıdır.">Testte her batch'i ayrı normalleştirmek</li>
 <li data-why="Etkisi zayıf, yan ürün.">Dropout'un yerine geçen güçlü bir düzenlileştirici</li>
 <li data-why="">Etkinleştirme dağılımlarını sabitleyip eğitimi hızlandırmak ve kararlı kılmak (daha büyük η)</li></ol><div class="explain">Toplu normalleştirme her katmanın değerlerini mini yığın içinde ortalaması 0, varyansı 1 olacak biçimde ölçekler. Böylece sonraki katmanların gördüğü değerlerin dağılımı eğitim boyunca fazla değişmez; eğitim daha hızlı ve kararlı ilerler ve daha büyük bir öğrenme oranı kullanılabilir.</div></div>
+
+<h2>Bu haftayı bitirdiniz mi? Kontrol listesi</h2><p class="h-en" lang="en">Have you finished this week? A checklist</p>
+<p>Bir maddeyi, çözümüne bakmadan kâğıtta yapabildiğinizde işaretleyin. İşaretler bu tarayıcıda saklanır.</p>
+<div data-widget="checklist" data-key="w9" data-title="9. hafta"><ul>
+<li>Bir pencerede evrişim hücresini (çarpın ve toplayın) ve dolgulu, adımlı evrişimin çıkışını hesaplayabiliyorum.</li>
+<li>⌊(n + 2p − k)/s⌋ + 1 ile evrişim ve havuzlama çıkış boyutlarını zincirleme bulabiliyorum.</li>
+<li>Evrişim katmanının parametresini (k_h·k_w·C_giriş + 1)·C_çıkış ile sayabiliyorum; havuzlamanın parametresi olmadığını biliyorum.</li>
+<li>Maksimum ve ortalama havuzlama, yığın normalleştirme ve ters dropout'u küçük bir örnekte yapabiliyorum; nn.Linear sonrası tensör biçimini yazabiliyorum.</li>
+<li>PyTorch eğitim adımlarını sıraya koyabiliyorum: zero_grad, ileri geçiş, kayıp, backward, step; model.eval()'in ne işe yaradığını biliyorum.</li>
+<li>Terimler: dolgu, adım, filtre, öznitelik haritası, havuzlama, kaybolan gradyan, aktarımlı öğrenme.</li>
+</ul></div>
 
 </div></main>
 </body>

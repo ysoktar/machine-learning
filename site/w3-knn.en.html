@@ -215,6 +215,16 @@
 <li data-why="The 0-1 loss is very cheap to compute (one only checks whether the prediction is right); the problem is not the cost but that its derivative is useless.">It is very expensive to compute</li></ol>
 <div class="explain">Gradient descent decides which way to go by looking at the derivative of the loss. The 0-1 loss is a step-shaped function: it is 0 as long as the prediction is right and 1 when it is wrong. Its derivative is 0 almost everywhere and undefined at the jump; so it gives gradient descent no direction at all. That is why “surrogate” losses that are differentiable and roughly follow the 0-1 loss (log-loss, hinge loss) are optimized instead.</div></div>
 
+<h2 id="bu-haftayi-bitirdiniz-mi-kontrol-listesi">Have you finished this week? A checklist</h2>
+<p>Tick an item when you can do it on paper without looking at the solution. The ticks are kept in this browser.</p>
+<div data-widget="checklist" data-key="w3-en" data-title="Week 3"><ul>
+<li>I can find the (squared) distances from a new point to its neighbours and predict with the vote of k neighbours.</li>
+<li>I can average a cross-validation table and choose a model, and I can tell the jobs of the training, validation and test sets apart.</li>
+<li>I can explain how a small or large k affects bias and variance.</li>
+<li>I can choose k with leave-one-out (LOO).</li>
+<li>Terms: overfitting, underfitting, the bias-variance trade-off, regularization, the curse of dimensionality.</li>
+</ul></div>
+
 </div></main>
 
 </body>

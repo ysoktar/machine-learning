@@ -18,7 +18,7 @@
 
 <h1>Formül kâğıdı ve sözlük</h1>
 <p class="lead">Bu sayfada bütün dönemin formülleri, sınavda verilen türden log₂ ve eˣ tabloları ve Türkçe–İngilizce terimler bir arada. Sayfa yazdırılabilir; tarayıcının yazdırma komutu menüleri gizler.</p>
-<p>Bölümler finalde çıkan konularla başlar (1–9. ve 11. hafta), ardından sınavda işinize yarayacak log₂, eˣ ve σ tabloları gelir. Finalde sorulmayan 10. ve 12. haftanın formülleri sayfanın en sonunda, kapalı bir kutudadır.</p>
+<p>Bölümler dersin haftalarını izler. Hesap makinesiz sınavlar için log₂, eˣ ve σ tabloları ile terim listesi en sondadır.</p>
 
 <h2>Veriyi hazırlamak ve modeli değerlendirmek</h2><p class="h-en" lang="en">Preparing data and evaluating models</p>
 <div class="table-wrap"><table class="simple">
@@ -124,6 +124,18 @@
 </tbody></table></div>
 <p class="formula-legend"><b>Burada:</b> n girdinin bir kenarı, k filtrenin kenarı, p dolgu (kenara eklenen sıfır sayısı), s adımdır; ⌊ ⌋ aşağı yuvarlamadır. k_h ve k_w filtrenin yüksekliği ve genişliği, C_giriş ve C_çıkış giriş ve çıkış kanal sayısıdır (C_çıkış = filtre sayısı). μ_B ve σ²_B mini yığının ortalaması ve varyansı, γ ve β öğrenilen ölçek ve kaydırmadır. n_giriş ve n_çıkış katmana giren ve çıkan birim sayısıdır.</p>
 
+<h2>Diziler, dikkat ve Transformer (10. hafta)</h2><p class="h-en" lang="en">Sequences, attention and the Transformer (week 10)</p>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>RNN</td><td class="m">\(h_t = \tanh(W x_t + U h_{t-1} + b)\)</td></tr>
+<tr><td>LSTM</td><td class="m">\(c_t = f_t \odot c_{t-1} + i_t \odot g_t, \quad h_t = o_t \odot \tanh(c_t)\)</td></tr>
+<tr><td>GRU</td><td class="m">\(h_t = (1 - z_t) \odot h_{t-1} + z_t \odot h'_t\)</td></tr>
+<tr><td>RNN / LSTM / GRU parametresi</td><td class="m">\(k \cdot \big(h(d + h) + h\big), \quad k = 1,\ 4,\ 3\)</td></tr>
+<tr><td>Dikkat</td><td class="m">\(\operatorname{softmax}\!\Big(\dfrac{Q K^\top}{\sqrt{d_k}}\Big) V\) (softmax her satıra)</td></tr>
+<tr><td>Kosinüs benzerliği</td><td class="m">\(\dfrac{u \cdot v}{\lVert u \rVert \, \lVert v \rVert}\)</td></tr>
+<tr><td>Skip-gram çift sayısı</td><td class="m">her kelimenin penceredeki komşu sayılarının toplamı (pencere 1: \(2(n - 1)\))</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Burada:</b> xₜ girdi, hₜ gizli durum, cₜ hücre durumu; f, i, o unutma, girdi ve çıktı kapıları, g aday, z güncelleme kapısıdır; ⊙ eleman eleman çarpımdır. d girdi boyutu, h gizli boyuttur. Q, K, V sorgu, anahtar ve değer matrisleri, dₖ anahtar boyutudur.</p>
+
 <h2>Gözetimsiz öğrenme ve Naive Bayes (11. hafta)</h2><p class="h-en" lang="en">Unsupervised learning and naive Bayes (week 11)</p>
 <div class="table-wrap"><table class="simple"><tbody>
 <tr><td>k-ortalamalar yinelemesi</td><td class="m">her noktayı en yakın merkeze ata, sonra her merkezi kendi noktalarının ortalamasına taşı</td></tr>
@@ -140,6 +152,15 @@
 </tbody></table></div>
 <p class="formula-legend"><b>Burada:</b> a bir noktanın kendi kümesindeki noktalara, b en yakın öbür kümeye ortalama uzaklığıdır. ε komşuluk yarıçapı, minPts çekirdek olmak için gereken nokta sayısıdır. X ortalanmış veri matrisi, S kovaryans matrisi, λ özdeğer; s₁₁ ve s₂₂ köşegendeki varyanslar, s₁₂ kovaryanstır. μ ve σ normal verinin ortalaması ve standart sapmasıdır. P(c) sınıfın önseli (o sınıftaki belge oranı), |V| sözlükteki farklı kelime sayısıdır.</p>
 
+
+<h2>Pekiştirmeli öğrenme (12. hafta)</h2><p class="h-en" lang="en">Reinforcement learning (week 12)</p>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>İndirimli getiri</td><td class="m">\(G = r_1 + \gamma r_2 + \gamma^2 r_3 + \dots\)</td></tr>
+<tr><td>Q-öğrenme</td><td class="m">\(Q(s, a) \leftarrow Q(s, a) + \alpha\big[\,r + \gamma \max_{a'} Q(s', a') - Q(s, a)\,\big]\)</td></tr>
+<tr><td>TD(0)</td><td class="m">\(V(s) \leftarrow V(s) + \alpha\big[\,r + \gamma V(s') - V(s)\,\big]\)</td></tr>
+<tr><td>ε-greedy</td><td class="m">\(P(\text{en iyi}) = 1 - \varepsilon + \dfrac{\varepsilon}{|A|}\), öteki eylemler \(\dfrac{\varepsilon}{|A|}\)</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Burada:</b> r ödül, γ indirim çarpanı, α öğrenme oranı, s′ sonraki durum, |A| eylem sayısıdır.</p>
 
 <h2 id="log2-tablosu">Hesap makinesiz sınav için log₂ ve entropi tablosu</h2><p class="h-en" lang="en">log₂ and entropy table for the no-calculator exam</p>
 <div class="two-col">
@@ -221,24 +242,6 @@
 <tr><td>havuzlama</td><td>pooling</td><td>aktarımlı öğrenme · ince ayar</td><td>transfer learning · fine-tuning</td></tr>
 </tbody></table></div>
 
-
-<h2>Finalde yok: diziler (10. hafta) ve pekiştirmeli öğrenme (12. hafta)</h2><p class="h-en" lang="en">Not on the final: sequences (week 10) and reinforcement learning (week 12)</p>
-<details class="aside"><summary>Bu iki haftanın formüllerini göster (finalde sorulmaz)</summary><div class="body">
-<div class="table-wrap"><table class="simple"><tbody>
-<tr><td>RNN</td><td class="m">\(h_t = \tanh(W x_t + U h_{t-1} + b)\)</td></tr>
-<tr><td>LSTM</td><td class="m">\(c_t = f_t \odot c_{t-1} + i_t \odot g_t, \quad h_t = o_t \odot \tanh(c_t)\)</td></tr>
-<tr><td>GRU</td><td class="m">\(h_t = (1 - z_t) \odot h_{t-1} + z_t \odot h'_t\)</td></tr>
-<tr><td>RNN / LSTM / GRU parametresi</td><td class="m">\(k \cdot \big(h(d + h) + h\big), \quad k = 1,\ 4,\ 3\)</td></tr>
-<tr><td>Dikkat</td><td class="m">\(\operatorname{softmax}\!\Big(\dfrac{Q K^\top}{\sqrt{d_k}}\Big) V\) (softmax her satıra)</td></tr>
-<tr><td>Kosinüs benzerliği</td><td class="m">\(\dfrac{u \cdot v}{\lVert u \rVert \, \lVert v \rVert}\)</td></tr>
-<tr><td>Skip-gram çift sayısı</td><td class="m">her kelimenin penceredeki komşu sayılarının toplamı (pencere 1: \(2(n - 1)\))</td></tr>
-<tr><td>İndirimli getiri</td><td class="m">\(G = r_1 + \gamma r_2 + \gamma^2 r_3 + \dots\)</td></tr>
-<tr><td>Q-öğrenme</td><td class="m">\(Q(s, a) \leftarrow Q(s, a) + \alpha\big[\,r + \gamma \max_{a'} Q(s', a') - Q(s, a)\,\big]\)</td></tr>
-<tr><td>TD(0)</td><td class="m">\(V(s) \leftarrow V(s) + \alpha\big[\,r + \gamma V(s') - V(s)\,\big]\)</td></tr>
-<tr><td>ε-greedy</td><td class="m">\(P(\text{en iyi}) = 1 - \varepsilon + \dfrac{\varepsilon}{|A|}\), öteki eylemler \(\dfrac{\varepsilon}{|A|}\)</td></tr>
-</tbody></table></div>
-<p class="formula-legend"><b>Burada:</b> xₜ girdi, hₜ gizli durum, cₜ hücre durumu; f, i, o unutma, girdi ve çıktı kapıları, g aday, z güncelleme kapısıdır; ⊙ eleman eleman çarpımdır. d girdi boyutu, h gizli boyuttur. Q, K, V sorgu, anahtar ve değer matrisleri, dₖ anahtar boyutudur. r ödül, γ indirim çarpanı, α öğrenme oranı, s′ sonraki durum, |A| eylem sayısıdır.</p>
-</div></details>
 </div></main>
 </body>
 </html>

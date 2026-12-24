@@ -17,11 +17,11 @@
 <main><div class="content">
 
 <h1>Reinforcement learning and trustworthy machine learning</h1>
-<p class="lead">This week we look at learning in which the right answer is never told, and only a reward or a penalty comes at the end of what is done. Using the Markov decision process (MDP), value iteration and Q-learning, we compute by hand how an agent learns, by interacting with an environment, the behaviour that maximizes its total reward. In the second half of the week we briefly look at what is needed for models to be fair, explainable and reliable in production. The exam questions from this week are especially about <strong>the Q-learning update, ε-greedy, the exploration–exploitation balance, the difference between temporal difference (TD) learning and Monte Carlo, the deep Q-network (DQN)</strong>, and the differences from supervised learning.</p>
-<div class="callout news"><div class="callout-title">Not on the final</div><p>Week 12 (reinforcement learning, trustworthy machine learning) is not covered by the final exam of 17 December; according to the final page in the week 12 slides, the scope is weeks 1–9 and 11. This page stays here for learning the topic and for the project.</p></div>
-<div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> In week 1 we listed three types of learning: supervised (weeks 1–10), unsupervised (week 11) and reinforcement. This week we build the last one, the situation in which the right answer is never given and only a reward arrives.</p><p><strong>What comes next?</strong> The topics of the course end here. In the final guide you will find the question patterns of all weeks and mixed practice questions. <a href="exam-final.html">Next page</a></p></div>
-<div class="callout news"><div class="callout-title">Where was this page compiled from?</div><p>The week 12 slides of this term have not been published yet. The page is based on the topic list in the syllabus (“Markov decision processes, value and policy iteration, Q-learning; fairness, interpretability, data leakage, MLOps”) and on the previous term's reinforcement learning lecture notes and final practice questions. When the slides are published, the presentation may be updated to follow them.</p></div>
+<p class="lead">This week we look at learning in which the right answer is never told, and only a reward or a penalty comes at the end of what is done. Using the Markov decision process (MDP), value iteration and Q-learning, we compute by hand how an agent learns, by interacting with an environment, the behaviour that maximizes its total reward. In the second half of the week we briefly look at what is needed for models to be fair, explainable and reliable in production. The typical questions of this week are about <strong>the Q-learning update, ε-greedy, the exploration–exploitation balance, the difference between temporal difference (TD) learning and Monte Carlo, the deep Q-network (DQN)</strong>, and the differences from supervised learning.</p>
+<div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> In week 1 we listed three types of learning: supervised (weeks 1–10), unsupervised (week 11) and reinforcement. This week we build the last one, the situation in which the right answer is never given and only a reward arrives.</p><p><strong>What comes next?</strong> The topics of the course end here. The Final page has the exam patterns, a solved sample paper and a full-length practice paper. <a href="exam-final.html">Next page</a></p></div>
+<div class="callout"><div class="callout-title">What this page is based on</div><p>This page follows the topic list in the syllabus and the reinforcement learning notes and practice questions of an earlier term, not the week 12 slides. If the notation differs from the slides of your term, go by the slides.</p></div>
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
+<p class="small">The Fall 2026 final did not cover this week. The patterns below come from the practice lists of earlier terms; check the scope of your own term.</p>
 <div class="table-wrap"><table class="simple compact"><thead><tr><th>Question type</th><th>How is it asked?</th><th>What earns the points</th></tr></thead><tbody>
 <tr><td>Q update</td><td>A transition (s, a, r, s′), the old Q values, α and γ are given; the new Q(s, a) is asked for.</td><td>Writing the target (r + γ·max Q(s′, ·)), the difference and the updated value separately.</td></tr>
 <tr><td>Value iteration / return</td><td>A small grid or chain world is given; the state values after a few iterations, or the discounted return, are asked for.</td><td>Writing the Bellman update for every state and showing the best action.</td></tr>
@@ -235,6 +235,17 @@ for episode in range(2):
 <li data-why="With leakage in training, the production performance would have been poor from the start, not dropped gradually.">Data leakage during training</li>
 <li data-why="A model does not change after training, so its weights do not decay.">The weights decayed over time</li>
 <li data-why="">Data drift: the input distribution changed</li></ol><div class="explain">The world changes: new customer profiles, the season, new products. When the distribution the model sees moves away from the training distribution, the performance drops; that is why the inputs and the predictions are monitored, and the model is retrained when needed.</div></div>
+
+<h2 id="bu-haftayi-bitirdiniz-mi-kontrol-listesi">Have you finished this week? A checklist</h2>
+<p>Tick an item when you can do it on paper without looking at the solution. The ticks are kept in this browser.</p>
+<div data-widget="checklist" data-key="w12-en" data-title="Week 12"><ul>
+<li>I can write a problem with its states, actions, rewards and transitions (MDP).</li>
+<li>I can compute the discounted return and explain the effect of γ.</li>
+<li>I can do a few steps of value iteration on a small MDP.</li>
+<li>Given a transition, I can update Q(s, a): the target, the difference, the new value.</li>
+<li>I can find the probability of each action in ε-greedy and explain the exploration–exploitation trade-off.</li>
+<li>Terms: policy, value function, Bellman equation, Monte Carlo, TD, DQN, fairness, interpretability, MLOps.</li>
+</ul></div>
 
 </div></main>
 

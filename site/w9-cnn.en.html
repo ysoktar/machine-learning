@@ -222,7 +222,7 @@ opt = torch.optim.Adam(m.fc.parameters(), lr=1e-3)</pre>
 <p>The generator below produces a new question from this week's computation patterns on every click. Type your answer and check it; if you get stuck, the solution opens in the same order as the steps on this page.</p>
 <div data-widget="drill" data-week="9"></div>
 <h2 id="calisma-sorulari">The instructor's practice questions (final preparation)</h2>
-<p>The ten questions of the week 9 practice sheet the instructor shared for the final, step by step. All convolutions are as in deep learning: the filter is not flipped, and an output cell is the sum of the element-wise products of the window and the filter. The output size is ⌊(n + 2p − k)/s⌋ + 1 everywhere.</p>
+<p>The ten questions of the week 9 practice sheet the instructor shared before the Fall 2026 final, step by step. All convolutions are as in deep learning: the filter is not flipped, and an output cell is the sum of the element-wise products of the window and the filter. The output size is ⌊(n + 2p − k)/s⌋ + 1 everywhere.</p>
 
 <div class="problem"><div class="ptitle">Q1 · 2D convolution by hand</div><p>5 × 5 image I <span class="mat" style="--cols:5"><span>1</span><span>0</span><span>2</span><span>1</span><span>0</span><span>0</span><span>1</span><span>1</span><span>2</span><span>1</span><span>2</span><span>1</span><span>0</span><span>1</span><span>3</span><span>1</span><span>2</span><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>3</span><span>1</span><span>2</span></span>, 3 × 3 filter K <span class="mat" style="--cols:3"><span>1</span><span>1</span><span>1</span><span>0</span><span>0</span><span>0</span><span>−1</span><span>−1</span><span>−1</span></span>, no padding, stride 1. (a) Output size. (b) All the cells of the output. (c) What does this filter respond to; which filter finds the same thing in the other direction?</p></div>
 <details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
@@ -346,6 +346,17 @@ opt = torch.optim.Adam(m.fc.parameters(), lr=1e-3)</pre>
 <li data-why="At test time the mean and variance are the running averages from training.">Normalizing every batch separately at test time</li>
 <li data-why="Its effect is weak, a side product.">A strong regularizer that replaces dropout</li>
 <li data-why="">Stabilising the activation distributions to make training faster and steadier (a larger η)</li></ol><div class="explain">Batch normalization scales the values of each layer within the mini-batch to mean 0 and variance 1. The distribution of the values the following layers see then changes little during training; training progresses faster and more steadily, and a larger learning rate can be used.</div></div>
+
+<h2 id="bu-haftayi-bitirdiniz-mi-kontrol-listesi">Have you finished this week? A checklist</h2>
+<p>Tick an item when you can do it on paper without looking at the solution. The ticks are kept in this browser.</p>
+<div data-widget="checklist" data-key="w9-en" data-title="Week 9"><ul>
+<li>I can compute a convolution cell on one window (multiply and add) and the output of a padded, strided convolution.</li>
+<li>I can chain the output sizes of convolution and pooling with ⌊(n + 2p − k)/s⌋ + 1.</li>
+<li>I can count the parameters of a convolution layer with (k_h·k_w·C_in + 1)·C_out, and I know pooling has no parameters.</li>
+<li>I can do max and average pooling, batch normalization and inverted dropout on a small example, and write the tensor shape after nn.Linear.</li>
+<li>I can put the PyTorch training steps in order: zero_grad, forward pass, loss, backward, step; I know what model.eval() is for.</li>
+<li>Terms: padding, stride, filter, feature map, pooling, vanishing gradient, transfer learning.</li>
+</ul></div>
 
 </div></main>
 </body>

@@ -1,6 +1,6 @@
-# Term quiz and checklists (final-hazirlik.html)
+# Term quiz (soru-bankasi.html) and checklists (end of each week page)
 
-- `.checklist-box` per week. Ticks are stored under `localStorage["check-wN"]` by item text, so
+- One `.checklist-box` per week page. Ticks are stored under `localStorage["check-wN"]` by item text, so
   reordering items keeps them. Ticking, reloading and seeing the tick again is the check. Clicking a
   `.term` inside an item must not tick the box.
 - The term quiz shows a definition with the term masked as `___`. Masking must hide the term, its English name, its

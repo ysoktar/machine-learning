@@ -198,7 +198,7 @@ for t in range(3):
 <p>The generator below produces a new question from this week's computation patterns on every click. Type your answer and check it; if you get stuck, the solution opens in the same order as the steps on this page.</p>
 <div data-widget="drill" data-week="11"></div>
 <h2 id="calisma-sorulari">The instructor's practice questions (final preparation)</h2>
-<p>The twelve questions of the week 11 practice sheet the instructor shared for the final, step by step. Values given on the sheet: √5 = 2.236, 1/√5 = 0.447.</p>
+<p>The twelve questions of the week 11 practice sheet the instructor shared before the Fall 2026 final, step by step. Values given on the sheet: √5 = 2.236, 1/√5 = 0.447.</p>
 
 <div class="problem"><div class="ptitle">Q1 · k-means by hand</div><p>Six points: A(1, 1), B(1, 2), C(5, 3), D(4, 4), E(5, 5), F(5, 6); k = 2, initial centres μ₁ = A = (1, 1), μ₂ = B = (1, 2). Squared distances are used. (a) Iteration 1: the squared distance of every point to the two centres, the assignment and the new centres. (b) Iteration 2; which point changes cluster? (c) Show that iteration 3 changes nothing.</p></div>
 <details class="solution"><summary>Try it yourself first, then open the solution</summary><div class="body"><ol class="walk">
@@ -360,6 +360,17 @@ for t in range(3):
 <li data-why="Cluster sizes are not preserved.">The sizes of the clusters</li>
 <li data-why="The distance between clusters is not preserved.">The distance of two clusters from each other</li>
 <li data-why="">That points close to each other are similar in the original space too</li></ol><div class="explain">t-SNE is designed to preserve the local neighbourhood: close points are close in the original space too. The axes, the distances between clusters and the cluster sizes should not be interpreted.</div></div>
+
+<h2 id="bu-haftayi-bitirdiniz-mi-kontrol-listesi">Have you finished this week? A checklist</h2>
+<p>Tick an item when you can do it on paper without looking at the solution. The ticks are kept in this browser.</p>
+<div data-widget="checklist" data-key="w11-en" data-title="Week 11"><ul>
+<li>I can do one k-means iteration (assign, then average) and compute J.</li>
+<li>From a distance matrix I can find the merge order and the dendrogram heights with single and complete linkage.</li>
+<li>I can compute the silhouette of a point (a, b, s) and choose k from an elbow.</li>
+<li>I can tell core, border and noise points apart in DBSCAN.</li>
+<li>I can compute the scores of two classes with Laplace-smoothed naive Bayes and decide; I can find P(class | observation) with Bayes' rule.</li>
+<li>Terms: centroid, dendrogram, silhouette, DBSCAN, PCA, autoencoder, anomaly, prior probability.</li>
+</ul></div>
 
 </div></main>
 </body>

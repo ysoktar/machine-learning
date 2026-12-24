@@ -19,7 +19,7 @@
 <!-- gaps -->
 <!-- clarified -->
 <h1>Support vector machines</h1>
-<p class="lead">Separable data has infinitely many lines that separate the two classes; the SVM chooses the one that opens the widest “street”. This week we learn the margin and the support vectors, how to find w and b by hand in 2D, the soft margin and the parameter C, the hinge loss, and the kernel trick. Section E of the midterm (17 points) asked you to <strong>find the support vectors in 2D and compute w and b</strong>.</p>
+<p class="lead">Separable data has infinitely many lines that separate the two classes; the SVM chooses the one that opens the widest “street”. This week we learn the margin and the support vectors, how to find w and b by hand in 2D, the soft margin and the parameter C, the hinge loss, and the kernel trick. Section E of the Fall 2026 midterm (17 points) asked you to <strong>find the support vectors in 2D and compute w and b</strong>.</p>
 <div class="bridge"><div class="bridge-title">Where we came from, where we are going</div><p><strong>Why this week?</strong> In week 4 we drew linear boundaries, but we did not say which of the infinitely many lines that separate the data to choose. The SVM chooses the line that opens the widest street, and with kernels it extends to curved boundaries.</p><p><strong>What comes next?</strong> In an SVM we choose the kernel for a non-linear boundary ourselves. Week 8 moves on to artificial neural networks, which learn the features and the boundary from the data themselves. <a href="w8-nn.html">Next page</a></p></div>
 <!-- enriched -->
 <div class="callout exam"><div class="callout-title"><span class="ic ic-target" aria-hidden="true"></span>What does the exam ask from this week?</div>
@@ -233,6 +233,17 @@
 <li data-why="For the VC dimension it is enough that at least one set of points can be shattered, not all sets. For 4 points no such set exists at all.">Because all sets of 4 are collinear</li>
 <li data-why="The VC dimension need not equal the number of parameters. Lines in the plane have 3 parameters (w₁, w₂, b) and VC dimension 3; but this is not a general rule.">Because a line has 2 parameters</li>
 <li data-why="">No set of 4 points can be shattered: e.g. the labelling where opposite corners share a class (XOR) cannot be separated by one line</li></ol><div class="explain">The VC dimension of a family of models is the size of the largest set of points whose every labelling it can separate. Lines in the plane can separate all 8 labellings of 3 points that are not on one line. But however 4 points are placed, at least one labelling cannot be separated by a single line; for example, when opposite corners of a quadrilateral get the same label (XOR). So the VC dimension is 3.</div></div>
+
+<h2 id="bu-haftayi-bitirdiniz-mi-kontrol-listesi">Have you finished this week? A checklist</h2>
+<p>Tick an item when you can do it on paper without looking at the solution. The ticks are kept in this browser.</p>
+<div data-widget="checklist" data-key="w7-en" data-title="Week 7"><ul>
+<li>For two classes in the plane I can pick the support vectors and find w, b and the margin width (2/‖w‖).</li>
+<li>I can compute f(x) of a point, its distance to the boundary and its hinge loss.</li>
+<li>I can explain how a large or small C affects the margin and the violations.</li>
+<li>Given only the points, I can start from the closest opposite pair and reach the solution with the check y·f ≥ 1.</li>
+<li>I can compute the polynomial and RBF kernel values of two points.</li>
+<li>Terms: margin, support vector, soft margin, kernel trick, RBF.</li>
+</ul></div>
 
 </div></main>
 

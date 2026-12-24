@@ -2,22 +2,13 @@
 // A page only contains its article; <div data-widget="name"> placeholders are filled by js/widgets.js.
 import { h, $, $$, store, L, LANG, fitPlots } from "./lib/ui.js";
 
-/** Midterm: 9 November 2026, 16:30 Istanbul time (UTC+3). */
-export const MIDTERM = new Date("2026-11-09T16:30:00+03:00");
-
-/** Weeks that the final (17 December) does not cover: week 12 slide 28, "10. ve 12. haftalar sınavda yok". */
-export const OFF_FINAL = new Set([10, 12]);
 // replaced by scripts/build.mjs with the commit date of the deployed version; left as is in the unbuilt site/
 const BUILD = "__BUILD_DATE__";
-/** A small "on the final / not on the final" tag for a week. */
-export const finTag = (week) => (OFF_FINAL.has(Number(week))
-  ? h("span", { class: "fin-tag out", title: L("Final sınavının kapsamında değil (12. hafta slaytı, s. 28)", "Not covered by the final exam (week 12 slides, p. 28)") }, L("finalde yok", "not on final"))
-  : h("span", { class: "fin-tag in", title: L("Final sınavının kapsamında", "Covered by the final exam") }, L("finalde var", "on final")));
 
 /** Site map: one list of topics for the whole course, then exams and practice. */
 const NAV_SRC = [
   { part: "Başlangıç", en: "Getting started", items: [
-    { id: "index", title: "Genel bakış ve takvim", desc: "Sınav tarihleri, haftalık plan, dersin akışı ve sitenin kullanımı.", en: "Overview and schedule", enDesc: "Exam dates, weekly plan, how the course flows and how to use this site." },
+    { id: "index", title: "Genel bakış", desc: "Dersin akışı, dönem boyunca ve sınavdan önce nasıl çalışılacağı, sitenin kullanımı.", en: "Overview", enDesc: "How the course flows, how to study during the term and before exams, how to use this site." },
     { id: "on-bilgi", title: "Matematik ön bilgisi", desc: "Semboller, log ve üstel, vektör ve iç çarpım, türev ve zincir kuralı, olasılık: elle hesap püf noktalarıyla.", en: "Maths background", enDesc: "Symbols, logs and exponentials, vectors and dot products, derivatives and the chain rule, probability: with tricks for working by hand." },
     { id: "sozluk", title: "Terim ve formül sözlüğü", desc: "Bütün terimler sade Türkçeyle, formüller sembol sembol, aranabilir.", en: "Glossary of terms and formulas", enDesc: "Every term in plain words, every formula symbol by symbol, searchable." },
   ] },
@@ -35,34 +26,24 @@ const NAV_SRC = [
     { id: "w11-unsup", week: 11, title: "Gözetimsiz öğrenme, Naive Bayes", desc: "k-ortalamalar elle, dendrogram, siluet, DBSCAN, GMM/EM, otokodlayıcı, Naive Bayes, anomali tespiti.", en: "Unsupervised learning, Naive Bayes", enDesc: "k-means by hand, dendrogram, silhouette, DBSCAN, GMM/EM, autoencoder, Naive Bayes, anomaly detection." },
     { id: "w12-rl", week: 12, title: "Pekiştirmeli öğrenme", desc: "MDP, değer yinelemesi, Q-öğrenme, ε-greedy, TD ve Monte Carlo, DQN; adillik ve MLOps.", en: "Reinforcement learning", enDesc: "MDP, value iteration, Q-learning, ε-greedy, TD and Monte Carlo, DQN; fairness and MLOps." },
   ] },
-  { part: "Sınavlar ve alıştırma", en: "Exams and practice", items: [
-    { id: "final-hazirlik", title: "Finale hazırlık", desc: "Hafta hafta kontrol listesi, C bölümü terim provası, son iki günün sırası ve sınav günü.", en: "Final preparation", enDesc: "Week-by-week checklist, section C term drill, the order for the last two days and exam day." },
-    { id: "vize-sonrasi", title: "Vize sonrası konular", desc: "8, 9 ve 11. haftalar tek sayfada: sinir ağları, evrişimli ağlar, kümeleme, PCA, Naive Bayes.", en: "Topics after the midterm", enDesc: "Weeks 8, 9 and 11 on one page: neural networks, convolutional networks, clustering, PCA, Naive Bayes." },
-    { id: "exam-final", title: "Final rehberi", desc: "17 Aralık: kapsam, beş bölümlük biçim, kutuya cevap yazma kuralları ve elle çözülecek kalıplar.", en: "Final exam guide", enDesc: "17 December: scope, the five-section format, rules for writing answers in the boxes and the hand-computed patterns." },
-    { id: "sample-final", title: "Örnek final: çözüm", desc: "Hocanın örnek finali ve ikinci deneme kâğıdı, bütün kutular adım adım çözümlü.", en: "Sample final: solutions", enDesc: "The instructor's sample final and a second practice paper, every box solved step by step." },
-    { id: "deneme-final", title: "Deneme finali (tam uzunluk)", desc: "Finalin biçiminde 100 puanlık, 160 dakikalık deneme: beş bölüm, 54 kutu, sayaç ve puanlama.", en: "Practice final (full length)", enDesc: "A 100-point, 160-minute practice paper in the final's format: five sections, 54 boxes, a timer and scoring." },
-    { id: "exam-midterm", title: "Ara sınav rehberi", desc: "1–7. haftaların soru kalıpları, sık hatalar, kısa sorular.", en: "Midterm guide", enDesc: "Question patterns from weeks 1–7, common mistakes, short questions." },
-    { id: "sample-midterm", title: "Örnek ara sınav: çözüm", desc: "Örnek sınavın bütün soruları adım adım, hesaplar sitede doğrulandı.", en: "Sample midterm: solutions", enDesc: "Every question of the sample exam step by step, with the numbers checked on the site." },
+  { part: "Alıştırma ve başvuru", en: "Practice and reference", items: [
     { id: "drill", title: "Alıştırma üreteci", desc: "Bütün haftaların hesap kalıplarından sınırsız rastgele soru, cevap denetimi ve adım adım çözüm.", en: "Practice generator", enDesc: "Unlimited random questions from every week's calculation patterns, with answer checking and step-by-step solutions." },
-    { id: "hyper", title: "Hiperparametre tablosu", desc: "Her hafta sorulan “X artarsa yanlılık / varyans / aşırı uyum?” tablosu, alıştırmalı.", en: "Hyperparameter table", enDesc: "The \"if X increases, what happens to bias / variance / overfitting?\" table asked every week, with practice." },
-    { id: "cheatsheet", title: "Formül kâğıdı", desc: "Bütün formüller, log₂ ve eˣ tabloları, Türkçe–İngilizce terimler.", en: "Formula sheet", enDesc: "Every formula, log₂ and eˣ tables, Turkish–English terms." },
+    { id: "soru-bankasi", title: "Soru bankası", desc: "Beş türde numaralı sorular: hesap adımı, tablo ve kod okuma, terim, sıralama ve eşleştirme, boşluk doldurma.", en: "Question bank", enDesc: "Numbered questions of five kinds: calculation steps, reading tables and code, terms, ordering and matching, fill in the blanks." },
+    { id: "hyper", title: "Hiperparametre tablosu", desc: "“X artarsa yanlılık, varyans ve aşırı uyum ne olur?” tablosu, alıştırmalı.", en: "Hyperparameter table", enDesc: "The “if X increases, what happens to bias, variance and overfitting?” table, with practice." },
+    { id: "cheatsheet", title: "Formül kâğıdı", desc: "Bütün formüller, log₂ ve eˣ tabloları, Türkçe–İngilizce terimler; yazdırılabilir.", en: "Formula sheet", enDesc: "Every formula, log₂ and eˣ tables, Turkish–English terms; printable." },
   ] },
-  { part: "Final soru türleri", en: "Final question types", items: [
-    { id: "q-next", title: "1. Bir sonraki adım", desc: "A bölümü (48 puan): ölçüt, güncelleme, katman çıkışı ve yineleme hesapları, numaralı ve denetimli.", en: "1. The next step", enDesc: "Section A (48 points): metrics, updates, layer outputs and iterations, numbered and checked." },
-    { id: "q-read", title: "2. Tablo ve kod okuma", desc: "B bölümü (18 puan): çapraz doğrulama tabloları, eğitim kayıpları, kısa Python kodları.", en: "2. Reading tables and code", enDesc: "Section B (18 points): cross-validation tables, training losses, short Python scripts." },
-    { id: "q-terms", title: "3. Terim listesi", desc: "C bölümü (12 puan): tarifinden terimi bulup numarasını yazma.", en: "3. Term list", enDesc: "Section C (12 points): find the term from its description and write its number." },
-    { id: "q-order", title: "4. Sıralama ve eşleştirme", desc: "D bölümü (12 puan): algoritma adımlarını sıralama ve kavram eşleştirme.", en: "4. Ordering and matching", enDesc: "Section D (12 points): put algorithm steps in order and match concepts." },
-    { id: "q-words", title: "5. Kelime havuzu", desc: "E bölümü (10 puan): kelime havuzundan boşluk doldurma.", en: "5. Word bank", enDesc: "Section E (10 points): fill in the blanks from a word bank." },
+  { part: "Sınavlar", en: "Exams", items: [
+    { id: "exam-midterm", title: "Ara sınav", desc: "Güz 2026 kâğıdının biçimi, sık hatalar, cevaplı kısa sorular ve örnek sınavın adım adım çözümü.", en: "Midterm", enDesc: "Format of the Fall 2026 paper, common mistakes, short questions with answers and the sample exam solved step by step." },
+    { id: "exam-final", title: "Final", desc: "Güz 2026 kâğıdının biçimi, elle çözülecek kalıplar, çözümlü örnek final ve sayaçlı, tam uzunlukta deneme.", en: "Final", enDesc: "Format of the Fall 2026 paper, hand-computed patterns, the solved sample final and a full-length practice paper with a timer." },
   ] },
 ];
 export const NAV = NAV_SRC.map((p) => ({ ...p, part: L(p.part, p.en), short: p.short && L(p.short, "W1–12"),
   items: p.items.map((it) => ({ ...it, title: L(it.title, it.en), desc: L(it.desc, it.enDesc) })) }));
-/** Pages that have an English copy (<id>.en.html). The rest open in Turkish from the English site. */
-export const EN_READY = new Set(["index", "deneme-final", "q-next", "q-read", "q-terms", "q-order", "q-words", "sample-final", "vize-sonrasi", "final-hazirlik", "exam-final", "w8-nn", "w9-cnn", "w11-unsup", "sozluk", "drill", "hyper", "cheatsheet", "on-bilgi", "w6-ensembles", "w5-trees", "w7-svm", "w3-knn", "w1-intro", "w2-data", "w4-linear", "exam-midterm", "sample-midterm", "w12-rl", "w10-seq"]);
 const ALL = NAV.flatMap((p) => p.items.map((it) => ({ ...it, part: p.part })));
 export const PAGES = ALL;
 export const pageInfo = (id) => ALL.find((p) => p.id === id);
-const file = (id, lang) => (lang === "en" && EN_READY.has(id) ? `${id}.en.html` : `${id}.html`);
+// every page has an English copy next to it (test/site.test.mjs checks this)
+const file = (id, lang) => (lang === "en" ? `${id}.en.html` : `${id}.html`);
 /** Link to a page in the reader's current language. */
 export const href = (id) => file(id, LANG);
 
@@ -85,14 +66,6 @@ function setTheme(t) {
   else document.documentElement.setAttribute("data-theme", t);
 }
 
-/** "2 gün 5 saat" until the midterm, or null once it has started. */
-export function untilMidterm(now = new Date()) {
-  const ms = MIDTERM - now;
-  if (ms <= 0) return null;
-  const d = Math.floor(ms / 864e5), hh = Math.floor((ms % 864e5) / 36e5), mm = Math.floor((ms % 36e5) / 6e4), ss = Math.floor((ms % 6e4) / 1e3);
-  return { d, h: hh, m: mm, s: ss };
-}
-
 function buildHeader() {
   const themeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": L("Renk teması", "Colour theme") });
   const paint = () => { const t = getTheme(); themeBtn.innerHTML = THEME_ICONS[t] + `<span class="label">${THEME_NAMES[t]}</span>`; themeBtn.title = `${L("Tema", "Theme")}: ${THEME_NAMES[t]}`; };
@@ -102,12 +75,9 @@ function buildHeader() {
   // second button shows or hides the English names in brackets after terms and headings.
   const id = document.body.dataset.page || "index";
   const other = LANG === "en" ? "tr" : "en";
-  const ready = other === "tr" || EN_READY.has(id);
-  const langBtn = ready
-    ? h("a", { class: "icon-btn lang-btn", href: file(id, other), lang: other, title: L("Bu sayfayı İngilizce aç", "Open this page in Turkish"),
-        onclick: (e) => { e.currentTarget.href = file(id, other) + location.hash; } },
-      h("span", { class: "lang-mark" }, other.toUpperCase()), h("span", { class: "label" }, L("English", "Türkçe")))
-    : h("span", { class: "icon-btn lang-btn", "aria-disabled": "true", title: "Bu sayfanın İngilizcesi henüz hazır değil" }, h("span", { class: "lang-mark" }, "EN"));
+  const langBtn = h("a", { class: "icon-btn lang-btn", href: file(id, other), lang: other, title: L("Bu sayfayı İngilizce aç", "Open this page in Turkish"),
+    onclick: (e) => { e.currentTarget.href = file(id, other) + location.hash; } },
+  h("span", { class: "lang-mark" }, other.toUpperCase()), h("span", { class: "label" }, L("English", "Türkçe")));
   let enBtn = null;
   if (LANG === "tr") {
     enBtn = h("button", { class: "icon-btn en-btn", type: "button" });
@@ -127,11 +97,7 @@ function buildHeader() {
   const brand = h("a", { class: "brand", href: href("index") });
   brand.innerHTML = LOGO;
   brand.append(h("span", { class: "brand-title" }, L("Yapay Öğrenme", "Machine Learning")), h("span", { class: "brand-sub" }, L("BİL/YAP 470 · çalışma sitesi", "BİL/YAP 470 · study site")));
-  const left = untilMidterm();
-  const pill = left
-    ? h("a", { class: "exam-pill", href: "exam-midterm.html", title: "Ara sınav: 9 Kasım 2026 Pazartesi, 16:30" }, h("span", { class: "ic ic-clock", "aria-hidden": "true" }), h("span", { class: "long" }, "Ara sınava "), left.d > 0 ? `${left.d} g ${left.h} sa` : `${left.h} sa ${left.m} dk`)
-    : h("a", { class: "exam-pill", href: href("exam-final"), title: L("Final: 17 Aralık Perşembe 14:50", "Final: Thursday 17 December, 14:50") }, L("Final: 17 Aralık", "Final: 17 Dec"));
-  return h("header", { class: "site-header" }, menu, brand, h("div", { class: "header-spacer" }), h("div", { class: "header-actions" }, pill, langBtn, enBtn, themeBtn));
+  return h("header", { class: "site-header" }, menu, brand, h("div", { class: "header-spacer" }), h("div", { class: "header-actions" }, langBtn, enBtn, themeBtn));
 }
 
 const studiedKey = (id) => `studied:${id}`;
@@ -144,8 +110,6 @@ function buildSidebar(current) {
         h("span", {}, it.title,
           store.get(studiedKey(it.id), false) ? h("span", { class: "ic ic-check nav-check", role: "img", "aria-label": L("Çalıştım olarak işaretlendi", "Marked as studied"), title: L("Çalıştım olarak işaretlendi", "Marked as studied") }) : null),
         it.week ? h("span", { class: "nav-week" }, `${L("H", "W")}${it.week}`) : null);
-      if (it.week && OFF_FINAL.has(it.week)) { a.classList.add("nav-off"); a.title = L("Finalde yok", "Not on the final"); }
-      if (LANG === "en" && !EN_READY.has(it.id)) a.append(h("span", { class: "nav-tr", title: "Not translated yet: opens in Turkish" }, "TR"));
       if (it.id === current) a.setAttribute("aria-current", "page");
       ol.append(h("li", {}, a));
     }
@@ -157,7 +121,7 @@ function buildSidebar(current) {
 function buildKicker(info) {
   // only the week number tells the reader where they are; the part name above every title was noise
   if (!info?.week) return null;
-  return h("div", { class: "kicker" }, h("span", { class: "chip" }, L(`${info.week}. hafta`, `Week ${info.week}`)), " ", finTag(info.week));
+  return h("div", { class: "kicker" }, h("span", { class: "chip" }, L(`${info.week}. hafta`, `Week ${info.week}`)));
 }
 function buildPager(id) {
   const i = ALL.findIndex((p) => p.id === id);
@@ -169,8 +133,8 @@ function buildPager(id) {
 }
 function buildFooter() {
   return h("footer", { class: "site-footer" },
-    h("p", {}, L("BİL/YAP 470 – BİL 570 Yapay Öğrenme (2026–2027 Güz) için öğrenci tarafından hazırlanmış, resmî olmayan bir çalışma sitesi. ",
-        "An unofficial study site made by a student for BİL/YAP 470 – BİL 570 Machine Learning (Fall 2026–2027). "),
+    h("p", {}, L("BİL/YAP 470 – BİL 570 Yapay Öğrenme dersi için bir öğrenci tarafından hazırlanmış, Güz 2026 dönemini temel alan, resmî olmayan bir çalışma sitesi. ",
+        "An unofficial study site made by a student for BİL/YAP 470 – BİL 570 Machine Learning, based on the Fall 2026 term. "),
       L("Ders slaytlarının kendisi burada yok; anlatımlar ve örnekler yeniden yazıldı, bütün sayısal çözümler sitedeki hesaplayıcılarla (ve testlerle) doğrulandı. ",
         "The course slides themselves are not here; the explanations and examples were rewritten, and every numerical solution was checked with the site's calculators (and tests). "),
       L("Kesin bilgi için ders platformunu ve izlenceyi esas alın.", "For authoritative information, go by the course platform and the syllabus.")),
@@ -417,7 +381,7 @@ const HOWTO_EN = {
   },
 };
 const HOWTO = LANG === "en" ? HOWTO_EN : HOWTO_TR;
-const HOWTO_KIND = { "sample-midterm": "exam", "sample-final": "exam", "exam-midterm": "exam", "exam-final": "exam", drill: "tool", hyper: "tool" };
+const HOWTO_KIND = { "exam-midterm": "exam", "exam-final": "exam", drill: "tool", hyper: "tool" };
 function buildHowto(id, info) {
   const kind = HOWTO_KIND[id] || (info?.week ? "week" : null);
   if (!kind) return null;
@@ -503,12 +467,6 @@ async function init() {
   const content = $(".content", main);
   const h1 = $("h1", content);
   const kicker = buildKicker(info);
-  // glossary: a term whose page links all point to weeks 10 or 12 is not on the final
-  for (const dd of $$("dl dd", main)) {
-    const pages = [...dd.querySelectorAll("a.see")].map((x) => x.getAttribute("href") || "");
-    const dt = dd.previousElementSibling;
-    if (dt?.tagName === "DT" && pages.length && pages.every((p) => /^w1[02]-/.test(p))) dt.append(" ", finTag(pages[0].startsWith("w10-") ? 10 : 12));
-  }
   if (h1 && kicker) h1.before(kicker);
   if (h1 && id !== "index") ($(":scope > .lead", content) || h1).after(buildStudied(id));
   const howto = buildHowto(id, info);
@@ -525,7 +483,7 @@ async function init() {
   // English pages link to the Turkish file names; point each link at the English copy where one exists
   if (LANG === "en") for (const a of $$("a[href]", content)) {
     const m = a.getAttribute("href").match(/^([\w-]+)\.html(#.*)?$/);
-    if (m && EN_READY.has(m[1])) a.setAttribute("href", `${m[1]}.en.html${m[2] || ""}`);
+    if (m && pageInfo(m[1])) a.setAttribute("href", `${m[1]}.en.html${m[2] || ""}`);
   }
   enhanceQuizzes(content);
   highlightCode(content);

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soru bankası · Yapay Öğrenme</title>
+<meta name="description" content="Cevap denetimli ve çözümlü numaralı sorular: bir sonraki adım, tablo ve kod okuma, terimler, sıralama ve eşleştirme, kelime havuzu.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/layout.js"></script>
+</head>
+<body data-page="soru-bankasi">
+<main><div class="content">
+<h1>Soru bankası</h1>
+<p class="lead">Bu sayfada dersin konularından sabit ve numaralı sorular var. Sorular beş türdedir: bir sonraki adımı hesaplama, tablo ve kod okuma, terim bulma, sıralama ve eşleştirme, boşluk doldurma. Cevabınızı kutuya yazıp <strong>Denetle</strong>'ye basın; sorunun altında doğru cevap, gerekçesi ve formüllü, şekilli çözümü açılır.</p>
+<p>Sorular bütün sayfa boyunca numaralıdır, böylece bir arkadaşınıza soruyu numarasıyla söyleyebilirsiniz. Beş tür, Güz 2026 finalinin beş bölümüdür; o kâğıdın nasıl puanlandığı <a href="exam-final.html">Final</a> sayfasında. Sınırsız rastgele soru için <a href="drill.html">alıştırma üretecini</a> kullanın.</p>
+<h2 id="bir-sonraki-adim">1. Bir sonraki adım</h2><p class="h-en" lang="en">1. The next step</p>
+<p>Her kutu, tamamı verilmiş bir durumdan algoritmanın tek bir adımını ister: bir ölçütün değeri, bir güncellemeden sonraki ağırlıklar, bir katmanın çıkışı ya da bir yinelemeden sonraki merkezler.</p>
+<details class="aside"><summary>Cevap nasıl yazılır?</summary><div class="body"><ul>
+<li>Kutuya yalnızca istenen değeri yazın; çözümü kâğıttaki kesik çizgili alana yazın. Kutu yanlışsa o alandaki işlem kısmi puan alabilir.</li>
+<li>Kesir ile ondalık eşit kabul edilir (1/2 = 0.5). Ondalık açılım sonlanmıyorsa kesri ya da en az üç ondalık basamağı yazın. Bu sayfada ondalık ayırıcı olarak virgül de kullanabilirsiniz.</li>
+<li>Birden çok değer istenirse (örneğin (w, b)) değerleri istenen sırayla, virgülle ya da boşlukla ayırarak yazın.</li>
+<li>Bir sorunun kutuları birbirine bağlı değildir; her biri kendi verilen durumundan başlar.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="next"></div>
+<p><strong>Sık yapılan hatalar</strong></p>
+<ul>
+<li>Gradyan inişinde eksi işaretini unutmak: güncelleme w ← w − η · ∂L/∂w biçimindedir. Gradyan negatifse ağırlık büyür.</li>
+<li>Perceptron'da y(w·x + b) = 0 durumunu doğru saymak: kural “≤ 0 ise güncelle” der, yani sıfır da güncellemedir.</li>
+<li>Evrişimde çıkış boyutunu bulup kanal sayısını unutmak: kanal sayısı her zaman filtre sayısına eşittir.</li>
+<li>k-ortalamalarda atamayı bitirmeden merkezi taşımak: önce bütün noktalar atanır, sonra merkezler bir kez taşınır.</li>
+</ul>
+<h2 id="tablo-ve-kod-okuma">2. Tablo ve kod okuma</h2><p class="h-en" lang="en">2. Reading tables and code</p>
+<p>Her soruda bir tablo (çapraz doğrulama sonuçları, eğitim kayıpları, bootstrap örneklemleri) ya da birkaç satırlık Python kodu verilir ve tek bir kutu doldurulur. Hesap küçüktür; asıl iş tabloyu ya da kodu doğru okumaktır.</p>
+<details class="aside"><summary>Cevap nasıl yazılır?</summary><div class="body"><ul>
+<li>Her soruda tek kutu vardır. Kutuya istenen biçimde yazın: harf isteniyorsa harf, sayı isteniyorsa sayı.</li>
+<li>Kod sorularında satır numaraları verilir; “hangi satır” diye sorulursa yalnızca numarayı yazın.</li>
+<li>Bir liste “herhangi bir sırayla” isteniyorsa sıra önemli değildir, ama eksik ya da fazla eleman yanlış sayılır.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="read"></div>
+<p><strong>Sık yapılan hatalar</strong></p>
+<ul>
+<li>Çapraz doğrulamada tek bir kattaki en yüksek değere bakmak: seçim ortalamaya göre yapılır.</li>
+<li>PyTorch'ta boyut sırasını karıştırmak: görüntü tensörü (örnek sayısı, kanal, yükseklik, genişlik) sırasıyla tutulur.</li>
+<li>Parametre sayarken bias değerlerini unutmak: nn.Linear(a, b) katmanının a · b + b parametresi vardır.</li>
+<li>Erken durdurmada son epoch'un ağırlıklarını seçmek: en iyi doğrulama kaybının olduğu epoch'un ağırlıkları geri yüklenir.</li>
+</ul>
+<h2 id="terim-listesi">3. Terim listesi</h2><p class="h-en" lang="en">3. Term list</p>
+<p>Her soru bir kavramı bir ya da iki cümleyle tarif eder ve siz listedeki terimin adını ya da numarasını yazarsınız. Listede sorulardan çok daha fazla terim vardır; tarifteki anahtar ayrıntıyı yakalamak gerekir.</p>
+<details class="aside"><summary>Cevap nasıl yazılır?</summary><div class="body"><ul>
+<li>Yalnızca kutu değerlendirilir; açıklama yazmanıza gerek yoktur.</li>
+<li>Terimin adını ya da numarasını yazabilirsiniz. Numara yazmak yazım hatası riskini ortadan kaldırır.</li>
+<li>Bir terim en çok bir kez kullanılır; iki soruya aynı terimi yazdıysanız birini yeniden düşünün.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="terms"></div>
+<h3 id="terim-provasi">Terim provası: her turda yeni liste</h3>
+<p>Bu araç sitenin bütün sözlüğünden aynı biçimde sorular üretir: tarifte terimin adı boşlukla gizlenir, siz listedeki numarasını ya da adını yazarsınız.</p>
+<div data-widget="termquiz"></div>
+<p><strong>Sık yapılan hatalar</strong></p>
+<ul>
+<li>Kesinlik (precision) ile duyarlılığı (recall) karıştırmak: kesinlik “pozitif dediklerimin ne kadarı doğru”, duyarlılık “gerçek pozitiflerin ne kadarını buldum” sorusudur.</li>
+<li>Torbalama ile artırmayı karıştırmak: torbalama paralel ağaçlarla varyansı, artırma sıralı öğrenicilerle yanlılığı düşürür.</li>
+<li>Dolgu (padding) ile adımı (stride) karıştırmak: dolgu boyutu korur, adım boyutu küçültür.</li>
+</ul>
+<h2 id="siralama-ve-eslestirme">4. Sıralama ve eşleştirme</h2><p class="h-en" lang="en">4. Ordering and matching</p>
+<p>Sıralama sorusunda bir algoritmanın adımları karışık verilir ve harfleri doğru sırayla tek kutuya yazarsınız. Eşleştirme sorusunda her maddeye seçeneklerden bir harf yazarsınız.</p>
+<details class="aside"><summary>Cevap nasıl yazılır?</summary><div class="body"><ul>
+<li>Sıralama sorusu ya hep ya hiç puanlanır: tek bir harf yanlış yerdeyse kutu sıfır alır.</li>
+<li>Eşleştirmede her kutu ayrı puanlanır. Bir seçenek en çok bir kez kullanılır ve bazı seçenekler hiç kullanılmaz.</li>
+<li>Sıralamada harfleri boşluksuz ya da boşlukla yazabilirsiniz; bu sayfa ikisini de kabul eder.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="order"></div>
+<p><strong>Sık yapılan hatalar</strong></p>
+<ul>
+<li>Sıralamada önce son adımı yerleştirin: durma koşulu ya da güncelleme genellikle en sondadır. Sonra geriye doğru gidin.</li>
+<li>Lojistik regresyonu adı yüzünden regresyonla eşleştirmek: lojistik regresyon bir sınıflandırıcıdır.</li>
+<li>Sızıntısız iş akışında ölçekleyiciyi bölmeden önce eğitmek: bölme her zaman ilk adımdır.</li>
+</ul>
+<h2 id="kelime-havuzu">5. Kelime havuzu</h2><p class="h-en" lang="en">5. Word bank</p>
+<p>Her cümlede bir boşluk vardır ve boşluğu dolduran kelimenin numarasını havuzdan seçersiniz. Kelimeler İngilizcedir. Her havuzda sekiz kelime ve beş cümle vardır, yani üç kelime kullanılmaz.</p>
+<details class="aside"><summary>Cevap nasıl yazılır?</summary><div class="body"><ul>
+<li>Kutuya yalnızca kelimenin numarasını yazın. Bu sayfa kelimenin kendisini de kabul eder, ama sınavda numara istenir.</li>
+<li>Bir kelime en çok bir kez kullanılır.</li>
+<li>Önce emin olduğunuz cümleleri doldurun; geriye kalan kelimeler zor cümleler için seçenekleri daraltır.</li>
+</ul></div></details>
+<div data-widget="qbank" data-set="words"></div>
+<p><strong>Sık yapılan hatalar</strong></p>
+<ul>
+<li>Cümlenin dil bilgisine bakmamak: “a ______ sample” ya da “the ______ loss” gibi kalıplar hangi kelimenin sığacağını çoğu zaman ele verir.</li>
+<li>Benzer kelimeleri karıştırmak: entropi ile Gini, önsel ile sonsal, adım (stride) ile dolgu (padding).</li>
+</ul>
+</div></main>
+</body>
+</html>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ara sınav rehberi · Yapay Öğrenme</title>
-<meta name="description" content="Ara sınav 9 Kasım 2026: biçim, hafta hafta bilinmesi gerekenler, sık hatalar, kısa sorular.">
+<title>Ara sınav · Yapay Öğrenme</title>
+<meta name="description" content="Ara sınav hazırlığı: Güz 2026 kâğıdının biçimi, sık hatalar, kısa sorular ve örnek sınavın adım adım çözümü.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -15,12 +15,10 @@
 </head>
 <body data-page="exam-midterm">
 <main><div class="content">
-
-<h1>Ara sınav rehberi</h1>
-<p class="lead">Ara sınav <strong>9 Kasım 2026 Pazartesi, 16:30</strong>'da, ders saatinde ve her zamanki derslikte yapıldı. Sınav kâğıt üzerinde ve 100 dakikaydı; kitap ve not kapalıydı, hesap makinesi ve elektronik cihaz kullanılamıyordu. Logaritma ve üstel tablolar soru kâğıdında verildi. Kapsam <strong>1–7. haftalardı</strong>.</p>
-
-<h2>Sınavın bölümleri, puanları ve önerilen süreler</h2><p class="h-en" lang="en">Exam sections, points and suggested times</p>
-<p>8. haftanın ilk dersinde açıklanan biçim:</p>
+<h1>Ara sınav</h1>
+<p class="lead">Ara sınav için gereken her şey bu sayfada: Güz 2026 kâğıdının biçimi, puanın en çok nerede kaybedildiği, cevaplı kısa kavram soruları ve dersin örnek ara sınavının adım adım çözümü.</p>
+<div class="callout"><div class="callout-title">Kendi döneminizi kontrol edin</div><p>Aşağıdaki biçim, kapsam ve puanlar Güz 2026'ya aittir: 1–7. haftalar, kâğıt üzerinde, 100 dakika, kitap ve not kapalı, hesap makinesi yok, logaritma ve üstel tablolar soru kâğıdında. Sizin döneminizde farklı olabilir; hocanızın duyurusunu esas alın. Hesaplar ve kavramlar değişmez.</p></div>
+<h2>Güz 2026 ara sınavının bölümleri, puanları ve önerilen süreler</h2><p class="h-en" lang="en">Sections, points and suggested times of the Fall 2026 midterm</p>
 <div class="table-wrap"><table class="simple">
 <thead><tr><th>Bölüm</th><th>Soru türü</th><th class="num">Puan</th><th class="num">Önerilen süre</th><th>Çalışma sayfası</th></tr></thead>
 <tbody>
@@ -38,24 +36,15 @@
 <li>Kısa sorularda kalıp: <strong>“hiperparametre artarsa: yanlılık / varyans / aşırı uyum”</strong> tablosu (3–7. haftalar).</li>
 <li>Süre yetmezse yöntemi yazın.</li>
 </ul></div>
-<p>Örnek sınav 110 dakika / 108 puandı ve içinde bir de “her şey aynı veride” büyük sorusu (sırasıyla ölçekleme, çizim, doğrusal regresyon, perceptron, kNN, eşik seçimi, SVM ve λ seçimi soruluyordu) vardı. <a href="sample-midterm.html">Çözümü burada</a>.</p>
+<p>Örnek sınav 110 dakika / 108 puandı ve içinde bir de “her şey aynı veride” büyük sorusu (sırasıyla ölçekleme, çizim, doğrusal regresyon, perceptron, kNN, eşik seçimi, SVM ve λ seçimi soruluyordu) vardı. <a href="#ornek-ara-sinav">Çözümü burada</a>.</p>
 
-<h2>Her haftadan neyi bilmeniz gerekiyor?</h2><p class="h-en" lang="en">What you need to know from each week</p>
-<p>Her hafta için iki şey sıralanıyor: sınavda <em>elle</em> yapmanız beklenen hesaplar ve kısa sorularda sorulabilecek kavramlar. Bir maddeyi rahatça yapamıyorsanız haftanın sayfasındaki ilgili bölüme dönün.</p>
-<h3><a href="w1-intro.html">1. hafta: giriş ve temel kavramlar</a></h3>
-<p><b>Hesap:</b> bir öznitelik kümesi için örnek ve hipotez sayısını bulmak (örnek = değer sayılarının çarpımı, hipotez = 1 + (değer sayısı + 1)'lerin çarpımı) ve Find-S algoritmasını birkaç örnek üzerinde adım adım uygulamak. <b>Kavram:</b> bir sistemin görevini, deneyimini ve başarım ölçüsünü (T, E, P) yazmak; gözetimli (sınıflandırma ve regresyon), gözetimsiz ve pekiştirmeli öğrenmeyi ayırmak; tümevarımsal yanlılığın neden gerekli olduğunu ve aşırı/yetersiz uyumun ne olduğunu açıklamak.</p>
-<h3><a href="w2-data.html">2. hafta: veri, öznitelik ve değerlendirme</a></h3>
-<p><b>Hesap:</b> min-max ve z-score ölçekleme (σ hesaplanırken farkların kare toplamı veri sayısı n'ye bölünür); tahmin listesinden karmaşıklık matrisini kurup accuracy, precision, recall, specificity ve F1'i hesaplamak; sıralı bir diziden ROC tablosunu çıkarıp AUC'yi çift sayarak bulmak; MSE, MAE ve R²; iki boyutlu küçük bir veride PCA (kovaryans, özdeğer, açıklanan varyans). <b>Kavram:</b> hangi öznitelik nasıl kodlanır, ölçeklemeye kim ihtiyaç duyar, veri sızıntısı nedir, eğitim/doğrulama/test bölmesi ve k-katlı çapraz doğrulama nasıl yapılır, hangi durumda hangi ölçüt seçilir.</p>
-<h3><a href="w3-knn.html">3. hafta: kNN ve model seçimi</a></h3>
-<p><b>Hesap:</b> kNN'de kare uzaklıklarla komşuları sıralayıp k = 1, 3, 5 için karar vermek (gerekirse önce z-score uygulayarak); birini dışarıda bırakma (LOO) ile k seçmek. <b>Kavram:</b> kayıp türleri ve ampirik risk, i.i.d. varsayımı, taban çizgisi, yanlılık-varyans ayrışımı, eğitim ve doğrulama hatasına bakarak rejim tanısı, düzenlileştirme fikri, sızıntı türleri ve boyut laneti.</p>
-<h3><a href="w4-linear.html">4. hafta: doğrusal modeller</a></h3>
-<p><b>Hesap:</b> tek değişkenli en küçük kareler; bir gradyan inişi adımı; tek örnekte bir lojistik regresyon adımı (z, p, kayıp, gradyan, yeni ağırlıklar); bir perceptron epoch'u ve sonundaki karmaşıklık matrisi; softmax olasılıkları; bir doğrunun denklemi ve bir noktanın ona uzaklığı; AND/OR için ağırlık bulmak. <b>Kavram:</b> kare hatanın Gauss gürültüsüyle ilişkisi, log-loss'un neden kullanıldığı, batch/SGD/mini-batch farkı, öğrenme oranının etkisi, XOR'un neden tek doğruyla ayrılamadığı, çok sınıflı yaklaşımlar, ridge ile lasso farkı ve scikit-learn'deki C = 1/λ.</p>
-<h3><a href="w5-trees.html">5. hafta: karar ağaçları</a></h3>
-<p><b>Hesap:</b> tam bir ID3 ağacı (her seviyede bütün adayların kazancıyla); Gini ile kök seçimi; sayısal bir öznitelikte en iyi eşik; kazanç oranı; regresyon ağacında SSE. <b>Kavram:</b> ön ve sonradan budama, ağaçların neden kararsız (yüksek varyanslı) olduğu, aynı özniteliğin bir yolda iki kez kullanılıp kullanılamayacağı.</p>
-<h3><a href="w6-ensembles.html">6. hafta: topluluk yöntemleri</a></h3>
-<p><b>Hesap:</b> bağımsız modellerin çoğunluk oyu hatası (binom); bootstrap'te dışarıda kalma olasılığı; verilen örneklemlerden OOB tahmini; bir AdaBoost turu (ε, α ve yeni ağırlıklar); bir gradyan artırma adımı. <b>Kavram:</b> bagging ile boosting farkı, rastgele ormanın iki rastgelelik kaynağı, ağaç sayısının aşırı uyuma etkisi, stacking'deki sızıntı riski.</p>
-<h3><a href="w7-svm.html">7. hafta: destek vektör makineleri</a></h3>
-<p><b>Hesap:</b> verilen w, b için marj, bir noktanın uzaklığı ve menteşe kaybı; iki boyutta destek vektörlerini seçip w ve b'yi kanonik denklemlerden bulmak; iki aday sınırı yumuşak marj amacıyla karşılaştırmak; polinom ve RBF çekirdek değerleri. <b>Kavram:</b> sert ve yumuşak marj farkı, C ve γ'nın etkisi, çekirdek hilesi, VC boyutu, SVM ile lojistik regresyonun karşılaştırması.</p>
+<h2>Nasıl çalışmalı?</h2><p class="h-en" lang="en">How to study</p>
+<ol>
+<li>Her hafta sayfasının (1–7) sonundaki kontrol listesine gidin ve kâğıtta yapabildiklerinizi işaretleyin. Sayfaya yalnızca geriye kalan maddeler için dönün.</li>
+<li>Emin olmadığınız her hesap için <a href="drill.html">alıştırma üretecinde</a> iki üç soru çözün.</li>
+<li><a href="hyper.html">Hiperparametre tablosunu</a> bir kez doldurun; kısa sorular bu kalıbı izler.</li>
+<li>Aşağıdaki <a href="#ornek-ara-sinav">örnek sınavı</a> süre tutarak çözün, sonra adımlarınızı çözümle karşılaştırın.</li>
+</ol>
 
 <h2>Sınavda en sık kaybedilen puanlar</h2><p class="h-en" lang="en">Where points are most often lost</p>
 <ul>
@@ -87,16 +76,176 @@
 <details class="solution"><summary>kNN, karar ağacı, MLP hiperparametrelerinin yanlılık/varyansa etkisi</summary><div class="body"><p>kNN'de k arttıkça yanlılık artar, varyans azalır. Karar ağacında en büyük derinlik arttıkça yanlılık azalır, varyans artar; yaprak başına en az örnek sayısı arttıkça tersi olur. Sinir ağında gizli nöron sayısı, katman sayısı ve epoch sayısı arttıkça yanlılık azalır, varyans artar; L2 cezası ya da dropout arttıkça tersi olur. <a href="hyper.html">Tam tablo</a>.</p></div></details>
 
 <h2>Soru İngilizce gelirse: sık kullanılan soru kalıpları</h2><p class="h-en" lang="en">If the questions are in English: common phrasings</p>
-<p>Dersin slaytları ve alıştırma soruları İngilizce olduğu için sınavda İngilizce ifadelerle karşılaşabilirsiniz. Aşağıdaki tablo, soru metinlerinde sık geçen kalıpların ne istediğini anlatır. Terimlerin İngilizcesi için <a href="sozluk.html">sözlüğe</a> ya da <a href="cheatsheet.html">formül kâğıdındaki</a> Türkçe–İngilizce listeye bakın; sitede altı çizili terimlerin yanında da İngilizcesi küçük harflerle yazıyor (üst çubuktaki <strong>EN</strong> düğmesiyle açıp kapatabilirsiniz).</p>
+<p>Dersin slaytları ve alıştırma soruları İngilizce olduğu için sınavda İngilizce ifadelerle karşılaşabilirsiniz. Aşağıdaki tablo, soru metinlerinde sık geçen kalıpların ne istediğini anlatır. Terimlerin İngilizcesi için <a href="sozluk.html">sözlüğe</a> ya da <a href="cheatsheet.html">formül kâğıdındaki</a> Türkçe–İngilizce listeye bakın; sitede altı çizili terimlerin yanında da İngilizcesi küçük harflerle yazıyor (üst çubuktaki <strong>(en)</strong> düğmesiyle açıp kapatabilirsiniz).</p>
 <div class="table-wrap"><table class="simple"><thead><tr><th>İngilizce kalıp</th><th>Türkçesi</th><th>Ne bekleniyor?</th></tr></thead><tbody><tr><td lang="en"><strong>Compute / calculate …</strong></td><td>… hesaplayın</td><td>Sayısal sonuç ister; formülü, yerine koymayı ve sonucu yazın.</td></tr><tr><td lang="en"><strong>Show your work.</strong></td><td>Ara adımları gösterin.</td><td>Yalnız sonucu yazmak puanın çoğunu kaybettirir.</td></tr><tr><td lang="en"><strong>Justify your answer. / Explain why.</strong></td><td>Cevabınızı gerekçelendirin. / Nedenini açıklayın.</td><td>Bir iki cümlelik “çünkü …” bekler.</td></tr><tr><td lang="en"><strong>State / name …</strong></td><td>… belirtin / adını verin</td><td>Kısa cevap yeterlidir; açıklama istenmez.</td></tr><tr><td lang="en"><strong>Which of the following …?</strong></td><td>Aşağıdakilerden hangisi …?</td><td>Çoktan seçmeli; bazen birden çok doğru şık olabilir, “all that apply” yazıyorsa hepsini işaretleyin.</td></tr><tr><td lang="en"><strong>True or false? Briefly explain.</strong></td><td>Doğru mu yanlış mı? Kısaca açıklayın.</td><td>Yalnız D/Y yazmak yetmez; bir cümle gerekçe ekleyin.</td></tr><tr><td lang="en"><strong>Draw / sketch …</strong></td><td>… çizin</td><td>Eksenleri, noktaları ve sınırı etiketleyerek kabaca çizin.</td></tr><tr><td lang="en"><strong>Round to two decimals.</strong></td><td>İki ondalığa yuvarlayın.</td><td>Ara adımlarda üç ondalık taşıyıp sonda yuvarlayın.</td></tr><tr><td lang="en"><strong>Break ties by …</strong></td><td>Eşitlikleri … ile bozun</td><td>kNN'de eşit uzaklık ya da ID3'te eşit kazanç olunca hangi kuralın uygulanacağını söyler.</td></tr><tr><td lang="en"><strong>Use the table of logarithms provided.</strong></td><td>Verilen logaritma tablosunu kullanın.</td><td>log₂ ve ln değerlerini tablodan okuyup cevapta yazın.</td></tr><tr><td lang="en"><strong>One pass / one epoch over the data</strong></td><td>Veri üzerinden bir tur</td><td>Perceptron'da örnekleri sırayla bir kez işleyin.</td></tr><tr><td lang="en"><strong>Assume … / Suppose …</strong></td><td>… varsayın</td><td>Sorunun koşuludur; çözümde bu varsayımı kullanın.</td></tr><tr><td lang="en"><strong>Increase / decrease the hyperparameter …</strong></td><td>Hiperparametreyi artırın / azaltın</td><td>Yanlılık, varyans, aşırı uyum ve sınır şekli üzerindeki etkisini sorar.</td></tr><tr><td lang="en"><strong>What would you try first?</strong></td><td>İlk ne denersiniz?</td><td>Tek, en mantıklı adımı ve gerekçesini yazın.</td></tr></tbody></table></div>
-<h2>Son tekrar için kullanılacak sayfalar</h2><p class="h-en" lang="en">Pages for the final review</p>
-<div class="cards">
-<a class="card" href="sample-midterm.html"><h3>Örnek sınav çözümü</h3><p>Bütün soru tiplerinin bir arada olduğu tek belge.</p></a>
-<a class="card" href="drill.html"><h3>Alıştırma üreteci</h3><p>12 hesap türünde sınırsız soru, cevap denetimiyle.</p></a>
-<a class="card" href="hyper.html"><h3>Hiperparametre tablosu</h3><p>A bölümünün kalıbı: doldur ve denetle.</p></a>
-<a class="card" href="cheatsheet.html"><h3>Formül kâğıdı</h3><p>Formüller, log₂ ve eˣ tabloları, sözlük.</p></a>
-</div>
 
+<h2 id="ornek-ara-sinav">Örnek ara sınav: adım adım çözüm</h2><p class="h-en" lang="en">Sample midterm: solved step by step</p>
+<p>Dersin Güz 2026'da paylaştığı örnek ara sınavın bütün soruları (110 dakika, 108 puan, hesap makinesi yok). Her soruyu önce kâğıtta kendiniz çözün, sonra çözümü açın. Sayısal sonuçlar sitedeki hesaplayıcılarla üretildi ve otomatik testlerle denetleniyor; çözümlerin çoğunun altında aynı hesabı canlı yapan bir araç var.</p>
+
+<div class="callout warn"><div class="callout-title">Dikkat: iki tuzak</div><p>2(d)'de P2 (z = −0.05) ve P4 (z = +0.05) sınıra çok yakın: işaretleri yanlış okumak bütün karmaşıklık matrisini ve 2(e)'yi bozar. 2(f)'de en yakın komşu P2 (Evet) ama k = 3'te karar Hayır'a döner.</p></div>
+
+<h2>Örnek sınav, soru 1 (10 p): dron verisinden ID3 ile karar ağacı</h2><p class="h-en" lang="en">Sample exam, question 1 (10 pts): a decision tree from the drone data with ID3</p>
+<p>Dron teslimat uçuşu: 7 gözlem, öznitelikler Rüzgar (Hafif/Kuvvetli), Yağış (Yok/Var), Görüş (İyi/Kötü), sınıf Uçuş (Evet/Hayır).</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>No</th><th>Rüzgar</th><th>Yağış</th><th>Görüş</th><th>Uçuş?</th></tr></thead><tbody>
+<tr><td>1</td><td>Hafif</td><td>Yok</td><td>İyi</td><td>Evet</td></tr><tr><td>2</td><td>Hafif</td><td>Yok</td><td>Kötü</td><td>Evet</td></tr><tr><td>3</td><td>Hafif</td><td>Yok</td><td>İyi</td><td>Evet</td></tr><tr><td>4</td><td>Kuvvetli</td><td>Var</td><td>İyi</td><td>Hayır</td></tr><tr><td>5</td><td>Kuvvetli</td><td>Yok</td><td>Kötü</td><td>Hayır</td></tr><tr><td>6</td><td>Hafif</td><td>Var</td><td>Kötü</td><td>Hayır</td></tr><tr><td>7</td><td>Kuvvetli</td><td>Yok</td><td>İyi</td><td>Hayır</td></tr></tbody></table></div>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>ID3'te önce bütün verinin belirsizliğini (entropisini) hesaplarız, sonra her özniteliğin bu belirsizliği ne kadar azalttığına (bilgi kazancına) bakarız. En çok azaltan kök olur; karışık kalan dallarda aynı hesabı kalan özniteliklerle tekrarlarız.</p>
+<p><strong>Bütün verinin entropisi.</strong> Entropi H(D) = −Σ pᵢ log₂ pᵢ formülüyle hesaplanır; pᵢ her sınıfın oranıdır ve −log₂ değerleri sınavda verilen tablodan okunur. 7 uçuşun 3'ü Evet, 4'ü Hayır, yani oranlar 3/7 ve 4/7. Tablodan −log₂(3/7) = 1.222 ve −log₂(4/7) = 0.807 değerlerini alırız: H(D) = (3/7)·1.222 + (4/7)·0.807 = 0.524 + 0.461 = <strong>0.985</strong>.</p>
+<p><strong>Kök için üç adayın kazancı.</strong> Her öznitelik için veriyi değerlerine göre gruplara ayırıp her grubun entropisini buluyor, grupları büyüklükleriyle ağırlıklandırıp topluyoruz.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>Öznitelik</th><th>Gruplar: uçuş sayısı (Evet/Hayır) ve entropi</th><th>Ağırlıklı entropi</th><th>Kazanç</th></tr></thead><tbody>
+<tr class="hl"><td>Rüzgâr</td><td>Hafif: 4 (3/1), H = 0.811 · Kuvvetli: 3 (0/3), H = 0</td><td>(4/7)·0.811 = 0.464</td><td><strong>0.522</strong></td></tr>
+<tr><td>Yağış</td><td>Yok: 5 (3/2), H = 0.971 · Var: 2 (0/2), H = 0</td><td>(5/7)·0.971 = 0.694</td><td>0.292</td></tr>
+<tr><td>Görüş</td><td>İyi: 4 (2/2), H = 1 · Kötü: 3 (1/2), H = 0.918</td><td>0.571 + 0.393 = 0.965</td><td>0.020</td></tr>
+</tbody></table></div>
+<p>En büyük kazanç Rüzgâr'da olduğu için <strong>kök Rüzgâr</strong>dır. Kuvvetli rüzgârlı üç günün hepsinde uçuş yapılmamış; bu dal saftır ve “Hayır” yaprağı olur.</p>
+<p><strong>Hafif dalı.</strong> Kalan dört gün (1, 2, 3, 6) içinde 3 Evet, 1 Hayır var, entropi 0.811. Bu dört günle kalan iki özniteliği deneriz. Yağış'a göre bölünce yağışsız 3 gün hepsi Evet, yağışlı 1 gün Hayır: iki grup da saf, kazanç 0.811 (bütün belirsizlik gider). Görüş'e göre bölünce iyi görüşlü iki gün Evet ama kötü görüşlü iki gün yarı yarıya kalır; kazanç yalnız 0.311. Bu yüzden Hafif dalında <strong>Yağış</strong>'a göre bölünür.</p>
+<div data-widget="fig" data-fig="dronetree" data-caption="Sonuç ağacı: iki seviye, üç yaprak, eğitim hatası sıfır. Görüş hiç kullanılmadı."></div><p>Ağacı adım adım kendiniz kurmak için:</p>
+<div data-widget="id3" data-data="Rüzgar Yağış Görüş Uçuş
+Hafif Yok İyi Evet
+Hafif Yok Kötü Evet
+Hafif Yok İyi Evet
+Kuvvetli Var İyi Hayır
+Kuvvetli Yok Kötü Hayır
+Hafif Var Kötü Hayır
+Kuvvetli Yok İyi Hayır"></div></div></details>
+
+<h2>Örnek sınav, soru 2 (50 p): aynı veride sayısal ölçümlerle yedi model</h2><p class="h-en" lang="en">Sample exam, question 2 (50 pts): seven models on the same numeric data</p>
+<p>x₁ = rüzgar hızı (km/sa), x₂ = görüş (km); Evet = +1, Hayır = −1.</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>Örnek</th><th>x₁</th><th>x₂</th><th>Sınıf</th></tr></thead><tbody>
+<tr><td>P1</td><td>8</td><td>10</td><td>+1</td></tr><tr><td>P2</td><td>14</td><td>4</td><td>+1</td></tr><tr><td>P3</td><td>5</td><td>8</td><td>+1</td></tr><tr><td>P4</td><td>26</td><td>8</td><td>−1</td></tr><tr><td>P5</td><td>35</td><td>2</td><td>−1</td></tr><tr><td>P6</td><td>17</td><td>2</td><td>−1</td></tr><tr><td>P7</td><td>29</td><td>6</td><td>−1</td></tr></tbody></table></div>
+
+<h3>(a) Öznitelikleri 0–1 aralığına ölçeklemek (4 p)</h3>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>min-max ölçeklemede her değerden o sütunun en küçük değerini çıkarır, sütunun aralığına (en büyük − en küçük) böleriz; böylece en küçük değer 0, en büyük 1 olur.</p>
+<p>Min-max ölçekleme her değeri x′ = (x − min)/(max − min) formülüyle 0 ile 1 arasına taşır; min ve max o sütunun en küçük ve en büyük değeridir. Rüzgâr hızında en küçük değer 5, en büyük 35, aralık 30'dur; bu yüzden x₁′ = (x₁ − 5)/30. Örneğin P1 için (8 − 5)/30 = 0.1. Görüş mesafesinde en küçük 2, en büyük 10, aralık 8'dir; x₂′ = (x₂ − 2)/8. Örneğin P2 için (4 − 2)/8 = 0.25.</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th></th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th><th>P7</th></tr></thead><tbody>
+<tr><td>x₁′</td><td>0.1</td><td>0.3</td><td>0</td><td>0.7</td><td>1</td><td>0.4</td><td>0.8</td></tr>
+<tr><td>x₂′</td><td>1</td><td>0.25</td><td>0.75</td><td>0.75</td><td>0</td><td>0</td><td>0.5</td></tr>
+<tr><td>sınıf</td><td>+</td><td>+</td><td>+</td><td>−</td><td>−</td><td>−</td><td>−</td></tr></tbody></table></div>
+<p>Bundan sonraki bütün şıklarda bu ölçeklenmiş değerler kullanılır.</p></div></details>
+
+<h3>(b) Noktaları çizmek: bir doğruyla ayrılıyorlar mı? (5 p)</h3>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>Ölçeklenmiş noktaları çizdiğimizde (aşağıda) pozitif üç noktanın (P1, P2, P3) hepsinin sol tarafta, x₁′ değerinin 0.3 ya da daha küçük olduğu bölgede kaldığını; negatif dört noktanın ise x₁′ ≥ 0.4 bölgesinde olduğunu görürüz. Demek ki iki sınıfı tek bir doğruyla ayırmak mümkündür: veri <strong>doğrusal olarak ayrılabilir</strong>.</p>
+<p>En basit ayırıcı, iki grubun arasından geçen dikey doğru <strong>x₁′ = 0.35</strong>'tir. Eğik bir doğru da olur; örneğin (h) şıkkında bulacağımız en geniş marjlı sınır x₂′ = 2.5x₁′ − 0.75 doğrusudur.</p>
+<div data-widget="fig" data-fig="midscatter" data-caption="Mavi daireler Evet (+1), kırmızı kareler Hayır (−1). Düz çizgi x₁′ = 0.35, kesikli çizgi (h) şıkkındaki SVM sınırı."></div></div></details>
+
+<h3>(c) Uygun lojistik regresyon katsayılarını seçmek (6 p)</h3>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>Lojistik regresyonun sınırı, skorun sıfır olduğu doğrudur (z = w₁x₁′ + w₂x₂′ + w₀ = 0; orada p = 0.5). (b) şıkkındaki x₁′ = 0.35 sınırıyla uyumlu olması için x₂′'nin katsayısını 0 alıp skoru yalnız x₁′'ye bağlayabiliriz. Sol taraf (küçük x₁′) Evet olacağı için x₁′'nin katsayısı negatif olmalıdır. Hesabı kolaylaştırmak için P2 ve P6'nın skoru ±1 çıkacak katsayılar seçelim: <strong>w₁ = −20, w₂ = 0, w₀ = 7</strong>. Bu durumda z = 7 − 20x₁′ ve z = 0 tam x₁′ = 0.35'te olur.</p>
+<p>Lojistik regresyon önce skoru z = w·x + b hesaplar, sonra sigmoidle olasılığa çevirir: p = σ(z) = 1/(1 + e⁻ᶻ). Bu modelde skor yalnız x₁′'ye bağlı olduğundan z = 7 − 20·x₁′. P2 için z = 7 − 20·0.3 = 1. Tablodan e⁻¹ = 0.368, dolayısıyla p = 1/(1 + 0.368) = 1/1.368 ≈ <strong>0.731</strong>: model P2'nin Evet olduğuna %73 inanıyor. P6 için z = 7 − 20·0.4 = −1; σ(−1) = 1 − σ(1) olduğundan p ≈ <strong>0.269</strong>: model P6'nın Evet olma olasılığını %27 görüyor, yani Hayır diyor. Diğer bütün noktalarda da skorun işareti doğru çıkar (pozitiflerde z ≥ 1, negatiflerde z ≤ −1).</p>
+<p>p = 0.5 sınırı, (b)'deki çizimdeki dikey doğrunun aynısıdır. (h) şıkkındaki SVM katsayıları (−10, 4, 3) da kabul edilir: onlarla da P2'nin skoru 1, P6'nınki −1 çıkar ve aynı olasılıklar bulunur.</p></div></details>
+
+<h3>(d) Verilen perceptron'un tahminleri ve ölçütleri (7 p)</h3>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>Verilen sınıflandırıcı her nokta için f = −x₁′ + x₂′ değerini hesaplar ve f ≥ 0 ise Evet der. Sınırı f = 0, yani x₂′ = x₁′ köşegenidir: köşegenin üstündeki noktalar Evet, altındakiler Hayır tahmin edilir.</p>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th></th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th><th>P7</th></tr></thead><tbody>
+<tr><td>f = −x₁′ + x₂′</td><td>0.9</td><td>−0.05</td><td>0.75</td><td>0.05</td><td>−1</td><td>−0.4</td><td>−0.3</td></tr>
+<tr><td>tahmin</td><td>+</td><td>−</td><td>+</td><td>+</td><td>−</td><td>−</td><td>−</td></tr>
+<tr><td>gerçek</td><td>+</td><td>+</td><td>+</td><td>−</td><td>−</td><td>−</td><td>−</td></tr>
+<tr><td>sonuç</td><td><span class="tag TP">TP</span></td><td><span class="tag FN">FN</span></td><td><span class="tag TP">TP</span></td><td><span class="tag FP">FP</span></td><td><span class="tag TN">TN</span></td><td><span class="tag TN">TN</span></td><td><span class="tag TN">TN</span></td></tr></tbody></table></div>
+<p>İki nokta sınıra çok yakın ve kolayca yanlış okunur: P2'nin skoru −0.05 (köşegenin hemen altında, gerçek sınıfı Evet olduğu için kaçırılmış: FN), P4'ünkü +0.05 (köşegenin hemen üstünde, gerçek sınıfı Hayır olduğu için yanlış alarm: FP).</p>
+<div data-widget="fig" data-fig="midperc" data-caption="Perceptron'un sınırı x₂′ = x₁′. Mavi bölge Evet, kırmızı bölge Hayır tahmini. P2 ile P4 sınırın yanlış tarafında."></div>
+<p>Her noktayı gerçek ve tahmin edilen sınıfına göre sayınca TP = 2, FN = 1, FP = 1, TN = 3 olur. Precision = TP/(TP + FP), “Evet dediklerimizin kaçı doğru?” sorusunun cevabıdır: 2/(2 + 1) = <strong>0.667</strong>. Recall = TP/(TP + FN), “gerçek Evetlerin kaçını yakaladık?” sorusunun cevabıdır: 2/(2 + 1) = <strong>0.667</strong>. Accuracy = (TP + TN)/n, bütün doğru tahminlerin oranıdır: (2 + 3)/7 = <strong>0.714</strong>.</p>
+<div data-widget="confusion" data-y="1 1 1 0 0 0 0" data-p="1 0 1 1 0 0 0"></div></div></details>
+
+<h3>(e) Perceptron öğrenme kuralıyla bir tur (7 p)</h3>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>Perceptron kuralında örnekleri sırayla işleriz. Her örnekte f = w·x + w₀'ı hesaplar, tahmin doğruysa hiçbir şey yapmayız; yanlışsa ağırlıkları w ← w + η·y·x ve w₀ ← w₀ + η·y ile güncelleriz. Başlangıç w = (−1, 1), w₀ = 0.</p>
+<div class="recipe"><div class="recipe-title"><span class="ic ic-recipe" aria-hidden="true"></span>Her örnekte yapılan</div><ol>
+<li><strong>Skoru hesaplayın:</strong> f = w₁·x₁′ + w₂·x₂′ + w₀.</li>
+<li><strong>Tahmin edin:</strong> f ≥ 0 ise Evet (+1), değilse Hayır (−1).</li>
+<li><strong>Karşılaştırın:</strong> doğruysa hiçbir şey değişmez. Yanlışsa w ← w + η·y·x ve w₀ ← w₀ + η·y; burada η = 0.4, yani gerçek sınıf Evet ise 0.4·x eklenir, Hayır ise 0.4·x çıkarılır.</li>
+</ol></div>
+<p>Başlangıçta w = (−1, 1) ve w₀ = 0. Örnekleri sırayla işleyelim:</p>
+<ol class="walk">
+<li><strong>P1 = (0.1, 1), gerçek Evet.</strong> f = −1·0.1 + 1·1 + 0 = 0.9. f ≥ 0, tahmin Evet. Doğru, değişiklik yok.</li>
+<li><strong>P2 = (0.3, 0.25), gerçek Evet.</strong> f = −0.3 + 0.25 + 0 = −0.05. f &lt; 0, tahmin Hayır. <em>Yanlış</em>: ilk güncelleme. Gerçek sınıf Evet olduğu için 0.4·x eklenir: w = (−1, 1) + (0.12, 0.1) = <strong>(−0.88, 1.1)</strong> ve w₀ = 0 + 0.4 = <strong>0.4</strong>.</li>
+<li><strong>P3 = (0, 0.75), gerçek Evet.</strong> f = 0 + 1.1·0.75 + 0.4 = 1.225, tahmin Evet. Doğru.</li>
+<li><strong>P4 = (0.7, 0.75), gerçek Hayır.</strong> f = −0.88·0.7 + 1.1·0.75 + 0.4 = −0.616 + 0.825 + 0.4 = 0.609, tahmin Evet. <em>Yanlış</em>: ikinci güncelleme. Gerçek sınıf Hayır olduğu için 0.4·x çıkarılır: w = (−0.88, 1.1) − (0.28, 0.3) = <strong>(−1.16, 0.8)</strong> ve w₀ = 0.4 − 0.4 = <strong>0</strong>.</li>
+<li><strong>P5 = (1, 0), gerçek Hayır.</strong> f = −1.16·1 + 0.8·0 + 0 = −1.16, tahmin Hayır. Doğru.</li>
+<li><strong>P6 = (0.4, 0), gerçek Hayır.</strong> f = −1.16·0.4 = −0.464, tahmin Hayır. Doğru.</li>
+<li><strong>P7 = (0.8, 0.5), gerçek Hayır.</strong> f = −0.928 + 0.4 = −0.528, tahmin Hayır. Doğru.</li>
+</ol>
+<p>Aynı adımlar sınavda şöyle bir tabloyla yazılır:</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>örnek</th><th>f(x) = w·x + w₀</th><th>tahmin</th><th>gerçek</th><th>güncelleme</th><th>sonra w, w₀</th></tr></thead><tbody>
+<tr><td>P1</td><td>0.9</td><td>+</td><td>+</td><td>yok</td><td>(−1, 1), 0</td></tr>
+<tr class="hl"><td>P2</td><td>−0.05</td><td>−</td><td>+</td><td>w + 0.4·(0.3, 0.25)</td><td>(−0.88, 1.1), 0.4</td></tr>
+<tr><td>P3</td><td>1.225</td><td>+</td><td>+</td><td>yok</td><td>(−0.88, 1.1), 0.4</td></tr>
+<tr class="hl"><td>P4</td><td>0.609</td><td>+</td><td>−</td><td>w − 0.4·(0.7, 0.75)</td><td>(−1.16, 0.8), 0</td></tr>
+<tr><td>P5</td><td>−1.16</td><td>−</td><td>−</td><td>yok</td><td>(−1.16, 0.8), 0</td></tr>
+<tr><td>P6</td><td>−0.464</td><td>−</td><td>−</td><td>yok</td><td>(−1.16, 0.8), 0</td></tr>
+<tr><td>P7</td><td>−0.528</td><td>−</td><td>−</td><td>yok</td><td>(−1.16, 0.8), 0</td></tr></tbody></table></div>
+<p>Tur sonunda <strong>w = (−1.16, 0.8), w₀ = 0</strong>. Dikkat: bu ağırlıklarla P2 hâlâ yanlış sınıflanır (f = −0.348 + 0.2 = −0.148); algoritmanın yakınsaması için bir tur daha gerekir. Aşağıdaki araçla turu adım adım izleyebilirsiniz.</p>
+<div data-widget="perceptron" data-pts="0.1 1 +
+0.3 0.25 +
+0 0.75 +
+0.7 0.75 -
+1 0 -
+0.4 0 -
+0.8 0.5 -" data-w="-1 1" data-b="0" data-eta="0.4"></div></div></details>
+
+<h3>(f) Yeni bir günü kNN ile sınıflamak (5 p)</h3>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>Yeni gün Q'ya her noktanın uzaklığını hesaplayıp sıralarız. Öklid uzaklığında karekök almak sıralamayı değiştirmediği için kare uzaklıkla (d²) çalışmak yeterlidir.</p>
+<div class="table-wrap"><table class="simple compact"><thead><tr><th>sıra</th><th>nokta</th><th>d² = (x₁′ − 0.45)² + (x₂′ − 0.35)²</th><th>sınıf</th></tr></thead><tbody>
+<tr class="hl"><td>1</td><td>P2</td><td>0.0225 + 0.01 = 0.0325</td><td>+</td></tr>
+<tr class="hl"><td>2</td><td>P6</td><td>0.0025 + 0.1225 = 0.125</td><td>−</td></tr>
+<tr class="hl"><td>3</td><td>P7</td><td>0.1225 + 0.0225 = 0.145</td><td>−</td></tr>
+<tr><td>4</td><td>P4</td><td>0.0625 + 0.16 = 0.2225</td><td>−</td></tr>
+<tr><td>5</td><td>P3</td><td>0.2025 + 0.16 = 0.3625</td><td>+</td></tr>
+<tr><td>6</td><td>P5</td><td>0.3025 + 0.1225 = 0.425</td><td>−</td></tr>
+<tr><td>7</td><td>P1</td><td>0.1225 + 0.4225 = 0.545</td><td>+</td></tr></tbody></table></div>
+<p>k = 1'de yalnız en yakın komşuya, P2'ye bakılır; P2 Evet olduğu için karar <strong>Evet</strong>. k = 3'te P2, P6 ve P7'ye bakılır: bir Evet, iki Hayır; çoğunluk kararı <strong>Hayır</strong>. Aynı nokta için k'ya göre kararın değiştiği tipik bir sınav sorusudur.</p>
+<div data-widget="knn" data-pts="0.1 1 + P1
+0.3 0.25 + P2
+0 0.75 + P3
+0.7 0.75 - P4
+1 0 - P5
+0.4 0 - P6
+0.8 0.5 - P7" data-qx="0.45" data-qy="0.35"></div></div></details>
+
+<h3>(g) Sayısal ağaç için en iyi eşiği bulmak (6 p)</h3>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>Sayısal bir öznitelikte aday eşikler, değerler sıralandığında ardışık iki değerin ortalarıdır. En iyi eşik her zaman sınıfın değiştiği yerlerden biri olduğu için yalnız onlara bakmak yeter. Bütün verinin entropisi 0.985'tir (3 Evet, 4 Hayır).</p>
+<p><strong>x₁′.</strong> Sıralanmış değerler ve sınıfları: 0 (+), 0.1 (+), 0.3 (+), 0.4 (−), 0.7 (−), 0.8 (−), 1 (−). Sınıf yalnız 0.3 ile 0.4 arasında değişiyor, bu yüzden tek aday <strong>eşik 0.35</strong>'tir. Bu eşik sol tarafa üç Evet, sağ tarafa dört Hayır bırakır; iki taraf da saftır ve kazanç bütün belirsizliğe, yani 0.985'e eşittir (olabilecek en büyük değer).</p>
+<p><strong>x₂′.</strong> Aynı yöntemi x₂′ için uygularız: değerleri sıralar, sınıfın değiştiği ardışık değerlerin ortalarını aday eşik olarak alır ve her aday için bilgi kazancını hesaplarız. Sıralanmış değerler 0 (−), 0 (−), 0.25 (+), 0.5 (−), 0.75 (+ ve −), 1 (+); sınıf birçok yerde değişiyor ve adayların kazançları 0.292 (eşik 0.125), 0.020 (0.375), 0.128 (0.625) ve 0.198 (0.875). Hiçbiri x₁′'nin eşiğine yaklaşamıyor.</p>
+<p>Sonuç ağacı tek bir bölmeden oluşur: <strong>x₁′ ≤ 0.35 ise Evet, değilse Hayır</strong>; iki yaprak da saftır.</p>
+<div data-widget="threshold" data-x="0.1 0.3 0 0.7 1 0.4 0.8" data-y="E E E H H H H"></div></div></details>
+
+<h3>(h) SVM'nin destek vektörlerini ve sınırını bulmak (5 p)</h3>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>Sert marjlı SVM, iki sınıfı ayıran ve iki sınıfa da olabildiğince uzak geçen doğruyu bulur. Bu doğrunun yerini yalnız sınıflar arasındaki “sokağın” kenarına değen noktalar, yani destek vektörleri belirler. Çizimde iki sınıfın birbirine en yakın olduğu yer P2 (Evet) ile P6 ve P4 (Hayır) arasıdır; destek vektörlerinin bunlar olmasını bekleriz.</p>
+<p>Sert marjlı SVM'de destek vektörleri sokağın tam kenarındadır; bu yüzden onların skoru tam olarak +1 (pozitif) ya da −1 (negatif) olur. Sınırın en yakınındaki üç nokta P2 (Evet), P4 ve P6 (Hayır) olduğu için her biri için bir denklem yazar ve üç bilinmeyeni (w₁, w₂, b) buluruz:</p>
+<ol class="walk">
+<li><strong>Denklemleri yazın.</strong> Skor w₁·x₁′ + w₂·x₂′ + b'dir. P2 = (0.3, 0.25) için 0.3w₁ + 0.25w₂ + b = 1; P6 = (0.4, 0) için 0.4w₁ + b = −1; P4 = (0.7, 0.75) için 0.7w₁ + 0.75w₂ + b = −1.</li>
+<li><strong>b'yi yok et (P4 − P6).</strong> P4'ün denkleminden P6'nınkini çıkarınca 0.3w₁ + 0.75w₂ = 0 kalır; buradan w₁ = −2.5w₂.</li>
+<li><strong>Bir kez daha b'yi yok et (P2 − P6).</strong> P2'ninkinden P6'nınkini çıkarınca −0.1w₁ + 0.25w₂ = 2 olur. w₁ yerine −2.5w₂ koyunca 0.25w₂ + 0.25w₂ = 0.5w₂ = 2, yani <strong>w₂ = 4</strong> ve <strong>w₁ = −2.5·4 = −10</strong>.</li>
+<li><strong>b'yi bulun.</strong> P6'nın denkleminde 0.4·(−10) + b = −1, yani −4 + b = −1 ve <strong>b = 3</strong>.</li>
+</ol>
+<p>Sonuç <strong>w = (−10, 4), b = 3</strong>; sınır −10x₁′ + 4x₂′ + 3 = 0, yani x₂′ = 2.5x₁′ − 0.75 doğrusu. ‖w‖ = √116 ≈ 10.77 ve marj 1/‖w‖ ≈ 0.093'tür (P2 ile P6 birbirine çok yakın olduğu için sokak dar). Denetim için diğer noktalara bakarız: P1 ve P3'ün skoru 6, P5'inki −7, P7'ninki −3; hepsinin mutlak değeri 1'den büyük, yani sokağın dışında kalıyorlar. <strong>Destek vektörleri P2, P4 ve P6</strong>'dır. Sınav “yaklaşık çizin” dediği için bu üç noktayı işaretleyip aralarından geçen sokağı çizmek yeterlidir.</p>
+<div data-widget="hardsvm" data-pts="0.1 1 + P1
+0.3 0.25 + P2
+0 0.75 + P3
+0.7 0.75 - P4
+1 0 - P5
+0.4 0 - P6
+0.8 0.5 - P7"></div></div></details>
+
+<h3>(i) Çapraz doğrulama tablosundan λ seçmek (5 p)</h3>
+<div class="table-wrap"><table class="simple compact center"><thead><tr><th>λ</th><th>0</th><th>0.01</th><th>0.1</th><th>1</th><th>10</th></tr></thead><tbody>
+<tr><td>eğitim hatası</td><td>0.02</td><td>0.05</td><td>0.09</td><td>0.17</td><td>0.33</td></tr>
+<tr><td>doğrulama hatası</td><td>0.31</td><td>0.22</td><td>0.14</td><td>0.18</td><td>0.34</td></tr></tbody></table></div>
+<details class="solution"><summary>Çözüm</summary><div class="body"><p>Düzenlileştirme gücü λ arttıkça model basitleşir. Tabloyu yorumlamak için eğitim ve doğrulama hatalarını birlikte okuruz; bunu bir grafikte görmek kolaylaştırır:</p>
+<div data-widget="fig" data-fig="lambdacurve" data-formula="en küçük L(w) + λ·‖w‖²" data-legend="L(w), modelin eğitim verisindeki kaybıdır. ‖w‖² ağırlıkların karelerinin toplamıdır ve büyük ağırlıklar için bir cezadır. λ ise bu cezanın kayba göre ne kadar ağır basacağını seçen düzenlileştirme katsayısıdır." data-caption="λ arttıkça eğitim hatası sürekli artar; doğrulama hatası önce düşer, λ = 0.1'de en düşüğe iner, sonra yeniden yükselir."></div>
+<p>Seçilecek değer, ortalama doğrulama hatasının en düşük olduğu <strong>λ = 0.1</strong>'dir (0.14); orada eğitim ile doğrulama hataları da birbirine yakındır. Tablonun sol ucu (λ = 0 ve 0.01) <strong>aşırı öğrenmeye</strong> karşılık gelir: eğitim hatası çok düşük ama doğrulama hatası yüksek, aralarında büyük bir açık var. Sağ ucu (λ = 10, kısmen λ = 1) <strong>yetersiz öğrenmeye</strong> karşılık gelir: iki hata da yüksek ve birbirine yakın.</p>
+<p>λ seçildikten sonra çapraz doğrulamadaki beş model atılır; nihai model λ = 0.1 ile <strong>bütün eğitim verisinde</strong> (200 örnek) yeniden eğitilir. Raporda çapraz doğrulama sonucu ortalama ± standart sapma olarak verilir ve ayrı bir test kümesi varsa model orada yalnız bir kez değerlendirilir; test sonucuna bakarak λ değiştirilmez.</p></div></details>
+
+<h2>Örnek sınav, soru 3 (48 p): on iki kısa kavram sorusu</h2><p class="h-en" lang="en">Sample exam, question 3 (48 pts): twelve short concept questions</p>
+<p>Her biri için 2–4 cümle yeter. Önce kendi cevabınızı söyleyin, sonra açın.</p>
+<details class="solution"><summary>1) Aynı öznitelik bir yolda birden çok kullanılabilir mi?</summary><div class="body"><p>Bu, özniteliğin türüne bağlıdır. <strong>Kategorik</strong> bir öznitelikte her değere ayrı bir dal açılır; bir dala girildiğinde o özniteliğin artık tek bir değeri kalmıştır, yeniden sormak hiçbir şey kazandırmaz. Bu yüzden aynı yolda ikinci kez kullanılmaz. <strong>Sayısal</strong> bir öznitelikte ise her bölme yalnız bir eşiktir; “x ≤ 5” dalında “x ≤ 2” diye yeniden sormak aralığı daha da daraltır. Bu yüzden aynı yolda birden çok kez kullanılabilir.</p></div></details>
+<details class="solution"><summary>2) Lojistik regresyonu 4 sınıfta nasıl kullanırsınız?</summary><div class="body"><p>İki yol vardır. <strong>Birine karşı geri kalanlar</strong> (one-vs-rest) dört ayrı ikili model eğitir (“A mı, değil mi?”) ve olasılığı en yüksek modelin sınıfını seçer. <strong>Softmax</strong> tek bir modeldir: her sınıfın bir ağırlık vektörü vardır ve dört skor toplamı 1 olan olasılıklara çevrilir. İlki basit ve paralel eğitilir ama modellerin skorları tam karşılaştırılabilir değildir ve her ikili problem dengesizdir; softmax tutarlı tek bir olasılık dağılımı verir.</p></div></details>
+<details class="solution"><summary>3) Öznitelik seçimi ile çıkarımı farkı</summary><div class="body"><p><strong>Öznitelik seçimi</strong> var olan sütunların bir kısmını tutup gerisini atar; örneğin korelasyona göre filtrelemek, RFE ya da lasso. Sütunlar değişmediği için model <strong>yorumlanabilir</strong> kalır. <strong>Öznitelik çıkarımı</strong> eski sütunlardan yeni sütunlar türetir; örneğin PCA. Yeni sütunlar eski sütunların karışımı olduğu için ne anlama geldiklerini söylemek zorlaşır.</p></div></details>
+<details class="solution"><summary>4) Perceptron ile lojistik regresyon: iki fark; hangisinin ağırlıkları sınırsız büyür?</summary><div class="body"><p>Birinci fark öğrenme kuralındadır: perceptron yalnız <strong>yanlış</strong> sınıfladığı örnekte günceller (w += η·y·x), lojistik regresyon ise her örnekte (p − y)·x gradyanıyla günceller. İkinci fark çıktıdadır: perceptron yalnız bir sınıf (±1) söyler, lojistik regresyon bir olasılık verir. Veri doğrusal ayrılabiliyorsa düzenlileştirmesiz lojistik regresyonun ağırlıkları <strong>sınırsız büyür</strong>, çünkü olasılıkları 0 ve 1'e yaklaştırdıkça kayıp hep azalır; perceptron ise ilk ayıran sınırı bulunca durur.</p></div></details>
+<details class="solution"><summary>5) Yetersiz uyumda üç değişiklik</summary><div class="body"><p>Yetersiz uyumda model fazla basittir, bu yüzden esnekliğini artıran değişiklikler denenir. Birincisi daha esnek bir model ya da ayar kullanmaktır (polinomun derecesini ya da ağacın derinliğini artırmak, kNN'de k'yı küçültmek); hipotez uzayı genişler. İkincisi düzenlileştirmeyi azaltmaktır (λ'yı küçültmek, C'yi büyütmek); ağırlıklar daha serbest kalır. Üçüncüsü daha iyi öznitelikler eklemektir (etkileşimler, alan bilgisi); model ayırt edici bilgiyi görür. Daha uzun eğitim de yardımcı olabilir. Daha çok veri ise yanlılığı azaltmaz, bu durumda işe yaramaz.</p></div></details>
+<details class="solution"><summary>6) Ağaç çok iyi, doğrusal çok kötü olabilir mi? Tersi?</summary><div class="body"><p>Evet. Sınıflar eksenlere hizalı ama doğrusal olmayan bir desende dağılmışsa (XOR ya da “içi pozitif bir kare” gibi) ağaç birkaç bölmeyle kusursuz sonuç verir, doğrusal model ise rastgele düzeyde kalır. Tersi de olabilir: sınıfları ayıran sınır çapraz bir doğruysa (örneğin x₁ + x₂ > 1) doğrusal model onu tek doğruyla çözer; ağaç ise çapraz doğruyu ancak çok sayıda basamakla taklit edebilir ve az veride kötü genelleşir.</p></div></details>
+<details class="solution"><summary>7) CV'de iyi, testte kötü: üç neden</summary><div class="body"><p>Birinci olası neden veri sızıntısıdır: ölçekleme ya da öznitelik seçimi çapraz doğrulamanın dışında yapılmış olabilir, ya da aynı hastaya veya döneme ait örnekler katların iki tarafına dağılmış olabilir. İkincisi, çok sayıda ayar denenip çapraz doğrulamanın kendisine aşırı uyulmuş olabilir; bunu önlemek için iç içe çapraz doğrulama kullanılır. Üçüncüsü, test kümesi eğitim verisinden farklı bir dağılımdan geliyor ya da çok küçük ve gürültülü olabilir.</p></div></details>
+<details class="solution"><summary>8) kNN'de k artınca yanlılık ve varyans; k = 1 ve k = n</summary><div class="body"><p>k arttıkça model daha çok komşunun ortalamasını aldığı için karar sınırı düzleşir: <strong>yanlılık artar, varyans azalır</strong>. k = 1'de model eğitim verisini ezberler: eğitim hatası sıfırdır ama tek bir gürültülü komşu kararı değiştirebilir (çok yüksek varyans). k = n'de ise model her sorguya çoğunluk sınıfını söyler; bu sabit bir modeldir (sıfır varyans, çok yüksek yanlılık).</p></div></details>
+<details class="solution"><summary>9) σ′ ≤ 0.25 ve kaybolan gradyan</summary><div class="body"><p>Geri yayılımda gradyan her katmanda sigmoid türeviyle çarpılır. Bu türev en çok 0.25 olduğu için gradyan her katmanda en az dört kat küçülür, doymuş nöronlarda daha da fazla. İlk katmanlara neredeyse hiç gradyan ulaşmaz ve öğrenemezler: buna kaybolan gradyan denir. (Tek katmanlı lojistik regresyonda sorun yoktur; log-loss ile gradyan (p − y)·x olur ve türev sadeleşir.) Çare: gizli katmanlarda ReLU, iyi ilklendirme, toplu normalleştirme ve artık bağlantılar.</p></div></details>
+<details class="solution"><summary>10) C küçülürse?</summary><div class="body"><p>C, marj ihlallerinin bedelidir. C küçülünce ihlaller ucuzlar: model daha geniş bir marj için birkaç noktanın kuralı çiğnemesine izin verir. Bu yüzden <strong>marj genişler</strong>, sokağın içine ya da kenarına düşen nokta sayısı, yani <strong>destek vektörü sayısı artar</strong> ve model daha basit olduğu için <strong>aşırı öğrenme eğilimi azalır</strong> (yanlılık artar, varyans azalır).</p></div></details>
+<details class="solution"><summary>11) Rastgele orman neden daha az aşırı öğrenir?</summary><div class="body"><p>Birinci mekanizma <strong>bagging</strong>'dir: her ağaç verinin farklı bir bootstrap örnekleminde eğitilir ve ağaçların oylarının ortalaması alınır; tek tek ağaçların dalgalanmaları birbirini götürür ve varyans azalır. İkinci mekanizma <strong>her bölmede özniteliklerin rastgele bir alt kümesine bakmaktır</strong>: bu, ağaçların birbirine benzemesini engeller; birbirinden farklı ağaçların ortalaması, birbirine benzeyen ağaçlarınkinden çok daha fazla varyans azaltır. Tek bir derin ağaç ise eğitim verisinin gürültüsünü olduğu gibi ezberler.</p></div></details>
+<details class="solution"><summary>12) Veri sızıntısı örneği; StandardScaler CV içinde nasıl?</summary><div class="body"><p>Örnek: müşteri kaybını tahmin eden modele “hesap kapanış tarihi”ni vermek; bu bilgi yalnız ayrılmış müşterilerde vardır, yani etiketi ele verir (hedef sızıntısı). Aynı hastanın görüntülerinin hem eğitimde hem testte olması da sızıntıdır. Ölçekleyici her katta yalnız eğitim kısmına uydurulmalı (fit) ve doğrulama kısmına aynen uygulanmalıdır (transform). Kolay yolu ölçekleyiciyle modeli bir <code>Pipeline</code>'a koyup <code>cross_val_score(pipe, …)</code> kullanmaktır; ölçekleyiciyi bütün veride fit edip sonra çapraz doğrulamak sızıntıdır.</p></div></details>
 </div></main>
 </body>
 </html>

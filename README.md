@@ -1,6 +1,7 @@
 # Yapay Öğrenme: etkileşimli ders çalışma sitesi
 
-BİL/YAP 470 – BİL 570 Yapay Öğrenme (2026–2027 Güz) dersinin baştan sona çalışma sitesi. Dersin 12 haftası
+BİL/YAP 470 – BİL 570 Yapay Öğrenme dersinin baştan sona çalışma sitesi. Güz 2026 döneminde yazıldı ve dersi sonraki
+dönemlerde alacaklar için dönemden bağımsız tutulur. Dersin 12 haftası
 tek bir akış olarak anlatılır: her hafta bir önceki haftanın eksiğini kapatır ve bir sonrakine bağlanır. Sınavlar kâğıt
 üzerinde ve hesap makinesizdir; site bu yüzden her elle hesabı adım adım öğretir ve sınırsız alıştırma üretir.
 
@@ -26,14 +27,31 @@ Her hafta sayfası aynı akışı izler:
 5. **Sınav tipi problemler.** Her çözüm “kullanılan formüller” kutusu ve kısa adımlarla.
 6. **Sınırsız alıştırma.** O haftanın hesap kalıplarından her basışta yeni soru, cevap denetimi ve adım adım çözüm.
 7. **Sık hatalar, hiperparametre tablosu, kısa sorular** (her yanlış şık için neden yanlış olduğu yazar).
+8. **Kontrol listesi.** Haftanın sonunda kâğıtta yapılabilmesi gerekenler; işaretler tarayıcıda saklanır.
 
-**Sınavlar ve alıştırma.** Final rehberi (bütün dersin kapsamı, soru kalıpları, geçmiş final sorularının sitede nerede
-çözüldüğü, adım adım çözümlü deneme soruları, çalışma planı), ara sınav rehberi ve örnek ara sınavın tam çözümü,
-alıştırma üreteci (22 hesap türü), hiperparametre tablosu alıştırması, formül kâğıdı, terim ve formül sözlüğü
-(terimler sayfalarda altı çizili; üzerine gelince tanım ve İngilizce karşılık çıkar) ve matematik ön bilgisi.
+**Alıştırma ve başvuru.** Alıştırma üreteci (her basışta yeni hesap sorusu), soru bankası (beş türde numaralı ve çözümlü
+sorular, terim provası), hiperparametre tablosu, formül kâğıdı, terim ve formül sözlüğü (terimler sayfalarda altı çizili;
+üzerine gelince tanım ve İngilizce karşılık çıkar) ve matematik ön bilgisi.
 
-1–11. hafta sayfaları bu dönemin slaytlarından hazırlandı. 12. hafta sayfası, slaytları yayımlanmadan önce izlencedeki
-konu listesine ve önceki dönemin ders notlarına dayanarak hazırlandı; slaytlar yayımlanınca güncellenecek.
+**Sınavlar.** Her sınav için tek sayfa vardır. Ara sınav sayfasında Güz 2026 kâğıdının biçimi, sık hatalar, kısa sorular
+ve örnek sınavın çözümü; final sayfasında kâğıdın biçimi, elle çözülecek kalıplar, örnek finalin çözümü ve sayaçlı, tam
+uzunlukta bir deneme bulunur.
+
+1–11. hafta sayfaları Güz 2026 slaytlarından hazırlandı. 12. hafta sayfası izlencedeki konu listesine ve önceki bir
+dönemin ders notlarına dayanır.
+
+## Yeni bir dönem için güncelleme
+
+Sitede sınav tarihi, sınıf ya da ödev takvimi yoktur ve testler bunların geri gelmesini engeller. Dönemden döneme
+değişebilecek bilgiler yalnız şu yerlerdedir:
+
+- `exam-midterm.html` ve `exam-final.html`: “Kendi döneminizi kontrol edin” kutusu ve altındaki bölüm ve puan tablosu.
+- `index.html`: dersin hangi dönemi temel aldığını söyleyen ilk paragraf.
+- `w10-seq.html` ve `w12-rl.html`: Güz 2026 finalinin kapsamına dair küçük not.
+
+Her Türkçe sayfanın yanında aynı başlıkları taşıyan bir İngilizce kopya (`<sayfa>.en.html`) vardır; ikisi birlikte
+güncellenir ve ardından `node scripts/en-ids.mjs` çalıştırılır. Kaldırılan sayfaların eski adresleri
+`scripts/redirects.mjs` içinden yeni yerlerine yönlendirilir.
 
 Bu resmî bir ders sitesi değildir ve ders slaytlarını içermez; anlatımlar yeniden yazılmıştır. Tarih ve kurallar için
 ders platformunu ve izlenceyi esas alın. Site statiktir, bağımlılığı yoktur; hiçbir veri tarayıcıdan çıkmaz
@@ -56,9 +74,10 @@ npm run build   # yayımlanacak siteyi dist/ altına yazar (CSS ve betiklere sü
 
 ```
 site/
-  index.html                 genel bakış, takvim, çalışma sırası
+  index.html                 genel bakış, nasıl çalışılır, bütün sayfalar
   w1-intro.html … w12-rl.html hafta sayfaları
-  exam-final.html, exam-midterm.html, sample-midterm.html, drill.html, hyper.html, cheatsheet.html, sozluk.html, on-bilgi.html
+  exam-midterm.html, exam-final.html  sınav başına tek sayfa
+  drill.html, soru-bankasi.html, hyper.html, cheatsheet.html, sozluk.html, on-bilgi.html
   css/style.css              açık/koyu tema
   js/layout.js               site haritası, menü, başlık, sınama soruları, “çalıştım” işaretleri, İngilizce terimler düğmesi
   js/widgets.js              etkileşimli araçlar ve alıştırma üreteci (<div data-widget="…">)
@@ -69,5 +88,5 @@ site/
   js/lib/ml.js               hesaplar (DOM yok, test edilir)
   js/lib/plot.js, editor.js, ui.js   grafikler, nokta düzenleyici, girdi okuma yardımcıları
 test/                        node:test (ml.test.mjs: hesaplar; site.test.mjs: yapı)
-scripts/                     build, çevrimdışı zip (offline.mjs), uygulama önbelleği (sw.mjs) ve yerel sunucu
+scripts/                     build, çevrimdışı zip (offline.mjs), uygulama önbelleği (sw.mjs), eski adresler (redirects.mjs) ve yerel sunucu
 ```

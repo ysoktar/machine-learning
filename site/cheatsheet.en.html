@@ -18,7 +18,7 @@
 
 <h1>Formula sheet and glossary</h1>
 <p class="lead">This page puts together the formulas of the whole term, log₂ and eˣ tables of the kind given in the exam, and the Turkish–English terms. The page is printable; the browser's print command hides the menus.</p>
-<p>The sections start with the topics on the final (weeks 1–9 and 11), followed by the log₂, eˣ and σ tables you will need in the exam. The formulas of weeks 10 and 12, which are not on the final, are at the very end of the page in a closed box.</p>
+<p>The sections follow the weeks of the course. The log₂, eˣ and σ tables for exams without a calculator and the list of terms are at the end.</p>
 
 <h2 id="veriyi-hazirlamak-ve-modeli-degerlendirmek">Preparing data and evaluating models</h2>
 <div class="table-wrap"><table class="simple">
@@ -124,6 +124,18 @@
 </tbody></table></div>
 <p class="formula-legend"><b>Here:</b> n is one side of the input, k one side of the filter, p the padding (the number of zeros added at the edge) and s the stride; ⌊ ⌋ means rounding down. k_h and k_w are the height and width of the filter, and C_in and C_out are the numbers of input and output channels (C_out = the number of filters). μ_B and σ²_B are the mean and variance of the mini-batch, and γ and β are the learned scale and shift. n_in and n_out are the numbers of units entering and leaving the layer.</p>
 
+<h2 id="diziler-dikkat-ve-transformer-10-hafta">Sequences, attention and the Transformer (week 10)</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>RNN</td><td class="m">\(h_t = \tanh(W x_t + U h_{t-1} + b)\)</td></tr>
+<tr><td>LSTM</td><td class="m">\(c_t = f_t \odot c_{t-1} + i_t \odot g_t, \quad h_t = o_t \odot \tanh(c_t)\)</td></tr>
+<tr><td>GRU</td><td class="m">\(h_t = (1 - z_t) \odot h_{t-1} + z_t \odot h'_t\)</td></tr>
+<tr><td>RNN / LSTM / GRU parameters</td><td class="m">\(k \cdot \big(h(d + h) + h\big), \quad k = 1,\ 4,\ 3\)</td></tr>
+<tr><td>Attention</td><td class="m">\(\operatorname{softmax}\!\Big(\dfrac{Q K^\top}{\sqrt{d_k}}\Big) V\) (softmax on every row)</td></tr>
+<tr><td>Cosine similarity</td><td class="m">\(\dfrac{u \cdot v}{\lVert u \rVert \, \lVert v \rVert}\)</td></tr>
+<tr><td>Number of skip-gram pairs</td><td class="m">sum over the words of the number of neighbours in the window (window 1: \(2(n - 1)\))</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Here:</b> xₜ is the input, hₜ the hidden state and cₜ the cell state; f, i and o are the forget, input and output gates, g the candidate and z the update gate; ⊙ is element-wise multiplication. d is the input size and h the hidden size. Q, K and V are the query, key and value matrices and dₖ is the key size.</p>
+
 <h2 id="gozetimsiz-ogrenme-ve-naive-bayes-11-hafta">Unsupervised learning and naive Bayes (week 11)</h2>
 <div class="table-wrap"><table class="simple"><tbody>
 <tr><td>k-means iteration</td><td class="m">assign every point to the nearest centre, then move every centre to the mean of its points</td></tr>
@@ -140,6 +152,15 @@
 </tbody></table></div>
 <p class="formula-legend"><b>Here:</b> a is the average distance of a point to the points in its own cluster and b the average distance to the nearest other cluster. ε is the neighbourhood radius and minPts the number of points needed to be a core point. X is the centred data matrix, S the covariance matrix and λ an eigenvalue; s₁₁ and s₂₂ are the variances on the diagonal and s₁₂ the covariance. μ and σ are the mean and standard deviation of the normal data. P(c) is the prior of the class (the share of documents in that class) and |V| the number of distinct words in the vocabulary.</p>
 
+
+<h2 id="pekistirmeli-ogrenme-12-hafta">Reinforcement learning (week 12)</h2>
+<div class="table-wrap"><table class="simple"><tbody>
+<tr><td>Discounted return</td><td class="m">\(G = r_1 + \gamma r_2 + \gamma^2 r_3 + \dots\)</td></tr>
+<tr><td>Q-learning</td><td class="m">\(Q(s, a) \leftarrow Q(s, a) + \alpha\big[\,r + \gamma \max_{a'} Q(s', a') - Q(s, a)\,\big]\)</td></tr>
+<tr><td>TD(0)</td><td class="m">\(V(s) \leftarrow V(s) + \alpha\big[\,r + \gamma V(s') - V(s)\,\big]\)</td></tr>
+<tr><td>ε-greedy</td><td class="m">\(P(\text{best}) = 1 - \varepsilon + \dfrac{\varepsilon}{|A|}\), each other action \(\dfrac{\varepsilon}{|A|}\)</td></tr>
+</tbody></table></div>
+<p class="formula-legend"><b>Here:</b> r is the reward, γ the discount factor, α the learning rate, s′ the next state and |A| the number of actions.</p>
 
 <h2 id="log2-tablosu">log₂ and entropy table for the no-calculator exam</h2>
 <div class="two-col">
@@ -221,24 +242,6 @@
 <tr><td>pooling</td><td><span lang="tr">havuzlama</span></td><td>transfer learning · fine-tuning</td><td><span lang="tr">aktarımlı öğrenme · ince ayar</span></td></tr>
 </tbody></table></div>
 
-
-<h2 id="finalde-yok-diziler-10-hafta-ve-pekistirmeli-ogrenme-12-hafta">Not on the final: sequences (week 10) and reinforcement learning (week 12)</h2>
-<details class="aside"><summary>Show the formulas of these two weeks (not asked on the final)</summary><div class="body">
-<div class="table-wrap"><table class="simple"><tbody>
-<tr><td>RNN</td><td class="m">\(h_t = \tanh(W x_t + U h_{t-1} + b)\)</td></tr>
-<tr><td>LSTM</td><td class="m">\(c_t = f_t \odot c_{t-1} + i_t \odot g_t, \quad h_t = o_t \odot \tanh(c_t)\)</td></tr>
-<tr><td>GRU</td><td class="m">\(h_t = (1 - z_t) \odot h_{t-1} + z_t \odot h'_t\)</td></tr>
-<tr><td>RNN / LSTM / GRU parameters</td><td class="m">\(k \cdot \big(h(d + h) + h\big), \quad k = 1,\ 4,\ 3\)</td></tr>
-<tr><td>Attention</td><td class="m">\(\operatorname{softmax}\!\Big(\dfrac{Q K^\top}{\sqrt{d_k}}\Big) V\) (softmax on every row)</td></tr>
-<tr><td>Cosine similarity</td><td class="m">\(\dfrac{u \cdot v}{\lVert u \rVert \, \lVert v \rVert}\)</td></tr>
-<tr><td>Number of skip-gram pairs</td><td class="m">sum over the words of the number of neighbours in the window (window 1: \(2(n - 1)\))</td></tr>
-<tr><td>Discounted return</td><td class="m">\(G = r_1 + \gamma r_2 + \gamma^2 r_3 + \dots\)</td></tr>
-<tr><td>Q-learning</td><td class="m">\(Q(s, a) \leftarrow Q(s, a) + \alpha\big[\,r + \gamma \max_{a'} Q(s', a') - Q(s, a)\,\big]\)</td></tr>
-<tr><td>TD(0)</td><td class="m">\(V(s) \leftarrow V(s) + \alpha\big[\,r + \gamma V(s') - V(s)\,\big]\)</td></tr>
-<tr><td>ε-greedy</td><td class="m">\(P(\text{best}) = 1 - \varepsilon + \dfrac{\varepsilon}{|A|}\), each other action \(\dfrac{\varepsilon}{|A|}\)</td></tr>
-</tbody></table></div>
-<p class="formula-legend"><b>Here:</b> xₜ is the input, hₜ the hidden state and cₜ the cell state; f, i and o are the forget, input and output gates, g the candidate and z the update gate; ⊙ is element-wise multiplication. d is the input size and h the hidden size. Q, K and V are the query, key and value matrices and dₖ is the key size. r is the reward, γ the discount factor, α the learning rate, s′ the next state and |A| the number of actions.</p>
-</div></details>
 </div></main>
 
 </body>

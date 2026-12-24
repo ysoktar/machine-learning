@@ -186,6 +186,16 @@
 <li data-why="The test set is not used to train any model; it is only for measuring performance at the very end.">With the predictions on the test set</li>
 <li data-why="In stacking the input of the meta-model is the predictions of the base models, not the raw features.">With the raw features</li></ol><div class="explain">The meta-model uses the predictions of the base models as input. If these predictions come from rows the base models saw in training, they look much better than they really are and the meta-model learns the wrong thing. In out-of-fold prediction the prediction for every row comes from a model that never saw that row in training; so the meta-model learns how the base models really behave on new data.</div></div>
 
+<h2 id="bu-haftayi-bitirdiniz-mi-kontrol-listesi">Have you finished this week? A checklist</h2>
+<p>Tick an item when you can do it on paper without looking at the solution. The ticks are kept in this browser.</p>
+<div data-widget="checklist" data-key="w6-en" data-title="Week 6"><ul>
+<li>From bootstrap samples I can find the out-of-bag (OOB) examples of a tree.</li>
+<li>I can compute ε, α and the new weights in one AdaBoost round.</li>
+<li>I can write the first prediction (the mean) and the residuals in gradient boosting.</li>
+<li>I can compute the majority-vote error of independent models (binomial).</li>
+<li>Terms: bagging, boosting, random forest, stacking; bagging reduces variance, boosting reduces bias.</li>
+</ul></div>
+
 </div></main>
 
 </body>

@@ -20,7 +20,7 @@ const port = 8790 + Math.floor(Math.random() * 100);
   const base = `http://localhost:${port}/`;
   for (let i = 0; i < 50; i++) { try { await fetch(base); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
 
-  const pages = only.length ? only : fs.readdirSync(dist).filter((f) => f.endsWith(".html"));
+  const pages = only.length ? only : fs.readdirSync(path.join(repo, "site")).filter((f) => f.endsWith(".html")); // dist/ also has redirect stubs
   const browser = await chromium.launch();
   const problems = [];
   try {
